@@ -59,3 +59,6 @@ The spec states no load; assumed: a few pull requests per day.
 - **Decision:** a small script | **Simpler alternative:** the compare goal of the Maven artifact plug-in | **Why not enough:** it builds twice in the same folder, so a leaked path stays hidden, and it changes the local Maven repository (2027-01-01)
 - **Decision:** `install` validates only | **Simpler alternative:** keep it and accept "Install" as the name | **Why not enough:** AC-2 asks for the failing check by name (2027-01-01)
 - **Decision:** temporary commits on this branch | **Simpler alternative:** faults on one machine only | **Why not enough:** AC-2 asks for a linked run per case (2027-01-01)
+
+## Implementation
+Built as planned. `ci.yml` did not have to change. One deviation: the temporary faults of AC-2 are seven instead of four, one for each kind of finding the criterion names. Their commits and the commit that removes them stay in the history of the branch.
