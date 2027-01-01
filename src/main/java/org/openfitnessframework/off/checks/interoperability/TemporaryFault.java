@@ -3,8 +3,7 @@ package org.openfitnessframework.off.checks.interoperability;
 final class TemporaryFault {
   private TemporaryFault() {}
 
-  static int untested(int value) {
-    int doubled = value * 2;
-    return doubled + 1;
+  static boolean bothPositive(int a, int b) {
+    return a > 0 && b > 0;
   }
 }
