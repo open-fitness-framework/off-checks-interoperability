@@ -1,3 +1,5 @@
 org.openfitnessframework.off.checks.interoperability.documentation.CodeDocumentationCheck
 org.openfitnessframework.off.checks.interoperability.documentation.ElementDocumentationCheck
 org.openfitnessframework.off.checks.interoperability.documentation.KeyElementDocumentationCheck
+org.openfitnessframework.off.checks.interoperability.identifier.IdentifierCompletenessCheck
+org.openfitnessframework.off.checks.interoperability.identifier.IdentifierUniquenessCheck

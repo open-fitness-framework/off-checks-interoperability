@@ -36,6 +36,40 @@
       ]
     },
     {
+      "id": "https://open-fitness-framework.org/ofe/checks/identifier-completeness",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/identifier-completeness/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "20a5ef6d19cf91735e573f1cd9805df19c304b62e5f598be834e4fc0a89c5c70"
+            }
+          },
+          "path": "definitions/identifier-completeness-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
+      "id": "https://open-fitness-framework.org/ofe/checks/identifier-uniqueness",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/identifier-uniqueness/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "6ade10d6731627a68a572a57662873675bee0a71e2c85726d14611707c2d4e80"
+            }
+          },
+          "path": "definitions/identifier-uniqueness-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
       "id": "https://open-fitness-framework.org/ofe/checks/key-element-documentation",
       "version": "${project.version}",
       "definitions": [
