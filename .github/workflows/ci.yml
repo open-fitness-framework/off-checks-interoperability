@@ -1,4 +1,5 @@
-# The checks of .factory/setup.json on Java 21 and 25. The logic is in factory-pipelines, this is only the call.
+# The checks of .factory/setup.json on Java 21 and 25 (the logic is in factory-pipelines, this is only the
+# call), and one job of this project that needs Docker.
 # Names of the checks for the branch rule: "ci / Checks (Java 21)" and "ci / Checks (Java 25)".
 name: ci
 
@@ -24,3 +25,56 @@ jobs:
     uses: thorsten-reitz/factory-pipelines/.github/workflows/checks.yml@v0.5.0
     with:
       java_versions: "21 25"
+
+  # The sample plug-in in `ofe serve` and `ofe runner` of the released image (CheckRunnerIT, PROJ-3
+  # AC-21): proves that checks can read a GeoPackage under the restrictions of the check runner. Needs
+  # Docker, so it is skipped in the checks above. Recorded in docs/operations.md, section 9.
+  check-runner:
+    name: Check runner (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Detect a documentation-only change
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: .github/scripts/docs-only "$BASE" "$GITHUB_SHA"
+
+      - name: Documentation-only change, test skipped
+        if: steps.scope.outputs.docs_only == 'true'
+        run: echo "Only documentation changed, the check runner test is skipped (docs/operations.md, section 9)." >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Java (Temurin, .java-version)
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+
+      - name: Maven repository and wrapper cache
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: check-runner-${{ runner.os }}-${{ hashFiles('pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            check-runner-${{ runner.os }}-
+
+      # Packages and runs only this test; everything else runs in the checks above
+      - name: Check runner test
+        if: steps.scope.outputs.docs_only != 'true'
+        run: >-
+          ./mvnw -B verify
+          -Dofe.e2e.runner=true
+          -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false
+          -Dit.test=CheckRunnerIT -Dfailsafe.failIfNoSpecifiedTests=false
+          -Djacoco.skip=true -Dspotless.check.skip=true -Dmaven.javadoc.skip=true
