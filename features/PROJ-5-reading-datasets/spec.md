@@ -44,7 +44,7 @@ The checks see a dataset through one view, whatever its format: which object typ
 **Elements**
 - [ ] AC-8: Given a described object type, then the view lists every element that occurs in the data, described or not, with its name as in the data: every column of the table, or every direct property that occurs in at least one object. The geometry column and the key column are elements like any other. Only `gml:boundedBy` is left out, because programs compute it.
 - [ ] AC-9: Given an element that is neither used in `properties` nor explained in `additions`, then the view marks it as not described.
-- [ ] AC-10: Given a property in GML that contains further elements, then it counts as one element. A nested element counts as an element of its own exactly when the description or a model names it, and the view says which element contains it. All other nested elements are available as a list of names with their number, without counting.
+- [ ] AC-10: Given a property in GML that contains further elements, then it counts as one element. A nested element counts as an element of its own exactly when the description names it: as a path into the property in `from` or `additions`, or as the place of a nested property of the model (PROJ-4 AC-7). The view says which element contains it. All other nested elements are available as a list of names with their number, without counting.
 - [ ] AC-11: Given a name or path in the description, then for a GeoPackage it is the exact column name, whatever characters it has. For GML it is a path of element names with declared prefixes, separated by `/` and starting at the object, whose last step may be an attribute (`@prefix:name`). Any other form gives `PATH_INVALID`.
 - [ ] AC-12: Given a column that does not exist, then the result is the error `COLUMN_NOT_FOUND`. Given a path in GML that occurs in no object, then it is no error, because GML leaves out what is empty: the element counts as having no value anywhere, and the view has the hint `PATH_NEVER_FOUND`.
 
@@ -103,7 +103,7 @@ The checks see a dataset through one view, whatever its format: which object typ
 - [ ] _none_
 
 ## Product Decisions
-- **The direct property counts, nested parts are an option** (2027-01-01): a property in GML is then comparable to a column. Nested parts count when the description or a model names them, because JSON, GeoParquet and GML all have them.
+- **The direct property counts, nested parts are an option** (2027-01-01): a property in GML is then comparable to a column. Nested parts count when the description names them, also for nested properties of a model, because JSON, GeoParquet and GML all have them.
   - Rejected: every innermost part counts, because GML would always look worse than GeoPackage.
 - **Empty with a reason is empty, but shown separately** (2027-01-01): honest about what users can work with, and fair to providers who say why.
   - Rejected: it counts as filled in, because a network without any road class could reach 100 %.
