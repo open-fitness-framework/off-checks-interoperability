@@ -67,7 +67,26 @@ An arrow means "may depend on". A dependency that is not drawn is not allowed; c
 
 ## 3. Key flows
 
-Nothing yet. Planned: one dataset from order to measurement (PROJ-9), two datasets together (PROJ-14).
+**One dataset, from data to decision** (tested with Auria and Borea, PROJ-9):
+
+```mermaid
+sequenceDiagram
+  participant P as Data provider
+  participant E as OFF Engine
+  participant C as Checks of this plug-in
+  participant V as OFF Evaluator
+  P->>E: order: profile and dataset (folder, or list of files over HTTPS)
+  E->>E: finds profile and core models through artifacts.json, compares digests
+  E->>C: one call for each requirement, with the snapshot
+  C->>E: value, counts, evidence
+  E->>V: signed report
+  V->>V: compares every value with the profile
+  V-->>P: FIT or NOT_FIT, with the requirements that are missed
+```
+
+The checks end at the value. Only the profile has limits, and only the evaluator decides.
+
+Planned: two datasets together (PROJ-14).
 
 ## 4. Data and state
 
@@ -78,6 +97,7 @@ No state. Input and output belong to the job of the OFE.
 | dataset descriptions and model files | snapshot of the job, read-only | data provider | `description` |
 | data files | snapshot of the job, read-only | data provider | `dataset` |
 | pinned artifacts: models that parameters name, for example the road core model | `artifacts/models/` here, artifact directory of the OFE | this repository | `description` |
+| index of the pinned artifacts: id, digest and path of profile and core models | `artifacts/artifacts.json` | the generator of PROJ-9 | OFE |
 | pinned artifacts: list of crossings, shared classes (planned) | `artifacts/` here, artifact directory of the OFE | this repository | `crossing` |
 | evidence (`evidence.json`) | output directory of the check | `evidence` | OFE |
 
@@ -92,7 +112,9 @@ No state. Input and output belong to the job of the OFE.
 | road core model 0.1, with the exports of its code lists from the INSPIRE registry | models in OGC Schemas 1.0; `scripts/update-road-core-codes` writes the codes | data providers, profile authors | `artifacts/models/`, `artifacts/codelists/`, [guide](road-core-model.md) |
 | descriptions for INSPIRE roads in GML 4.0 and 5.0, with test data | JSON and GML | data providers, tests | `artifacts/descriptions/`, `artifacts/examples/inspire-roads/` |
 | example of parks and trees | descriptions and models as JSON; the data is generated in the tests | data providers, tests | `artifacts/examples/` |
-| profiles, list of crossings, example data (planned) | JSON documents, data files | evaluators, demonstrations | `artifacts/` |
+| profile *INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)* 0.1 | `FitnessProfile` of OFF 0.3 | evaluators, profile authors | `artifacts/profiles/` |
+| example countries Auria and Borea, two versions each | INSPIRE GML 4.0 and GeoPackage with descriptions, one address per file; `scripts/generate-road-examples` writes them, the index and the digests in the profile | data providers, demonstrations, tests | `artifacts/examples/roads/`, [README](../artifacts/examples/roads/README.md) |
+| cross-border profiles, list of crossings (planned) | JSON documents | evaluators, demonstrations | `artifacts/` |
 | check pack (planned) | release files with descriptor | `off-deploy` | PROJ-10 |
 
 ### Consumed
@@ -115,7 +137,7 @@ No state. Input and output belong to the job of the OFE.
 - **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
 - **Configuration:** only limits of the evidence (`maxGroups`, `maxOccurrencesPerGroup`), through the OFE's check configuration. Anything else in it gives no value and `CHECK_CONFIGURATION_INVALID`.
 - **Versions:** checks and plug-in manifest take their version from `pom.xml` at build time.
-- **Testing:** unit, integration with the packaged JAR through the engine's registry, end-to-end with the released OFE on the command line and, in a CI job with Docker, in the check runner. A sample plug-in built by the tests proves the wiring; each check also runs from the packaged JAR. CI runs the checks of `.factory/setup.json` on Java 21 and 25.
+- **Testing:** unit, integration with the packaged JAR through the engine's registry, end-to-end with the released OFE on the command line and, in a CI job with Docker, in the check runner. A sample plug-in built by the tests proves the wiring; each check also runs from the packaged JAR. The example countries go the whole way to a decision, with off-core and a trust policy made at test time, and the commands of the README run as written. The generator of the examples is test code (`src/test/java/…/example`), never in the JAR. CI runs the checks of `.factory/setup.json` on Java 21 and 25.
 
 ## 7. Deployment
 
@@ -123,6 +145,7 @@ Not a service. See [operations.md](operations.md).
 
 ## 8. Decisions
 
+- [PROJ-9: examples, index and digests only from the generator](decisions/PROJ-9-examples-and-digests-only-from-the-generator.md)
 - [PROJ-23: the pinned model says what is mandatory](decisions/PROJ-23-pinned-model-decides.md)
 - [PROJ-8: evidence only through the writer, and no value from the data but codes](decisions/PROJ-8-evidence-shows-only-codes.md)
 - [PROJ-6: identifiers only from the view, main one first and with their prefix](decisions/PROJ-6-identifiers-with-prefix-from-the-view.md)
