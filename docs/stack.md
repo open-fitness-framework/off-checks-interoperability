@@ -10,12 +10,12 @@
   - supplied by the OFE, scope `provided`, never bundled: `off-engine-spi`, `off-core`, JSpecify, and **sqlite-jdbc** for GeoPackage. All in the versions of the pinned OFE;
   - from the JDK: StAX for GML, hardened as in `off-checks-inspire-tn` (no DTDs, no external entities, no external loading);
   - bundled: none. A new runtime library needs a decision in a spec and an entry here; it is shaded and relocated.
-- **sqlite-jdbc from the OFE:** plug-ins share the class loader of the OFE, which contains sqlite-jdbc unrelocated (checked in the released `ofe` JAR 0.4.0 on 2027-01-01). Bundling it would not work: classes of the OFE win, and its native library cannot be relocated. The check interface does not promise it, so the end-to-end tests read a GeoPackage through the released OFE, in the CLI and in the check runner, and an issue in off-engine asks to make it part of the contract (PROJ-5).
+- **sqlite-jdbc from the OFE:** plug-ins share the class loader of the OFE, which contains sqlite-jdbc unrelocated (checked in the released `ofe` JAR 0.4.0 on 2027-01-01). Bundling it would not work: classes of the OFE win, and its native library cannot be relocated. The check interface does not promise it, so PROJ-3 proves it with the released OFE, on the command line and in the check runner, and these tests stay. An issue on off-engine should make it part of the contract.
 - **OFE version:** built against **0.4.0**, which is also the minimum. `off-engine-spi`, `off-engine-core`, the `ofe` JAR of the end-to-end tests, `off-core` 0.3.0 and sqlite-jdbc 3.55.0.0 move together.
 - **Tests:** JUnit 5 and AssertJ; integration tests through `off-engine-core` with the packaged JAR; end-to-end tests with the released `ofe` JAR as a separate process, evaluated with off-core; small synthetic fixtures that each change exactly one thing.
 - **Quality**, all in `./mvnw -B verify`: Spotless with google-java-format, Error Prone and NullAway, `-Xlint:all -Werror`, JaCoCo (90 % of lines, 85 % of branches), Javadoc with doclint, forbidden-apis (no network, no processes), enforcer.
 - **Package manager / build:** Maven via the Maven Wrapper, all versions as properties in `pom.xml`. The wrapper stays at 3.3.4: the factory in version 0.6.2 rejects the `mvnw.cmd` of 3.4.0.
-- **Packaging:** a shaded plug-in JAR with own classes, definitions, manifest, service file and licence; an artifacts archive with profiles, the list of crossings and pinned code lists; the pack descriptor `off-deploy-pack.json`.
+- **Packaging:** a plug-in JAR with only own classes, definitions, manifest, service file and licence; an artifacts archive with profiles, the list of crossings and pinned code lists; the pack descriptor `off-deploy-pack.json`.
 - **Hosting:** none (`docs/operations.md`).
 - **Release:** the release component `java-release` of factory-pipelines, as in `off-checks-inspire-tn` (PROJ-10).
 - **Stack-Packs:** `java-maven`

@@ -33,7 +33,9 @@
 
 ## Evidence
 
-- Format, grouping and limits as in `off-checks-inspire-tn`. Added for crossings: the id of the crossing, the agreed position, the position of the nearest road end of each side, both distances in metres, in ETRS89 and with a documented precision.
+- The format is defined in PROJ-3: counts first, then `gaps` and, separately, `hints`, each grouped, with a place and with limits. Grouping and masking follow `off-checks-inspire-tn`.
+- An object is named by its technical address (`gml:id` or row number), never by its identifier from the data.
+- Added for crossings with PROJ-12: the id of the crossing, the agreed position, the position of the nearest road end of each side, both distances in metres, in ETRS89 and with a documented precision.
 - **Hints** are separate from gaps and never change a result, for example a property declared as free text that looks like codes.
 
 ## Dataset description
