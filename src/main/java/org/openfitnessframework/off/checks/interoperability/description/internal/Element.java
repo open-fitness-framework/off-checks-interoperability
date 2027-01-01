@@ -65,4 +65,21 @@ public record Element(
   public List<String> container() {
     return path.subList(0, path.size() - 1);
   }
+
+  /**
+   * The entry of {@link #nullValues()} that a value is. Numbers are compared as numbers if the
+   * element is one.
+   *
+   * @param value a value of the data, or the code of the model that it stands for
+   * @return the entry, empty if the value does not stand for nothing
+   */
+  public Optional<String> nullValue(String value) {
+    if (nullValues.contains(value)) {
+      return Optional.of(value);
+    }
+    boolean isNumber = type.filter(t -> t.equals("number") || t.equals("integer")).isPresent();
+    return isNumber
+        ? Optional.of(Codes.numberInText(value)).filter(nullValues::contains)
+        : Optional.empty();
+  }
 }

@@ -20,6 +20,13 @@
         "opened": { "from": "pt:openSince" },
         "address/street": { "from": "pt:address/pt:Address/pt:street" },
         "address/town": { "from": "pt:address/pt:Address/pt:town" }
+      },
+      "additions": {
+        "@gml:id": {
+          "title": "Technical key",
+          "description": "Tells the objects of this file apart. It may change with every delivery.",
+          "type": "string"
+        }
       }
     },
     {
@@ -54,6 +61,11 @@
           "title": "Sponsor",
           "description": "The person or club that paid for the tree.",
           "type": "string"
+        },
+        "@gml:id": {
+          "title": "Technical key",
+          "description": "Tells the objects of this file apart. It may change with every delivery.",
+          "type": "string"
         }
       }
     },
@@ -74,6 +86,11 @@
           "description": "The day of the visit.",
           "type": "string",
           "format": "date"
+        },
+        "@gml:id": {
+          "title": "Technical key",
+          "description": "Tells the objects of this file apart. It may change with every delivery.",
+          "type": "string"
         }
       }
     }
