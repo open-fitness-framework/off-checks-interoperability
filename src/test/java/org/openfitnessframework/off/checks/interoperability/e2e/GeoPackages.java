@@ -8,6 +8,8 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Collections;
+import java.util.List;
 
 /** Generates the GeoPackages of the tests. None is committed. */
 public final class GeoPackages {
@@ -41,6 +43,41 @@ public final class GeoPackages {
    */
   public static Path numbers(Path file, int rows) {
     return write(file, rows, 1, 2.5, 3);
+  }
+
+  /**
+   * A GeoPackage with one table whose columns have no type.
+   *
+   * @param file the file to create
+   * @param table the name of the table
+   * @param columns the names of the columns
+   * @param rows the cells of every row
+   * @return the file
+   */
+  public static Path table(Path file, String table, List<String> columns, Object[]... rows) {
+    try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file);
+        Statement statement = connection.createStatement()) {
+      connection.setAutoCommit(false);
+      statement.execute("PRAGMA application_id = 0x47504B47");
+      statement.execute("CREATE TABLE gpkg_contents (table_name TEXT PRIMARY KEY, data_type TEXT)");
+      statement.execute("INSERT INTO gpkg_contents VALUES ('" + table + "', 'attributes')");
+      statement.execute("CREATE TABLE " + table + " (" + String.join(", ", columns) + ")");
+      String places = String.join(", ", Collections.nCopies(columns.size(), "?"));
+      try (PreparedStatement insert =
+          connection.prepareStatement("INSERT INTO " + table + " VALUES (" + places + ")")) {
+        for (Object[] row : rows) {
+          for (int i = 0; i < row.length; i++) {
+            insert.setObject(i + 1, row[i]);
+          }
+          insert.addBatch();
+        }
+        insert.executeBatch();
+      }
+      connection.commit();
+      return file;
+    } catch (SQLException e) {
+      throw new IllegalStateException("the GeoPackage of the test could not be written", e);
+    }
   }
 
   private static Path write(Path file, int rows, Object... cells) {
