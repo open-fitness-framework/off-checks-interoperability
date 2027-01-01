@@ -1,0 +1,16 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://example.org/defs/sample/no-output/1.0",
+  "version": "1.0",
+  "kind": "test",
+  "name": "Sample: a check without an output folder",
+  "assessedProperty": "https://example.org/properties/sample/no-output",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "Test sample of the project off-checks-interoperability, not an OFF definition. The check always no-output an exception.",
+  "indeterminateCases": []
+}

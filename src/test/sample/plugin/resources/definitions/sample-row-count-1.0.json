@@ -1,0 +1,26 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://example.org/defs/sample/row-count/1.0",
+  "version": "1.0",
+  "kind": "measurement",
+  "name": "Sample: number of rows of a GeoPackage table",
+  "assessedProperty": "https://example.org/properties/sample/row-count",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "Test sample of the project off-checks-interoperability, not an OFF definition. Input: a GeoPackage. The value is the number of rows of its first table with data. The details name the SQLite library that read the file and say whether writing, attaching another database and loading an extension were refused.",
+  "indeterminateCases": [
+    "The file is not a readable GeoPackage: inconclusive, no value, limitation GEOPACKAGE_UNREADABLE."
+  ],
+  "valueType": "integer",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0"
+  },
+  "requiredDetails": {
+    "rows": "Number of rows, as an integer string."
+  }
+}

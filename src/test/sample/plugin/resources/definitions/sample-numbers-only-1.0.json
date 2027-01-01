@@ -1,0 +1,18 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://example.org/defs/sample/numbers-only/1.0",
+  "version": "1.0",
+  "kind": "test",
+  "name": "Sample: every cell of a GeoPackage table holds a number",
+  "assessedProperty": "https://example.org/properties/sample/numbers-only",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "Test sample of the project off-checks-interoperability, not an OFF definition. Input: a GeoPackage. Passed when no cell of its first table with data holds something other than a number, failed otherwise. Empty cells are not assessable. Evidence: one JSON file with the counts, a gap for every other cell and a hint for every property with the same value in every row.",
+  "indeterminateCases": [
+    "The file is not a readable GeoPackage: earl:cantTell, limitation GEOPACKAGE_UNREADABLE."
+  ]
+}
