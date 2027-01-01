@@ -1,11 +1,11 @@
 package org.openfitnessframework.off.checks.interoperability;
 
-import java.net.URI;
+import java.io.IOException;
 
 final class TemporaryFault {
   private TemporaryFault() {}
 
-  static String host() {
-    return URI.create("https://example.org/").getHost();
+  static Process start() throws IOException {
+    return new ProcessBuilder("true").start();
   }
 }
