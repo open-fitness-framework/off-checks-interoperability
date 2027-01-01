@@ -10,7 +10,7 @@ Next free ID: PROJ-24
 | PROJ-2 | CI (Maven, Java 21 and 25, Dependabot) | Platform | Done | [PROJ-2-ci-test](PROJ-2-ci-test/) |
 | PROJ-3 | Plug-in wiring: JAR, manifest and consistency tests, definition pins, evidence writer, test harness, proof of the engine's SQLite on the command line and in the check runner (taken over from `off-checks-inspire-tn`) | Platform | Done | [PROJ-3-plugin-wiring](PROJ-3-plugin-wiring/) |
 | PROJ-4 | Dataset description: models in OGC Schemas (JSON Schema), one small file that says where their elements are in the data, reader, error messages, limits | Product | Done | [PROJ-4-dataset-description](PROJ-4-dataset-description/) |
-| PROJ-5 | Reading datasets: one view of object types, elements, values, codes and reference systems from GeoPackage (SQLite of the OFE) and GML 3.2, up to 100,000 objects | Product | Planned | [PROJ-5-reading-datasets](PROJ-5-reading-datasets/) |
+| PROJ-5 | Reading datasets: one view of object types, elements, values, codes and reference systems from GeoPackage (SQLite of the OFE) and GML 3.2, up to 100,000 objects | Product | Done | [PROJ-5-reading-datasets](PROJ-5-reading-datasets/) |
 | PROJ-6 | Identifier completeness and uniqueness, prefix for identifiers in the description | Product | Planned | [PROJ-6-identifiers](PROJ-6-identifiers/) |
 | PROJ-7 | Spatial reference: share of geometries in the stated reference system | Product | Planned | [PROJ-7-spatial-reference](PROJ-7-spatial-reference/) |
 | PROJ-8 | Documentation of key elements, all elements and codes | Product | Planned | [PROJ-8-documentation](PROJ-8-documentation/) |
