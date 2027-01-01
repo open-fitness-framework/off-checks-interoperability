@@ -2,6 +2,7 @@ package org.openfitnessframework.off.checks.interoperability.description.interna
 
 import java.util.List;
 import java.util.Optional;
+import org.openfitnessframework.off.checks.interoperability.evidence.internal.MayHoldCodes;
 
 /**
  * A property of a model or an addition, in the terms of OGC Schemas. An empty value is not filled
@@ -39,13 +40,19 @@ public record Element(
     Optional<CodeList> codes,
     List<String> nullValues,
     Optional<String> collectionId,
-    List<Element> parts) {
+    List<Element> parts)
+    implements MayHoldCodes {
 
   /** Copies the lists. */
   public Element {
     path = List.copyOf(path);
     nullValues = List.copyOf(nullValues);
     parts = List.copyOf(parts);
+  }
+
+  @Override
+  public boolean holdsCodes() {
+    return kind == Kind.CODE;
   }
 
   /**

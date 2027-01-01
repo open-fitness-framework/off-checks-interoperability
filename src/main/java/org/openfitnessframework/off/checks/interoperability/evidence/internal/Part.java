@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 /**
  * What may be written into a message or a place: a name from the data model, a number the check
  * counted or measured, or the address of an object. There is no part for a value from the data;
- * never pass one as a name.
+ * never pass one as a name. A code is no part either; it is written as a {@link ShownCode}.
  */
 public sealed interface Part {
 
