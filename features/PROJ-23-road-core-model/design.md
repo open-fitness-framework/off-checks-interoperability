@@ -89,3 +89,13 @@ At the load from the spec (100,000 objects, 7 mandatory elements):
 - **Decision:** a reference with the relative name of its own file names an object; with that of another file it names nothing | **Simpler alternative:** always use the text after `#` | **Why not enough:** it could find an object of the same name in the wrong file (AC-22) (2027-01-01)
 - **Decision:** a property where no object has one clear value, but some have several, is listed object by object as `VALUE_AMBIGUOUS` | **Simpler alternative:** `ELEMENT_NEVER_FILLED` | **Why not enough:** the values are there, and the provider would look for them in the wrong place (EC-3) (2027-01-01)
 - **Decision:** an `id` that is named twice with different digests gives `PARAMETERS_INVALID` | **Simpler alternative:** only the schema of the parameters | **Why not enough:** JSON Schema cannot compare one member of two entries (AC-11) (2027-01-01)
+
+## Implementation
+Built as designed. In detail:
+- The addresses of the codes start with `http`, as the registry names them; the exports are fetched with `https`.
+- In GML, a `via` element without text, without `xlink:href` and without a reason counts as an empty reference (EC-11). In a GeoPackage this is a text of only spaces; `NULL` is no reference.
+- An object with several values in the property named by `to` is found by each of them. If their linked values differ, it is ambiguous.
+- `gml:boundedBy` is only looked at if the description names it. Otherwise it stays left out, as in PROJ-5.
+- If nothing can be assessed, `mandatoryElements` still says how many there are; the other three details are `0`.
+- The ready-made descriptions cause the hint `PATH_NEVER_FOUND` for every property that INSPIRE allows and the data does not use. The guide says so.
+- `pom.xml` described the plug-in with "two road networks". Maven copies this text into the JAR, so it now says "two networks" (AC-20).

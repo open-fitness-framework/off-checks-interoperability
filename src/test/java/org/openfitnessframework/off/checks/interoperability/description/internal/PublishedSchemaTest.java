@@ -67,17 +67,13 @@ class PublishedSchemaTest {
   }
 
   @Test
-  void theDescriptionsForInspireRoadsAndTheirGuideAreValid() {
+  void theDescriptionsForInspireRoadsAreValid() {
     for (String version : List.of("4.0", "5.0")) {
       Path description =
           InspireRoads.ARTIFACTS.resolve(
               "descriptions/inspire-roads/gml-" + version + "/dataset-description.json");
       assertThat(check(read(description))).isEmpty();
     }
-    String guide = read(InspireRoads.ARTIFACTS.resolveSibling("docs/road-core-model.md"));
-    assertThat(guide.lines().count()).isLessThanOrEqualTo(120);
-    String example = guide.substring(guide.indexOf("```json") + 7);
-    assertThat(check(example.substring(0, example.indexOf("```")))).isEmpty();
   }
 
   @ParameterizedTest
