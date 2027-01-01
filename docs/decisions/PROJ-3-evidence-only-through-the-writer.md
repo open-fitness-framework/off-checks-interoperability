@@ -18,6 +18,7 @@ Evidence leaves the operator's system with the report, while the data may be con
 
 ## Consequences
 - A new kind of finding needs a new entry in the list of its check.
+- An error in a dataset description is an address too: its place is a JSON Pointer, which may contain a code that the provider wrote there (PROJ-4, AC-19). This is the only exception.
 - A check must not pass a value from the data as a name. The types cannot tell them apart, so the marker test has to cover every new check.
 
 ## Check
