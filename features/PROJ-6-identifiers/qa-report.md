@@ -10,7 +10,7 @@
 
 ## Acceptance Criteria
 - ✅ AC-1: the identifier of the model is the main one if it has a place, otherwise the first addition; several additions with the role `id` are accepted, with and without a model
-- ✅ AC-2: `prefix` beside `from` and in an addition; `PREFIX_NOT_ALLOWED` without the role `id`; empty, too long or no text gives `VALUE_INVALID`; schema and reader agree on all cases; the guide has an example and 143 lines
+- ✅ AC-2: `prefix` beside `from` and in an addition; `PREFIX_NOT_ALLOWED` without the role `id`; empty, too long or no text gives `VALUE_INVALID`; schema and reader agree on all cases; the guide has examples for both and, after PROJ-8 was merged and it was shortened, 146 lines (at most 150, PROJ-4 AC-26)
 - ✅ AC-3: types with a geometry or an identifier count, tables with neither do not, in both formats
 - ✅ AC-4: the value is the share of objects with a main identifier; both numbers in `details`
 - ✅ AC-5: all three gaps with their place; a type without identifier is one occurrence with its number of objects
