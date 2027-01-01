@@ -82,3 +82,10 @@ At the load from the spec (up to hundreds of elements and codes) and the limits 
 - **Decision:** the view offers all forms of a name | **Simpler alternative:** the check cuts path and prefix off | **Why not enough:** a column may contain `/` or `:`, and only `dataset` knows formats (2027-01-01)
 - **Decision:** the view says "more than 20" instead of an exact number | **Simpler alternative:** count all different values | **Why not enough:** 100,000 values in hundreds of columns would fill the memory (PROJ-5 AC-29) (2027-01-01)
 - **Decision:** the code is a member of its own, `codeInUse` | **Simpler alternative:** put it into the sentence | **Why not enough:** every code would be a group of its own, and only 100 groups are listed (2027-01-01)
+
+## Implementation
+Built as designed. In detail:
+- Booleans are of the kind `text` (PROJ-4 AC-16), so they can get the hint `LOOKS_LIKE_CODES`. A column with the codes of a link (`via`) never gets it.
+- For a composed value the names of all its fields count as names.
+- A geometry that is left out inside a partly described property gives one hint, not one for each of its inner elements.
+- The marker test runs a table and a GML file with a marker in every cell and attribute. Only the marker in the code column is found, in the evidence and nowhere else.
