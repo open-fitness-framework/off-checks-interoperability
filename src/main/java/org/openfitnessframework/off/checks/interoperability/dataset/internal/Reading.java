@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Dataset;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
@@ -36,7 +37,12 @@ final class Reading implements AutoCloseable {
   static final int MAX_OBJECTS = 100_000;
 
   /** Room for the places inside one property of the description. */
-  private static final int SPOTS = 10;
+  private static final int SPOTS = 12;
+
+  // after the up to five places in from
+  private static final int SPOT_SOURCE = 5;
+  private static final int SPOT_VIA = 6;
+  private static final int SPOT_TO = 11;
 
   /** An object type of the description with its values. */
   private record Described(
@@ -48,6 +54,7 @@ final class Reading implements AutoCloseable {
   private final Path snapshot;
   private final Dataset dataset;
   private final DataErrors errors;
+  private final BiPredicate<ObjectType, Element> wanted;
   private final String descriptionFile;
   private final Map<String, Optional<DataFile>> files = new LinkedHashMap<>();
   private final List<Described> described = new ArrayList<>();
@@ -56,10 +63,17 @@ final class Reading implements AutoCloseable {
   private int order;
   private boolean tooMany;
 
-  Reading(Path snapshot, Dataset dataset, DataErrors errors) {
+  /**
+   * A reading.
+   *
+   * @param wanted for which properties the addresses of objects without a value are needed
+   */
+  Reading(
+      Path snapshot, Dataset dataset, DataErrors errors, BiPredicate<ObjectType, Element> wanted) {
     this.snapshot = snapshot;
     this.dataset = dataset;
     this.errors = errors;
+    this.wanted = wanted;
     this.descriptionFile = dataset.file();
   }
 
@@ -125,6 +139,9 @@ final class Reading implements AutoCloseable {
         Element element = Objects.requireNonNull(elements.get(e.getKey()));
         Value value = located(number, reading, element, e.getValue());
         if (value != null) {
+          if (wanted.test(type, element)) {
+            value.keepGaps();
+          }
           values.add(value);
         }
       }
@@ -175,20 +192,30 @@ final class Reading implements AutoCloseable {
     order += SPOTS;
     TypeReading holder = owner;
     LinkedValues linked = null;
-    Slot link = null;
+    List<Slot> link = List.of();
+    Slot to = null;
     if (location.linked().isPresent()) {
       Location.Linked place = location.linked().get();
       holder =
-          type(place.file(), place.source(), spot(first + SPOTS - 2, with(at, "linked", "source")));
+          type(
+              place.file(),
+              place.source(),
+              spot(first + SPOT_SOURCE, with(at, "linked", "source")));
       if (holder != null) {
-        DataErrors.Spot via = spot(first + SPOTS - 1, with(at, "linked", "via"));
-        link = holder.find(place.via(), errors, via);
-        if (link != null) {
-          // without an owner there is an error, and nothing is counted
-          linked =
-              new LinkedValues(
-                  owner == null ? holder : owner, links(holder, link), element.kind() == Kind.CODE);
-        }
+        link = via(holder, place, first, at);
+      }
+      if (owner != null && place.to().isPresent()) {
+        DataErrors.Spot spot = spot(first + SPOT_TO, with(at, "linked", "to"));
+        to = owner.find(place.to().get(), errors, spot);
+      }
+      if (holder != null && !link.isEmpty() && (to != null || place.to().isEmpty())) {
+        // without an owner there is an error, and nothing is counted
+        linked =
+            new LinkedValues(
+                owner == null ? holder : owner,
+                links(holder, link),
+                to,
+                element.kind() == Kind.CODE);
       }
     }
     if (holder == null) {
@@ -217,9 +244,14 @@ final class Reading implements AutoCloseable {
             location.prefix(),
             location.codes(),
             linked);
-    if (linked != null && link != null) {
+    if (linked != null) {
       linked.links().add(value);
-      explain(holder, link, value);
+      for (Slot slot : link) {
+        explain(holder, slot, value);
+      }
+      if (owner != null && to != null) {
+        explain(owner, to, value);
+      }
     }
     for (Slot part : parts) {
       explain(holder, part, value);
@@ -228,13 +260,32 @@ final class Reading implements AutoCloseable {
     return value;
   }
 
+  /** The elements that point to other objects, each once; empty after an error. */
+  private List<Slot> via(TypeReading holder, Location.Linked place, int first, String[] at) {
+    List<Slot> slots = new ArrayList<>();
+    boolean isComplete = true;
+    for (int i = 0; i < place.via().size(); i++) {
+      String[] via =
+          place.via().size() == 1
+              ? with(at, "linked", "via")
+              : with(at, "linked", "via", Integer.toString(i));
+      Slot slot = holder.find(place.via().get(i), errors, spot(first + SPOT_VIA + i, via));
+      if (slot == null) {
+        isComplete = false;
+      } else if (!slots.contains(slot)) {
+        slots.add(slot);
+      }
+    }
+    return isComplete ? slots : List.of();
+  }
+
   private static String[] with(String[] tokens, String... more) {
     String[] all = Arrays.copyOf(tokens, tokens.length + more.length);
     System.arraycopy(more, 0, all, tokens.length, more.length);
     return all;
   }
 
-  private Links links(TypeReading holder, Slot via) {
+  private Links links(TypeReading holder, List<Slot> via) {
     for (Links known : links) {
       if (known.isThrough(holder, via)) {
         return known;
@@ -297,7 +348,7 @@ final class Reading implements AutoCloseable {
         byHolder.keySet(),
         new Limited((type, address, key) -> {
           for (Links link : byHolder.getOrDefault(type, List.of())) {
-            link.read();
+            link.read(address);
           }
         }));
   }
@@ -495,9 +546,10 @@ final class Reading implements AutoCloseable {
         List.of(),
         List.of(type),
         (t, address, key) -> {
-          Value.Outcome outcome = linked.of(key);
+          LinkedValues.Match match = linked.match(key);
+          Value.Outcome outcome = linked.outcome(match);
           if (outcome.presence() == Presence.WITH_VALUE) {
-            waiting.computeIfAbsent(linked.links().find(key), n -> new ArrayList<>(1)).add(address);
+            waiting.computeIfAbsent(match.number(), n -> new ArrayList<>(1)).add(address);
           } else {
             visitor.identifier(identifier.type(), address, outcome.presence(), List.of());
           }

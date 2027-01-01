@@ -35,7 +35,10 @@ final class DatasetReader {
       Set.of("file", "source", "title", "description", "model", "properties", "additions");
   private static final Set<String> PROPERTY_MEMBERS =
       Set.of("from", "separator", Source.PREFIX, "linked", "codes");
-  private static final Set<String> LINKED_MEMBERS = Set.of("file", "source", "via");
+  private static final Set<String> LINKED_MEMBERS = Set.of("file", "source", "via", "to");
+
+  /** The most names in a list. */
+  private static final int MAX_NAMES = 5;
 
   /** An element of the data: the name alone may occur in several object types. */
   private record DataElement(String file, String source, String name) {}
@@ -342,10 +345,15 @@ final class DatasetReader {
     Node node = at.member(value, "from");
     if (!(from instanceof JsonArray list)
         || list.elements().size() < 2
-        || list.elements().size() > 5) {
+        || list.elements().size() > MAX_NAMES) {
       source.error(Rule.FROM, node);
       return List.of();
     }
+    return names(list, node);
+  }
+
+  /** The names in a list; one that is empty or no text is an error. */
+  private List<String> names(JsonArray list, Node node) {
     List<String> names = new ArrayList<>();
     for (int i = 0; i < list.elements().size(); i++) {
       if (list.elements().get(i) instanceof JsonString part && !part.value().isEmpty()) {
@@ -372,10 +380,25 @@ final class DatasetReader {
     known(linked, node, members);
     String file = present(linked, "file", node) ? file(linked, "file", node) : null;
     String name = name(linked, "source", node);
-    String via = name(linked, "via", node);
-    return file == null || name == null || via == null
+    List<String> via = via(linked, node);
+    String to = linked.members().containsKey("to") ? name(linked, "to", node) : null;
+    return file == null || name == null || via.isEmpty()
         ? null
-        : new Location.Linked(file, name, via);
+        : new Location.Linked(file, name, via, Optional.ofNullable(to));
+  }
+
+  /** One name, or a list of one to five; empty after an error. */
+  private List<String> via(JsonObject linked, Node at) {
+    if (!(linked.members().get("via") instanceof JsonArray list)) {
+      String one = name(linked, "via", at);
+      return one == null ? List.of() : List.of(one);
+    }
+    Node node = at.member(linked, "via");
+    if (list.elements().isEmpty() || list.elements().size() > MAX_NAMES) {
+      source.error(Rule.VIA, node);
+      return List.of();
+    }
+    return names(list, node);
   }
 
   /**

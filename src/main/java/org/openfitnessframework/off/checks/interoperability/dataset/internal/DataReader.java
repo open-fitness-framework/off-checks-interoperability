@@ -3,9 +3,12 @@ package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiPredicate;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Dataset;
 import org.openfitnessframework.off.checks.interoperability.description.internal.DescriptionReader;
+import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
 import org.openfitnessframework.off.checks.interoperability.description.internal.InvalidDescription;
+import org.openfitnessframework.off.checks.interoperability.description.internal.ObjectType;
 import org.openfitnessframework.off.checks.interoperability.description.internal.ValidDescription;
 import org.openfitnessframework.off.engine.spi.CheckContext;
 
@@ -28,22 +31,37 @@ public final class DataReader {
    *     file stays open
    */
   public static DataResult read(CheckContext context) throws IOException, InterruptedException {
+    return read(context, (type, element) -> false);
+  }
+
+  /**
+   * Reads all datasets of a snapshot, with the addresses of objects without a value.
+   *
+   * @param context the input of the check
+   * @param wanted for which properties of the models the view needs these addresses
+   * @return their views, or the errors of all files
+   * @throws IOException if a description cannot be read from the disk; the check lets it pass
+   * @throws InterruptedException if the check was interrupted
+   */
+  public static DataResult read(CheckContext context, BiPredicate<ObjectType, Element> wanted)
+      throws IOException, InterruptedException {
     return switch (DescriptionReader.read(context)) {
       case InvalidDescription invalid ->
           new InvalidData(
               invalid.errors().stream().map(DataError::of).toList(),
               invalid.more(),
               InvalidData.DESCRIPTION_INVALID);
-      case ValidDescription valid -> read(context, valid.datasets());
+      case ValidDescription valid -> read(context, valid.datasets(), wanted);
     };
   }
 
-  private static DataResult read(CheckContext context, List<Dataset> datasets)
+  private static DataResult read(
+      CheckContext context, List<Dataset> datasets, BiPredicate<ObjectType, Element> wanted)
       throws InterruptedException {
     DataErrors errors = new DataErrors();
     List<DatasetView> views = new ArrayList<>();
     for (Dataset dataset : datasets) {
-      try (Reading reading = new Reading(context.snapshot(), dataset, errors)) {
+      try (Reading reading = new Reading(context.snapshot(), dataset, errors, wanted)) {
         reading.bind();
         reading.link();
         reading.count();

@@ -35,9 +35,15 @@ public record Location(
    *
    * @param file its data file, relative to the snapshot
    * @param source its name in that file
-   * @param via its property that points to the object the value belongs to
+   * @param via its one to five properties that point to the object the value belongs to
+   * @param to the property of that object that they name; empty for its technical key
    */
-  public record Linked(String file, String source, String via) {}
+  public record Linked(String file, String source, List<String> via, Optional<String> to) {
+    /** Copies the list. */
+    public Linked {
+      via = List.copyOf(via);
+    }
+  }
 
   /**
    * The codes of the data that are listed without a code of the model.

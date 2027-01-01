@@ -69,7 +69,7 @@ public record DatasetView(
 
   private void again(Step step) throws IOException, InterruptedException {
     DataErrors errors = new DataErrors();
-    try (Reading reading = new Reading(snapshot, description, errors)) {
+    try (Reading reading = new Reading(snapshot, description, errors, (t, e) -> false)) {
       reading.bind();
       step.run(reading);
     }

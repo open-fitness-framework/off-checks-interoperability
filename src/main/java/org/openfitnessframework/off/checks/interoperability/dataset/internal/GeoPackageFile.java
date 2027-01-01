@@ -512,7 +512,12 @@ final class GeoPackageFile implements DataFile {
           + (" THEN " + whole + " ELSE " + c + " END AS TEXT)");
     }
 
-    /** The row number, the key, one value per column, then one key per column that links. */
+    /** Whether its values are keys, its own or those of other objects. */
+    private static boolean isCompared(Column column) {
+      return column.keepsLinks() || column.keepsKeys();
+    }
+
+    /** The row number, the key, one value per column, then one key per column with keys. */
     private String query() {
       StringBuilder outer = new StringBuilder("SELECT r, ").append(key("k"));
       StringBuilder links = new StringBuilder();
@@ -521,7 +526,7 @@ final class GeoPackageFile implements DataFile {
       for (int i = 0; i < columns.size(); i++) {
         outer.append(",\n").append(expression(columns.get(i), "c" + i));
         inner.append(", ").append(quote(columns.get(i).path())).append(" AS c").append(i);
-        if (columns.get(i).keepsLinks()) {
+        if (isCompared(columns.get(i))) {
           links.append(",\n").append(key("c" + i));
         }
       }
@@ -553,9 +558,15 @@ final class GeoPackageFile implements DataFile {
               } else {
                 mark(row.getInt(i + 3), slot);
               }
-              if (slot.keepsLinks()) {
+              if (isCompared(slot)) {
                 if (!slot.texts().isEmpty()) {
-                  slot.addLink(Xml.trim(row.getString(link)));
+                  String key = Xml.trim(row.getString(link));
+                  if (slot.keepsLinks()) {
+                    slot.addLink(key);
+                  }
+                  if (slot.keepsKeys()) {
+                    slot.addKey(key);
+                  }
                 }
                 link++;
               }
@@ -583,13 +594,19 @@ final class GeoPackageFile implements DataFile {
         mark(state[0], slot);
         return 0;
       }
-      String text = value == null ? "" : Xml.trim(value.toString());
+      if (value == null) {
+        return 0;
+      }
+      String text = Xml.trim(value.toString());
       if (text.isEmpty()) {
+        if (slot.keepsLinks()) {
+          slot.addLink("");
+        }
         return 0;
       }
       slot.markValue();
       slot.compare(text);
-      if (!slot.keepsText() && !slot.keepsLinks()) {
+      if (!slot.needsWholeText()) {
         return 0;
       }
       slot.addText(text);

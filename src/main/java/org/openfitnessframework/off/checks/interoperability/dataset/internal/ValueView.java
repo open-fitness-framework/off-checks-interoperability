@@ -18,6 +18,8 @@ import org.openfitnessframework.off.checks.interoperability.description.internal
  *     is in the data, without a prefix
  * @param counts how many objects have a value
  * @param codes for an element of the kind code its codes in use, in the order of the data
+ * @param gaps the objects without a value, if the check asked for them when it read the data
+ * @param lost for a linked value the references that name no object of this type
  */
 public record ValueView(
     Element element,
@@ -26,7 +28,9 @@ public record ValueView(
     Optional<String> prefix,
     boolean rowNumber,
     Counts counts,
-    List<CodeCount> codes) {
+    List<CodeCount> codes,
+    Gaps gaps,
+    Optional<LostReferences> lost) {
   /** Copies the list. */
   public ValueView {
     codes = List.copyOf(codes);
