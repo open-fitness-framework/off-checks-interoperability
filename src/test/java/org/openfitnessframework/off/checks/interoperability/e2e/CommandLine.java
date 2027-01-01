@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin;
 import org.openfitnessframework.off.core.canon.Jcs;
+import org.openfitnessframework.off.core.json.OffJson;
 import org.openfitnessframework.off.core.model.ArtifactRef;
 
 /**
@@ -97,6 +98,16 @@ final class CommandLine {
   }
 
   /**
+   * The method of the engine, as its reports name it.
+   *
+   * @return the reference
+   */
+  ArtifactRef method() {
+    String reference = ofe.run("method", "--ref").ok().stdout();
+    return ArtifactRef.read(OffJson.parse(reference.getBytes(UTF_8)).value()).value();
+  }
+
+  /**
    * The plug-in directory with the sample JAR.
    *
    * @return the folder
@@ -149,11 +160,27 @@ final class CommandLine {
       String parameters,
       @Nullable Path artifacts)
       throws IOException {
+    return assess(
+        order("path", data.toAbsolutePath().toString(), definitions, parameters),
+        evidence,
+        artifacts);
+  }
+
+  /**
+   * Carries out an order.
+   *
+   * @param content the order as JSON
+   * @param evidence the folder the evidence is stored in, or {@code null} for none
+   * @param artifacts a folder with pinned files and {@code artifacts.json}, or {@code null}
+   * @return the finished run
+   * @throws IOException if the order cannot be written or the report cannot be read
+   */
+  Assessed assess(String content, @Nullable Path evidence, @Nullable Path artifacts)
+      throws IOException {
     int n = ++run;
     Path order = work.resolve("order-" + n + ".json");
     Path report = work.resolve("report-" + n + ".jws");
-    Files.writeString(
-        order, order("path", data.toAbsolutePath().toString(), definitions, parameters), UTF_8);
+    Files.writeString(order, content, UTF_8);
     List<String> args =
         new ArrayList<>(
             List.of(
@@ -192,6 +219,24 @@ final class CommandLine {
    */
   static String order(String kind, String location) {
     return order(kind, location, Reports.sampleDefinitions(), "{}");
+  }
+
+  /**
+   * The order for a profile.
+   *
+   * @param profile the profile
+   * @param location where the data is, as the JSON object of the order format
+   * @return the order as JSON
+   */
+  static String order(ArtifactRef profile, String location) {
+    return "{\"format\":\"https://open-fitness-framework.org/ofe/order/v1\",\"snapshot\":{"
+        + "\"assetId\":\"https://data.example.org/roads\","
+        + "\"representationId\":\"https://data.example.org/roads/file\","
+        + "\"snapshotId\":\"https://data.example.org/roads/file/1\",\"location\":"
+        + location
+        + "},\"profile\":"
+        + new String(Jcs.write(profile.toJson()).value(), UTF_8)
+        + "}";
   }
 
   private static String order(

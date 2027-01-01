@@ -1,0 +1,87 @@
+{
+  "format": "https://open-fitness-framework.org/formats/dataset-description/0.1",
+  "title": "National roads of Borea",
+  "language": "en",
+  "crs": "http://www.opengis.net/def/crs/EPSG/0/25832",
+  "objectTypes": [
+    {
+      "file": "borea-roads.gpkg",
+      "source": "STR_ABS",
+      "model": "models/road-link.json",
+      "properties": {
+        "id": { "from": "ABS_NR", "prefix": "https://data.borea.example/road-section/" },
+        "geometry": { "from": "GEOM" },
+        "startNode": { "from": "KN_VON" },
+        "endNode": { "from": "KN_NACH" },
+        "functionalRoadClass": {
+          "from": "STR_KL",
+          "codes": {
+            "1": "mainRoad",
+            "2": "firstClass",
+            "3": "secondClass",
+            "4": "thirdClass",
+            "99": "secondClass"
+          }
+        },
+        "nationalRoadNumber": { "from": "STR_NR" }
+      },
+      "additions": {
+        "FID": {
+          "title": "Technical key",
+          "description": "Tells the rows of this table apart. It may change with every delivery.",
+          "type": "string"
+        },
+        "BREITE": {
+          "title": "Width of the carriageway",
+          "description": "The paved width between the edges of the road, without shoulders.",
+          "type": "number",
+          "x-ogc-unit": "m"
+        },
+        "BELAG": {
+          "title": "Surface",
+          "description": "What the top layer is made of and when it was last renewed, as a note of the depot.",
+          "type": "string"
+        },
+        "ERH_DAT": {
+          "title": "Date of the last survey",
+          "description": "The day on which the section was last measured on site.",
+          "type": "string",
+          "format": "date"
+        },
+        "MEISTEREI": {
+          "title": "Maintenance depot",
+          "description": "The name of the depot that maintains the section and clears the snow.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "file": "borea-roads.gpkg",
+      "source": "STR_KNO",
+      "model": "models/road-node.json",
+      "properties": {
+        "id": { "from": "KN_NR", "prefix": "https://data.borea.example/road-junction/" },
+        "geometry": { "from": "GEOM" }
+      },
+      "additions": {
+        "FID": {
+          "title": "Technical key",
+          "description": "Tells the rows of this table apart. It may change with every delivery.",
+          "type": "string"
+        },
+        "HOEHE": {
+          "title": "Height of the junction",
+          "description": "The height of the road surface above sea level.",
+          "type": "number",
+          "x-ogc-unit": "m"
+        },
+        "ERH_DAT": {
+          "title": "Date of the last survey",
+          "description": "The day on which the junction was last measured on site.",
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  ]
+}

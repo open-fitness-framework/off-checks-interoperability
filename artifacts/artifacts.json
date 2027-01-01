@@ -1,0 +1,19 @@
+{
+  "artifacts": [
+    {
+      "id": "https://open-fitness-framework.org/models/road-core/0.1/road-link.json",
+      "digest": { "algorithm": "sha-256", "value": "72d1046a7c9d6cd7053832532a3919a36f946490960ad588ae2b6fac46c86d0f" },
+      "path": "models/road-core/0.1/road-link.json"
+    },
+    {
+      "id": "https://open-fitness-framework.org/models/road-core/0.1/road-node.json",
+      "digest": { "algorithm": "sha-256", "value": "5d6d3600e3ac3bf3a26683cf9df2b574fedc4bd1a783c0a7b061bf1ef90a10e8" },
+      "path": "models/road-core/0.1/road-node.json"
+    },
+    {
+      "id": "https://open-fitness-framework.org/profiles/inspire-seamless-use-roads-proposal/0.1",
+      "digest": { "algorithm": "sha-256", "value": "56e901894f598e06828d5b211629a0e86db07c682cf233f43eeac26169121f21" },
+      "path": "profiles/inspire-seamless-use-roads-proposal-0.1.json"
+    }
+  ]
+}

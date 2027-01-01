@@ -17,13 +17,14 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 
 /**
- * An HTTPS server on the host's loopback that serves one file to the OFE's downloader (orders of
- * the job API name their data by https URL). Its CA and server certificate ({@code localhost}) are
+ * An HTTPS server on the host's loopback that serves files to the OFE's downloader (orders of the
+ * job API name their data by https URL). Its CA and server certificate ({@code localhost}) are
  * generated at test time with the JDK's {@code keytool} in a temporary folder, with a random store
  * password; the CA certificate is handed to the OFE as {@code OFE_DOWNLOAD_CA_FILE}.
  */
@@ -40,6 +41,16 @@ final class TestHttps implements AutoCloseable {
    * @param file the file, held in memory
    */
   TestHttps(Path dir, String path, Path file) {
+    this(dir, Map.of(path, file));
+  }
+
+  /**
+   * Generates the certificates and serves files.
+   *
+   * @param dir an empty temporary folder
+   * @param files the files by URL path, each starting with {@code /}; held in memory
+   */
+  TestHttps(Path dir, Map<String, Path> files) {
     try {
       String password = HexFormat.of().formatHex(new SecureRandom().generateSeed(16));
       Path ca = dir.resolve("ca.p12");
@@ -171,16 +182,18 @@ final class TestHttps implements AutoCloseable {
 
       server = HttpsServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
       server.setHttpsConfigurator(new HttpsConfigurator(tls));
-      byte[] bytes = Files.readAllBytes(file);
-      server.createContext(
-          path,
-          exchange -> {
-            exchange.getResponseHeaders().set("Content-Type", "application/geopackage+sqlite3");
-            exchange.sendResponseHeaders(200, bytes.length);
-            try (OutputStream out = exchange.getResponseBody()) {
-              out.write(bytes);
-            }
-          });
+      for (Map.Entry<String, Path> file : files.entrySet()) {
+        byte[] bytes = Files.readAllBytes(file.getValue());
+        server.createContext(
+            file.getKey(),
+            exchange -> {
+              exchange.getResponseHeaders().set("Content-Type", "application/octet-stream");
+              exchange.sendResponseHeaders(200, bytes.length);
+              try (OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+              }
+            });
+      }
       server.start();
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException(e);

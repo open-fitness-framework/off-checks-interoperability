@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-fitness-framework.org/models/road-core/0.1/road-link.json",
+  "title": "Road link",
+  "description": "A stretch of road between two points of the road network, where it meets other roads, ends, or changes. It carries the shape of the road and says which nodes it connects.",
+  "x-off-language": "en",
+  "type": "object",
+  "required": [
+    "id",
+    "geometry",
+    "startNode",
+    "endNode",
+    "functionalRoadClass"
+  ],
+  "properties": {
+    "id": {
+      "title": "Identifier of the road link",
+      "description": "Names this road link and no other, in this dataset and among all others. It stays the same from one delivery to the next. In INSPIRE it is the namespace and the local id of inspireId.",
+      "type": "string",
+      "x-ogc-role": "id"
+    },
+    "geometry": {
+      "title": "Centreline",
+      "description": "The line along the middle of the road, from the start node to the end node.",
+      "format": "geometry-linestring",
+      "x-ogc-role": "primary-geometry"
+    },
+    "startNode": {
+      "title": "Start node",
+      "description": "The road node where the line of this road link begins. With the end node it says how roads are connected, also where they only cross in space, as at a bridge.",
+      "type": "string",
+      "x-ogc-role": "reference",
+      "x-ogc-collectionId": "road-node"
+    },
+    "endNode": {
+      "title": "End node",
+      "description": "The road node where the line of this road link ends. It may be the start node too, for a road that comes back to where it began.",
+      "type": "string",
+      "x-ogc-role": "reference",
+      "x-ogc-collectionId": "road-node"
+    },
+    "functionalRoadClass": {
+      "title": "Functional road class",
+      "description": "How important the road is within its own network, as a rank from the main roads down to the ninth class. Two networks may give the same rank to different kinds of road.",
+      "type": "string",
+      "x-ogc-codelistUri": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue",
+      "oneOf": [
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/mainRoad",
+          "title": "mainRoad",
+          "description": "The most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/firstClass",
+          "title": "firstClass",
+          "description": "The second most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/secondClass",
+          "title": "secondClass",
+          "description": "The third most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/thirdClass",
+          "title": "thirdClass",
+          "description": "The fourth most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/fourthClass",
+          "title": "fourthClass",
+          "description": "The fifth most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/fifthClass",
+          "title": "fifthClass",
+          "description": "The sixth most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/sixthClass",
+          "title": "sixthClass",
+          "description": "The seventh most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/seventhClass",
+          "title": "seventhClass",
+          "description": "The eighth most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/eighthClass",
+          "title": "eighthClass",
+          "description": "The ninth most important roads in a given network"
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/ninthClass",
+          "title": "ninthClass",
+          "description": "The least important roads in a given network"
+        }
+      ]
+    },
+    "formOfWay": {
+      "title": "Form of way",
+      "description": "What the road is like physically, for example a motorway, a slip road or a road with a single carriageway.",
+      "type": "string",
+      "x-ogc-codelistUri": "http://inspire.ec.europa.eu/codelist/FormOfWayValue",
+      "oneOf": [
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/bicycleRoad",
+          "title": "bicycle road",
+          "description": "Road where bicycles are the only vehicles allowed."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/dualCarriageway",
+          "title": "dual carriageway",
+          "description": "Road with physically separated carriageways regardless of the number of lanes, which is not a motorway or a freeway."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/entranceOrExitCarPark",
+          "title": "entrance or exit car park",
+          "description": "Road specially designed to enter or to leave a parking area."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/entranceOrExitService",
+          "title": "entrance or exit service",
+          "description": "Road used only to enter or to leave a service."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/freeway",
+          "title": "freeway",
+          "description": "Road having no single level crossings with other roads."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/motorway",
+          "title": "motorway",
+          "description": "Road to which regulations will normally apply with regards to entry and use. It has two or more mostly physically separated carriageways and no single level-crossings."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/pedestrianZone",
+          "title": "pedestrian zone",
+          "description": "Area with a road network which is especially designed for use by pedestrians."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/serviceRoad",
+          "title": "service road",
+          "description": "Road running parallel to, and designed to connect, a road with a relatively high connectivity function with roads with a lower connectivity function."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/singleCarriageway",
+          "title": "single carriageway",
+          "description": "Road where the traffic is not separated by any physical object."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/slipRoad",
+          "title": "slip road",
+          "description": "Road especially designed to enter or exit another road."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/tractorRoad",
+          "title": "tractor road",
+          "description": "Arranged road only usable for a tractor (farm vehicle or forest machine) or terrain vehicle (a vehicle with higher ground clearance, big wheels and 4 wheel drive)."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/walkway",
+          "title": "walkway",
+          "description": "Road reserved for pedestrian use and closed for regular vehicular use by a physically barrier."
+        }
+      ]
+    },
+    "nationalRoadNumber": {
+      "title": "National road number",
+      "description": "The number or code under which the country knows the road, as on road signs, for example A1.",
+      "type": "string"
+    },
+    "europeanRouteNumber": {
+      "title": "European route number",
+      "description": "The number of the international E-road to which this stretch belongs: the letter E and one to three digits, for example E50.",
+      "type": "string"
+    }
+  }
+}

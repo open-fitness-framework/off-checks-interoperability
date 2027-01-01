@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-fitness-framework.org/models/road-core/0.1/road-node.json",
+  "title": "Road node",
+  "description": "A point of the road network where road links begin, end or meet, for example a junction or the end of a road.",
+  "x-off-language": "en",
+  "type": "object",
+  "required": [
+    "id",
+    "geometry"
+  ],
+  "properties": {
+    "id": {
+      "title": "Identifier of the road node",
+      "description": "Names this road node and no other, in this dataset and among all others. Road links refer to the node. In INSPIRE it is the namespace and the local id of inspireId.",
+      "type": "string",
+      "x-ogc-role": "id"
+    },
+    "geometry": {
+      "title": "Position",
+      "description": "The point where the lines of the connected road links meet.",
+      "format": "geometry-point",
+      "x-ogc-role": "primary-geometry"
+    },
+    "formOfRoadNode": {
+      "title": "Form of road node",
+      "description": "What the node does in the road network, for example a junction, a roundabout or the end of a road.",
+      "type": "string",
+      "x-ogc-codelistUri": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue",
+      "oneOf": [
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/enclosedTrafficArea",
+          "title": "enclosed traffic area",
+          "description": "The road node is situated inside and/or represents an enclosed traffic area. A traffic area is an area with no internal structure of legally defined driving directions. At least two roads are connected to the area."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/junction",
+          "title": "junction",
+          "description": "Road node where three or more road links connect."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/levelCrossing",
+          "title": "level crossing",
+          "description": "A road node where the road network is a crossed by a railway at the same level."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/pseudoNode",
+          "title": "pseudo node",
+          "description": "Exactly two road links connect to the road node."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roadEnd",
+          "title": "road end",
+          "description": "Only one road link connects to the road node. It signifies the end of a road."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roadServiceArea",
+          "title": "road service area",
+          "description": "Surface annexed to a road and devoted to offer particular services for it."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roundabout",
+          "title": "roundabout",
+          "description": "The road node represents or is a part of a roundabout. A roundabout is a road which forms a ring on which traffic travelling in only one direction is allowed."
+        },
+        {
+          "const": "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/trafficSquare",
+          "title": "traffic square",
+          "description": "Area (partly) enclosed by roads which is used for non-traffic purposes and which is not a roundabout."
+        }
+      ]
+    }
+  }
+}
