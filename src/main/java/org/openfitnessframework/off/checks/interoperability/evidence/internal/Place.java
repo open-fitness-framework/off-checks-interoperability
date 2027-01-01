@@ -1,0 +1,127 @@
+package org.openfitnessframework.off.checks.interoperability.evidence.internal;
+
+import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Where a gap or a hint is: at least one of file, object type, property and object. Immutable.
+ *
+ * <pre>{@code
+ * Place.file("data/a.gpkg").type("t").property("p").object(Part.row(7))
+ * }</pre>
+ */
+public final class Place {
+
+  private static final Place NOWHERE = new Place(null, null, null, null);
+
+  private final Part.@Nullable Name file;
+  private final Part.@Nullable Name type;
+  private final Part.@Nullable Name property;
+  private final Part.@Nullable Address object;
+
+  private Place(
+      Part.@Nullable Name file,
+      Part.@Nullable Name type,
+      Part.@Nullable Name property,
+      Part.@Nullable Address object) {
+    this.file = file;
+    this.type = type;
+    this.property = property;
+    this.object = object;
+  }
+
+  /**
+   * A place in a file.
+   *
+   * @param path the path relative to the snapshot, with {@code /}
+   * @return the place
+   * @throws IllegalArgumentException if the path is empty, absolute or has a {@code .}, {@code ..}
+   *     or empty segment
+   */
+  public static Place file(String path) {
+    if (Arrays.stream(path.split("/", -1))
+        .anyMatch(s -> s.isEmpty() || s.equals(".") || s.equals(".."))) {
+      throw new IllegalArgumentException("a file is a clean path relative to the snapshot");
+    }
+    return new Place(Part.name(path), null, null, null);
+  }
+
+  /**
+   * A place without a file, for example in the model.
+   *
+   * @param name the name of the object type
+   * @return the place
+   */
+  public static Place ofType(String name) {
+    return NOWHERE.type(name);
+  }
+
+  /**
+   * A place that names only a property.
+   *
+   * @param name the name of the property
+   * @return the place
+   */
+  public static Place ofProperty(String name) {
+    return NOWHERE.property(name);
+  }
+
+  /**
+   * A place that names only an object.
+   *
+   * @param address the address of the object
+   * @return the place
+   */
+  public static Place ofObject(Part.Address address) {
+    return NOWHERE.object(address);
+  }
+
+  /**
+   * The same place with an object type.
+   *
+   * @param name the name of the object type
+   * @return the new place
+   */
+  public Place type(String name) {
+    return new Place(file, Part.name(name), property, object);
+  }
+
+  /**
+   * The same place with a property.
+   *
+   * @param name the name of the property
+   * @return the new place
+   */
+  public Place property(String name) {
+    return new Place(file, type, Part.name(name), object);
+  }
+
+  /**
+   * The same place with an object.
+   *
+   * @param address the address of the object
+   * @return the new place
+   */
+  public Place object(Part.Address address) {
+    return new Place(file, type, property, address);
+  }
+
+  void write(JsonOut out) throws java.io.IOException {
+    out.beginObject();
+    if (file != null) {
+      out.member("file", file.text());
+    }
+    if (type != null) {
+      out.member("type", type.text());
+    }
+    if (property != null) {
+      out.member("property", property.text());
+    }
+    switch (object) {
+      case null -> {}
+      case Part.Row row -> out.member("object", row.row());
+      case Part.Id id -> out.member("object", id.text());
+    }
+    out.endObject();
+  }
+}
