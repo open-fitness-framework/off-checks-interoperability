@@ -84,3 +84,9 @@ At the load from the spec (a handful of object types with up to 50 properties, t
 - **Decision:** a finding can have a code that several sentences share | **Simpler alternative:** one sentence per code, or a free text | **Why not enough:** AC-14 and AC-22 ask for the rule or limit, and the evidence allows no free text (PROJ-3) (2027-01-01)
 - **Decision:** the published example has its two models once; the test puts them into both dataset folders | **Simpler alternative:** a copy in each folder | **Why not enough:** AC-25 asks for two model files, and copies can drift apart (2027-01-01)
 - **Decision:** an element counts as the same (AC-12) if file, source and name are equal, also through a linked value | **Simpler alternative:** compare only within one entry | **Why not enough:** an element of a linked object type could then have two explanations (2027-01-01)
+
+## Implementation
+Built as planned. Notes:
+- If there are more than 100 errors, the evidence says so with the hint `MORE_ERRORS`.
+- The schema test uses a class of off-core that is not part of its public interface. It may have to change with a later off-core; the plug-in itself does not use it.
+- The generated data of the example (`ParksAndTrees` in the tests) is complete enough for PROJ-5 to read.

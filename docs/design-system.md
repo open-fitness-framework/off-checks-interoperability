@@ -34,7 +34,7 @@
 ## Evidence
 
 - One JSON file, `evidence.json`, with these members in this order: `definition`, `parameters`, `counts` (`total`, `met`, `notAssessable`), `gaps`, `gapsOmitted`, `hints`, `hintsOmitted`, `truncated`. `total` is `met` plus `notAssessable` plus all gaps, also those not listed.
-- Gaps and hints are grouped: `code` (`UPPER_SNAKE_CASE`), `message` (an English sentence), `count` and `occurrences`. An occurrence has a `place` (`file`, `type`, `property`, `object`, at least one of them) and, if something was measured, `measured` with name, value and unit.
+- Gaps and hints are grouped: `code` (`UPPER_SNAKE_CASE`), `message` (an English sentence), `count` and `occurrences`. An occurrence has a `place` (`file`, `type`, `property`, `object`, at least one of them; for an error in a dataset description `file` with `pointer`, a JSON Pointer, or with `line` and `column`) and, if something was measured, `measured` with name, value and unit.
 - The check configuration sets `maxGroups` and `maxOccurrencesPerGroup` (1 to 10,000, default 100). They change what is listed, never the counts. In total at most 10,000 occurrences and 16 MiB; gaps come first.
 - Each check has a fixed list of codes and sentences with places for names, numbers and addresses. There is no way to pass a value from the data. Names longer than 256 characters are cut and end with `…`.
 - An object is named by its technical address (`gml:id` or row number), never by its identifier from the data.
@@ -43,7 +43,7 @@
 
 ## Dataset description
 
-- Models of object types use the open standard OGC Schemas (JSON Schema). The file `dataset-description.json` says where their elements are in the data and explains the rest. Both are defined in PROJ-4.
+- Models of object types use the open standard OGC Schemas (JSON Schema). The file `dataset-description.json` says where their elements are in the data and explains the rest. Both are defined in PROJ-4 and explained for providers in [dataset-description.md](dataset-description.md).
 - Every member of our own file has a plain English name and an explanation in its published schema.
 - Names of types and properties exactly as in the data. Explanations in any language, one per file, named in the file.
 - Kinds of a property follow from the model: `identifier`, `geometry`, `relation`, `code`, `measurement`, `time`, `text` and `unnamed`. Key are the first five and `unnamed`.
