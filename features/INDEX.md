@@ -8,7 +8,7 @@ Next free ID: PROJ-23
 |----|---------|------|--------|--------|
 | PROJ-1 | Conventions check | Platform | Planned | [PROJ-1-conventions-check](PROJ-1-conventions-check/) |
 | PROJ-2 | CI (Maven, Java 21 and 25, Dependabot) | Platform | Planned | [PROJ-2-ci-test](PROJ-2-ci-test/) |
-| PROJ-3 | Plug-in wiring: check interface, manifest, shaded JAR, digest and consistency tests, evidence writer, test harness with the released OFE (taken over from `off-checks-inspire-tn`) | Product | Roadmap | – |
+| PROJ-3 | Plug-in wiring: JAR, manifest and consistency tests, definition pins, evidence writer, test harness, proof of the engine's SQLite on the command line and in the check runner (taken over from `off-checks-inspire-tn`) | Product | Planned | [PROJ-3-plugin-wiring](PROJ-3-plugin-wiring/) |
 | PROJ-4 | Dataset description: JSON format with schema, reader, limits, kinds of properties | Product | Roadmap | – |
 | PROJ-5 | Reading datasets: objects, properties, mandatory properties, identifiers, reference system and line ends from GeoPackage (SQLite of the OFE) and GML 3.2 | Product | Roadmap | – |
 | PROJ-6 | Identifier completeness and uniqueness | Product | Roadmap | – |
