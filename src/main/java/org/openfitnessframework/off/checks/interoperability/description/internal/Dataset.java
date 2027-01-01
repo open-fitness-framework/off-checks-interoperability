@@ -29,4 +29,15 @@ public record Dataset(
     namespaces = Collections.unmodifiableMap(new LinkedHashMap<>(namespaces));
     objectTypes = List.copyOf(objectTypes);
   }
+
+  /**
+   * The file of this description.
+   *
+   * @return its path relative to the snapshot
+   */
+  public String file() {
+    return path.equals(".")
+        ? DescriptionReader.FILE_NAME
+        : path + "/" + DescriptionReader.FILE_NAME;
+  }
 }

@@ -31,7 +31,10 @@ public final class PinnedDefinitions {
               "6ade10d6731627a68a572a57662873675bee0a71e2c85726d14611707c2d4e80"),
           pin(
               "key-element-documentation/0.1",
-              "fd2a12570d112315798f6d4ce7eed1b371e9787fb731959a1a8998aa8f14e4de"));
+              "fd2a12570d112315798f6d4ce7eed1b371e9787fb731959a1a8998aa8f14e4de"),
+          pin(
+              "spatial-reference-consistency/0.1",
+              "5b0fdad4918105f047404e9f1f2e2c5d9f96257863c5d55bfa668e425a4f7a05"));
 
   /**
    * A pinned definition.

@@ -299,6 +299,21 @@ class EvidenceWriterTest {
   }
 
   @Test
+  void oneOccurrenceCanStandForSeveralGaps() {
+    EvidenceWriter evidence = new EvidenceWriter(DEFAULTS);
+    evidence.met();
+    evidence.gap(noValue(1), 41);
+
+    assertThat(evidence.counts()).isEqualTo(new EvidenceWriter.Counts(42, 1, 0));
+    JsonObject json = read(write(evidence));
+    assertThat(number(json, "gaps", 0, "count")).isEqualTo(41);
+    assertThat(size(json, "gaps", 0, "occurrences")).isEqualTo(1);
+    assertThat(at(json, "truncated").toString()).contains("false");
+    assertThatThrownBy(() -> evidence.gap(noValue(1), 0))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void beyondTheLimitsOnlyTheFirstAreListedAndTheCountsStayExact() {
     EvidenceWriter evidence = new EvidenceWriter(limits(2, 3));
     for (int round = 0; round < 5; round++) {

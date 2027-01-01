@@ -3,6 +3,7 @@ package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.OptionalInt;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Dataset;
 
 /**
@@ -23,6 +24,28 @@ public record DatasetView(
   }
 
   /**
+   * The code of the reference system that the description states, recognised like those of the
+   * data.
+   *
+   * @return the EPSG code; empty if none is stated, or if the number is no EPSG code
+   */
+  public OptionalInt statedSystem() {
+    return description.crs().map(c -> Epsg.known(Epsg.code(c))).orElse(OptionalInt.empty());
+  }
+
+  /**
+   * Goes through all geometries that are not empty, those of elements without a description too.
+   * They are read from the data again and never kept. The order is the same in every run.
+   *
+   * @param visitor receives every geometry once
+   * @throws IOException if the data cannot be read again; the check lets it pass
+   * @throws InterruptedException if the check was interrupted
+   */
+  public void geometries(GeometryVisitor visitor) throws IOException, InterruptedException {
+    again(reading -> reading.geometries(visitor));
+  }
+
+  /**
    * Goes through one identifier of every object type that has it, in one pass. The values are read
    * from the data again and never kept. The order is the same in every run.
    *
@@ -36,10 +59,19 @@ public record DatasetView(
     if (number < 0) {
       throw new IllegalArgumentException("the first identifier has the number 0");
     }
+    again(reading -> reading.identifiers(number, visitor));
+  }
+
+  /** What is done with the data when it is read again. */
+  private interface Step {
+    void run(Reading reading) throws IOException, InterruptedException;
+  }
+
+  private void again(Step step) throws IOException, InterruptedException {
     DataErrors errors = new DataErrors();
     try (Reading reading = new Reading(snapshot, description, errors)) {
       reading.bind();
-      reading.identifiers(number, visitor);
+      step.run(reading);
     }
     if (!errors.isEmpty()) {
       throw new IOException("the data has changed since it was read first");

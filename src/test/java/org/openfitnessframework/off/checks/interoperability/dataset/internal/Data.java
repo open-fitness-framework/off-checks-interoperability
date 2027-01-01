@@ -42,20 +42,25 @@ public final class Data {
 
   private Data() {}
 
-  /** A description with these object types, for both formats. */
+  /** A description with these object types and no reference system, for both formats. */
   public static void description(Path folder, String objectTypes) {
+    description(folder, "", objectTypes);
+  }
+
+  /** The same with more members, each followed by a comma. */
+  public static void description(Path folder, String members, String objectTypes) {
     write(
         folder.resolve("dataset-description.json"),
         """
         {
           "format": "https://open-fitness-framework.org/formats/dataset-description/0.1",
-          "title": "Test", "language": "en",
+          "title": "Test", "language": "en", %s
           "namespaces": { "t": "urn:t", "gml": "http://www.opengis.net/gml/3.2",
             "xlink": "http://www.w3.org/1999/xlink" },
           "objectTypes": [ %s ]
         }
         """
-            .formatted(objectTypes));
+            .formatted(members, objectTypes));
   }
 
   /** A model with these properties in the file {@code m.json}. */

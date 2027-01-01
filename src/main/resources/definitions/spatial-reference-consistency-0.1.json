@@ -1,0 +1,31 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://open-fitness-framework.org/defs/spatial-reference-consistency/0.1",
+  "version": "0.1",
+  "kind": "measurement",
+  "name": "Share of geometries in the stated coordinate reference system",
+  "assessedProperty": "https://open-fitness-framework.org/properties/spatial-reference-consistency",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "INPUT: a folder with one or more datasets, each with its description, the file dataset-description.json in the format https://open-fitness-framework.org/formats/dataset-description/0.1. Read are the descriptions, the model files and the data files that they name: GeoPackage and GML 3.2, recognised by their content. The member crs of a description states the coordinate reference system of its dataset. COUNTED: every geometry of the described object types that is not empty, whether the description mentions its property or not. Several geometries of an object all count. A geometry made of several parts is one geometry. A geometry that an object only refers to does not count. REFERENCE SYSTEM OF A GEOMETRY: in a GeoPackage the entry of its table of reference systems that the header of the geometry names, if its organization is EPSG; in GML the srsName at the geometry or at the closest element around it. The notations http://www.opengis.net/def/crs/EPSG/0/<code> and urn:ogc:def:crs:EPSG:<version>:<code> name the same system. Any other notation is not recognised. Two different EPSG codes are two systems, also if they differ only in the height. Nothing is looked up in a register. VALUE: the number of geometries whose reference system is the stated one, divided by the number of counted geometries, over all datasets together, cut off after 12 decimal places and written without trailing zeros. Each geometry is compared with the description of its own dataset. A geometry whose parts use different systems does not count as being in the stated one. If a description states no system, none of the geometries of its dataset does. The details give both numbers. EVIDENCE: one JSON file with the definition, the parameters, the counts, the gaps and the hints. Every counted geometry that is not in the stated system is a gap. CRS_NOT_STATED: the description states no system; one entry for the dataset, whose count is the number of its geometries. CRS_DIFFERENT: the geometry uses another system; the message has the EPSG codes stated and found. CRS_UNKNOWN: the geometry has no system or one that is not recognised. The last two name file, object type, property and the technical address of the object, a row number or gml:id; in GML the property is the direct one of the object that contains the geometry. Gaps with the same code and message form a group. Hints say what else the provider should know and change no result. Nothing from the data but names, addresses and EPSG codes appears. The check configuration may set maxGroups and maxOccurrencesPerGroup, whole numbers from 1 to 10,000, 100 by default; they change what is listed, never the counts. NOT SAID: whether the coordinates fit the reference system or lie in its area, the order of the axes, whether the system is suitable for a purpose, and which share is enough.",
+  "indeterminateCases": [
+    "No dataset has a geometry that counts: inapplicable, no value, limitation NOTHING_TO_ASSESS; both details are \"0\".",
+    "A description is not valid, or names something that the data does not have: inconclusive, no value, limitation DESCRIPTION_INVALID. The evidence lists the errors.",
+    "A data file cannot be read: inconclusive, no value, limitation DATASET_UNREADABLE. The evidence lists the errors.",
+    "The check configuration has another member or a value out of range: error, no value, limitation CHECK_CONFIGURATION_INVALID. No evidence."
+  ],
+  "valueType": "decimal",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0",
+    "maximum": "1"
+  },
+  "requiredDetails": {
+    "geometries": "Number of counted geometries (the denominator), as an integer string.",
+    "geometriesInStatedSystem": "Number of counted geometries in the stated reference system (the numerator), as an integer string."
+  }
+}

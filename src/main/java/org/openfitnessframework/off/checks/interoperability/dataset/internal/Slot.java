@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Kind;
 
@@ -38,8 +38,8 @@ abstract class Slot {
   private final List<String> texts = new ArrayList<>();
   private final List<String> links = new ArrayList<>();
   private final Set<GeometryType> geometries = EnumSet.noneOf(GeometryType.class);
-  private final Set<Integer> systems = new TreeSet<>();
   private final Set<Fingerprint> current = new HashSet<>();
+  private final Map<Set<Integer>, Integer> systems = new LinkedHashMap<>();
 
   // all objects so far
   private boolean found;
@@ -172,7 +172,15 @@ abstract class Slot {
 
   void addGeometry(GeometryType type, Set<Integer> inSystems) {
     geometries.add(type);
-    systems.addAll(inSystems);
+    systems.merge(inSystems, 1, Integer::sum);
+  }
+
+  /**
+   * The reference systems of the geometries that the object has here, each with the number of
+   * geometries; several systems together are those of the parts of one geometry.
+   */
+  Map<Set<Integer>, Integer> systems() {
+    return systems;
   }
 
   List<String> texts() {
@@ -233,7 +241,10 @@ abstract class Slot {
       case EMPTY -> {}
     }
     geometries.forEach(type -> byGeometry.merge(type, 1L, Long::sum));
-    systems.forEach(system -> bySystem.merge(system, 1L, Long::sum));
+    systems.keySet().stream()
+        .flatMap(Set::stream)
+        .distinct()
+        .forEach(system -> bySystem.merge(system, 1L, Long::sum));
   }
 
   long withValue() {
@@ -251,10 +262,7 @@ abstract class Slot {
         geometryExpected || !byGeometry.isEmpty(),
         byGeometry,
         bySystem.entrySet().stream()
-            .map(e ->
-                new SystemCount(
-                    e.getKey() == UNKNOWN_SYSTEM ? OptionalInt.empty() : OptionalInt.of(e.getKey()),
-                    e.getValue()))
+            .map(e -> new SystemCount(Epsg.known(e.getKey()), e.getValue()))
             .toList(),
         nested,
         unnamed,

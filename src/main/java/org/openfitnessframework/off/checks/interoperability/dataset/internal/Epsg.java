@@ -1,5 +1,6 @@
 package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 
+import java.util.OptionalInt;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -18,6 +19,11 @@ final class Epsg {
   static int code(String name) {
     Matcher matcher = NAME.matcher(name);
     return matcher.matches() ? number(matcher.group(1)) : Slot.UNKNOWN_SYSTEM;
+  }
+
+  /** The code as the view shows it: empty for {@link Slot#UNKNOWN_SYSTEM}. */
+  static OptionalInt known(int code) {
+    return code == Slot.UNKNOWN_SYSTEM ? OptionalInt.empty() : OptionalInt.of(code);
   }
 
   /** The code written as a number, or {@link Slot#UNKNOWN_SYSTEM}. */
