@@ -91,7 +91,10 @@ class RoadProfileTest {
       String text = String.valueOf(requirement.description());
       assertThat(text.split("(?<=\\.) ")).as(requirement.id()).hasSizeBetween(1, 3);
       assertThat(text).contains("Source: ", SOURCES.getOrDefault(requirement.id(), "?"));
-      assertThat(new String(Jcs.write(Objects.requireNonNull(requirement.evidence()).toJson()).value(), UTF_8))
+      assertThat(
+              new String(
+                  Jcs.write(Objects.requireNonNull(requirement.evidence()).toJson()).value(),
+                  UTF_8))
           .isEqualTo(
               "{\"allowedCoverage\":[\""
                   + CoverageKind.COMPLETE.name().toLowerCase(java.util.Locale.ROOT)
