@@ -201,6 +201,64 @@ class GeoPackageTest {
         .containsExactlyInAnyOrder("1 EMPTY []", "2 EMPTY []", "3 EMPTY []", "4 WITH_VALUE [i]");
   }
 
+  /** Links from a table in another file; the description allows that for key columns. */
+  private List<String> linkedKeys(String keyType, String keys, String viaType, String visits) {
+    Data.model(
+        dir,
+        """
+        "c": { "type": "string", "enum": ["a", "b"] },
+        "id": { "type": "string", "x-ogc-role": "id" }
+        """);
+    Data.geoPackage(
+        file(),
+        "CREATE TABLE T (k " + keyType + " PRIMARY KEY)",
+        Data.listed("T"),
+        "INSERT INTO T VALUES " + keys);
+    Data.geoPackage(
+        dir.resolve("b.gpkg"),
+        "CREATE TABLE V (t " + viaType + ", c TEXT)",
+        Data.listed("V"),
+        "INSERT INTO V VALUES " + visits);
+    String link =
+        " { \"from\": \"c\", \"linked\":"
+            + " { \"file\": \"b.gpkg\", \"source\": \"V\", \"via\": \"t\" } }";
+    describe(
+        ", \"model\": \"m.json\", \"properties\": { \"c\":" + link + ", \"id\":" + link + " }");
+    DatasetView view = Data.view(dir);
+    assertThat(view.hints()).isEmpty();
+    List<String> codes =
+        Data.value(view.objectTypes().getFirst(), "c").codes().stream()
+            .map(c -> c.first().text() + " WITH_VALUE [" + c.code() + "]")
+            .toList();
+    List<String> identifiers = Data.identifiers(view, 0, "id");
+    assertThat(identifiers).containsAll(codes);
+    return identifiers;
+  }
+
+  @Test
+  void keysStoredAsTextsAreComparedExactly() {
+    assertThat(linkedKeys("TEXT", "('1'), ('1.0')", "TEXT", "('1', 'a'), ('1.0', 'b')"))
+        .containsExactlyInAnyOrder("1 WITH_VALUE [a]", "2 WITH_VALUE [b]");
+  }
+
+  @Test
+  void keysStoredAsNumbersAreComparedByValue() {
+    assertThat(
+            linkedKeys(
+                "INTEGER",
+                "(1), (2), (300000000000000000)",
+                "REAL",
+                "(1, 'a'), (2.5, 'b'), (300000000000000000, 'b')"))
+        .containsExactlyInAnyOrder(
+            "1 WITH_VALUE [a]", "2 EMPTY []", "300000000000000000 WITH_VALUE [b]");
+  }
+
+  @Test
+  void keysWithDecimalsFindTextsAndNumbers() {
+    assertThat(linkedKeys("REAL", "(1), (2.5), (3)", "", "('1', 'a'), (2.5, 'b'), (3, 'b')"))
+        .containsExactlyInAnyOrder("1 WITH_VALUE [a]", "2 WITH_VALUE [b]", "3 WITH_VALUE [b]");
+  }
+
   @Test
   void geometriesHaveTypesAndSystems() {
     Data.geoPackage(

@@ -290,6 +290,51 @@ class GmlTest {
   }
 
   @Test
+  void aLinkFindsNoObjectInAnotherFile() {
+    Data.model(
+        dir,
+        """
+        "c": { "type": "string", "enum": ["A", "B"] },
+        "id": { "type": "string", "x-ogc-role": "id" }
+        """);
+    Data.gml(dir.resolve("a.gml"), "<t:T gml:id='o1'/>");
+    Data.gml(
+        dir.resolve("b.gml"),
+        "<t:T gml:id='o1'/>",
+        "<t:V><t:of xlink:href='#o1'/><t:c>A</t:c></t:V>");
+    Data.geoPackage(
+        dir.resolve("c.gpkg"),
+        "CREATE TABLE T (k TEXT PRIMARY KEY)",
+        Data.listed("T"),
+        "INSERT INTO T VALUES ('o1')");
+    String link =
+        " { \"from\": \"t:c\", \"linked\":"
+            + " { \"file\": \"b.gml\", \"source\": \"t:V\", \"via\": \"t:of\" } }";
+    String more =
+        ", \"model\": \"m.json\", \"properties\": { \"c\":" + link + ", \"id\":" + link + " }";
+    Data.description(
+        dir,
+        String.join(
+            ",",
+            Data.type("a.gml", "t:T", more),
+            Data.type("b.gml", "t:T", more),
+            Data.type("c.gpkg", "T", more)));
+
+    DatasetView view = Data.view(dir);
+
+    assertThat(view.hints()).isEmpty();
+    assertThat(view.objectTypes())
+        .extracting(t -> Data.value(t, "c").counts(), t -> Data.value(t, "c").codes().size())
+        .containsExactly(
+            tuple(new Counts(0, 0, 1), 0),
+            tuple(new Counts(1, 0, 0), 1),
+            tuple(new Counts(0, 0, 1), 0));
+    assertThat(Data.identifiers(view, 0, "id")).containsExactly("o1 EMPTY []");
+    assertThat(Data.identifiers(view, 1, "id")).containsExactly("o1 WITH_VALUE [A]");
+    assertThat(Data.identifiers(view, 2, "id")).containsExactly("1 EMPTY []");
+  }
+
+  @Test
   void aLinkToAnObjectTypeThatDoesNotOccurIsAnError() {
     gml("<t:T gml:id='o1'/>");
     linked("t:of");
