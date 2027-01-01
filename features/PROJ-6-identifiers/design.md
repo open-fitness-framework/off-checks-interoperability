@@ -88,3 +88,11 @@ At the load from the spec (100,000 objects):
 - **Decision:** the share is calculated from the counts of the evidence | **Simpler alternative:** each check divides | **Why not enough:** value and evidence could contradict each other (AC-4, AC-7) (2027-01-01)
 - **Decision:** a geometry that only the model names, without a place in the data, does not make a table count | **Simpler alternative:** the model decides | **Why not enough:** the description is never trusted; the data has no geometry then (AC-3) (2027-01-01)
 - **Decision:** a key column with texts gives no hint | **Simpler alternative:** any key column | **Why not enough:** the sentence would be wrong for a worldwide identifier used as a key (AC-10) (2027-01-01)
+
+## Implementation
+Built as planned. Notes:
+- An identifier whose value is neither text nor number, such as an image in a column, counts as having a value but is not assessable for uniqueness: it is in the denominator and not met.
+- If an object repeats its identifier with several values, the number in its gap is that of the value that most objects share.
+- Spaces at the start of a prefix are removed too, because values are compared with prefix and without spaces around them.
+- An element inside an addition is an identifier of the object type only if it has an entry of its own, named by its path.
+- Two entries of a description may name the same GML type with two prefixes. Until now the values of the first entry were not counted; now both are.

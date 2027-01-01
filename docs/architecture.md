@@ -29,7 +29,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  identifier["identifier (planned)"] --> dataset["dataset"]
+  identifier["identifier"] --> dataset["dataset"]
   reference["reference (planned)"] --> dataset
   documentation["documentation"] --> dataset
   crossing["crossing (planned)"] --> dataset
@@ -49,11 +49,13 @@ An arrow means "may depend on". A dependency that is not drawn is not allowed; c
 | description | `description/internal/` | finding, reading and checking dataset descriptions and model files; the view of them; the result of a check when one is invalid | none outside the plug-in |
 | dataset | `dataset/internal/` | one view of object types, elements, values, codes and reference systems, whatever the format; the result of a check when a dataset cannot be read. Planned: line ends (PROJ-11) | none outside the plug-in |
 | documentation | `documentation/`, `documentation/internal/` | the checks of documentation: which elements count, which are key, when an element or a code is explained | the `Check` classes |
-| identifier, reference, crossing (planned) | one folder each | the checks | the `Check` classes |
-| evidence | `evidence/internal/` | the evidence file of a check, with groups, limits, places and codes in use; the limits in the check configuration | none outside the plug-in |
+| identifier | `identifier/` | completeness and uniqueness of identifiers | the `Check` classes |
+| reference, crossing (planned) | one folder each | the checks | the `Check` classes |
+| evidence | `evidence/internal/` | the evidence file of a check, with groups, limits, places and codes in use; the share of what is met; the limits in the check configuration | none outside the plug-in |
 
 **Rules:**
 - Only `dataset` opens data files and knows formats. No other block mentions GeoPackage, SQLite or GML ([record](decisions/PROJ-5-data-only-through-one-view.md)).
+- Checks take identifiers from the view of `dataset`, which knows the main one and adds the prefix ([record](decisions/PROJ-6-identifiers-with-prefix-from-the-view.md)).
 - No block contains a name from a data model (`docs/stack.md`).
 - Only `description` reads dataset descriptions and model files ([record](decisions/PROJ-4-descriptions-only-through-the-reader.md)).
 - Only `evidence` writes evidence, and the only value from the data it accepts is a code of an element of the kind `code`, with at most 50 characters ([record](decisions/PROJ-8-evidence-shows-only-codes.md)).
@@ -79,7 +81,7 @@ No state. Input and output belong to the job of the OFE.
 
 | Interface | Kind | For whom | Defined in |
 |---|---|---|---|
-| checks `key-element-documentation`, `element-documentation`, `code-documentation` and their definitions (version 0.1); others planned | plug-in for the OFE, JSON documents | OFE, evaluators, profile authors | `src/main/resources/` |
+| checks `identifier-completeness`, `identifier-uniqueness`, `key-element-documentation`, `element-documentation`, `code-documentation` and their definitions (version 0.1); others planned | plug-in for the OFE, JSON documents | OFE, evaluators, profile authors | `src/main/resources/` |
 | dataset description | JSON format `dataset-description/0.1` with schema; models in OGC Schemas 1.0 | data providers | `artifacts/schemas/`, [guide](dataset-description.md) |
 | example of parks and trees | descriptions and models as JSON; the data is generated in the tests | data providers, tests | `artifacts/examples/` |
 | profiles, list of crossings, example data (planned) | JSON documents, data files | evaluators, demonstrations | `artifacts/` |
@@ -96,9 +98,10 @@ No state. Input and output belong to the job of the OFE.
 ## 6. Cross-cutting
 
 - **Errors:** a check that cannot measure gives no value and a fixed code as limitation; never a stack trace or a value from the data.
-- **Nothing to measure:** no value and `NOTHING_TO_ASSESS`, never a full score.
+- **Nothing to measure:** no value and `NOTHING_TO_ASSESS`, never a full score, with the counts and the evidence. The checks of identifiers are then `inapplicable`, those of documentation `inconclusive`, as their definitions say.
 - **Invalid descriptions:** every check gives no value, `DESCRIPTION_INVALID` and the list of errors in its evidence.
 - **Unreadable datasets:** every check gives no value, `DATASET_UNREADABLE` and the errors. If only names in the description do not match the data, it is `DESCRIPTION_INVALID`.
+- **Shares:** calculated from the counts of the evidence, cut off after 12 decimal places.
 - **Logging:** none; checks report through results and evidence.
 - **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
 - **Configuration:** only limits of the evidence (`maxGroups`, `maxOccurrencesPerGroup`), through the OFE's check configuration. Anything else in it gives no value and `CHECK_CONFIGURATION_INVALID`.
@@ -112,6 +115,7 @@ Not a service. See [operations.md](operations.md).
 ## 8. Decisions
 
 - [PROJ-8: evidence only through the writer, and no value from the data but codes](decisions/PROJ-8-evidence-shows-only-codes.md)
+- [PROJ-6: identifiers only from the view, main one first and with their prefix](decisions/PROJ-6-identifiers-with-prefix-from-the-view.md)
 - [PROJ-5: data only through one view](decisions/PROJ-5-data-only-through-one-view.md)
 - [PROJ-4: dataset descriptions only through the reader, with one answer to an invalid one](decisions/PROJ-4-descriptions-only-through-the-reader.md)
 - [PROJ-3: evidence only through the writer](decisions/PROJ-3-evidence-only-through-the-writer.md), replaced by [PROJ-8](decisions/PROJ-8-evidence-shows-only-codes.md)
