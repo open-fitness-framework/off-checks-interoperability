@@ -5,10 +5,11 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
- * One gap or hint: its kind, its place, the parts of its message and its measured numbers.
- * Immutable.
+ * One gap or hint: its kind, its place, the parts of its message, its measured numbers and, for a
+ * code in use, the code. Immutable.
  */
 public final class Finding {
 
@@ -19,12 +20,19 @@ public final class Finding {
   private final Place place;
   private final List<Part> parts;
   private final List<Part.Amount> measured;
+  private final @Nullable ShownCode codeInUse;
 
-  private Finding(FindingKind kind, Place place, List<Part> parts, List<Part.Amount> measured) {
+  private Finding(
+      FindingKind kind,
+      Place place,
+      List<Part> parts,
+      List<Part.Amount> measured,
+      @Nullable ShownCode codeInUse) {
     this.kind = kind;
     this.place = place;
     this.parts = parts;
     this.measured = measured;
+    this.codeInUse = codeInUse;
   }
 
   /**
@@ -37,7 +45,7 @@ public final class Finding {
    * @return the finding
    */
   public static <K extends Enum<K> & FindingKind> Finding of(K kind, Place place, Part... parts) {
-    return new Finding(kind, place, List.of(parts), List.of());
+    return new Finding(kind, place, List.of(parts), List.of(), null);
   }
 
   /**
@@ -48,7 +56,17 @@ public final class Finding {
    */
   public Finding measured(BigDecimal... numbers) {
     return new Finding(
-        kind, place, parts, java.util.Arrays.stream(numbers).map(Part::number).toList());
+        kind, place, parts, java.util.Arrays.stream(numbers).map(Part::number).toList(), codeInUse);
+  }
+
+  /**
+   * The same finding with the code of the data that it is about.
+   *
+   * @param code the code
+   * @return the new finding
+   */
+  public Finding codeInUse(ShownCode code) {
+    return new Finding(kind, place, parts, measured, code);
   }
 
   /**
@@ -98,29 +116,36 @@ public final class Finding {
     };
   }
 
-  /** What is listed for this finding: its place and its measured numbers. */
+  /** What is listed for this finding: its place, its code and its measured numbers. */
   Occurrence occurrence() {
     if (measured.size() != kind.quantities().size()) {
       throw new IllegalArgumentException(
           kind.name() + ": needs " + kind.quantities().size() + " measured numbers");
     }
-    return new Occurrence(place, kind.quantities(), measured);
+    return new Occurrence(place, codeInUse, kind.quantities(), measured);
   }
 
   /**
    * One listed occurrence.
    *
    * @param place where it is
+   * @param codeInUse the code of the data that it is about
    * @param quantities what was measured
    * @param measured the numbers, one per quantity
    */
   record Occurrence(
-      Place place, List<FindingKind.Quantity> quantities, List<Part.Amount> measured) {
+      Place place,
+      @Nullable ShownCode codeInUse,
+      List<FindingKind.Quantity> quantities,
+      List<Part.Amount> measured) {
 
     void write(JsonOut out) throws IOException {
       out.beginObject();
       out.name("place");
       place.write(out);
+      if (codeInUse != null) {
+        out.member("codeInUse", codeInUse.text());
+      }
       if (!quantities.isEmpty()) {
         out.name("measured").beginArray();
         for (int i = 0; i < quantities.size(); i++) {
