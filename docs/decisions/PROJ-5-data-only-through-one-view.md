@@ -20,7 +20,7 @@ All checks read GeoPackage and GML. If each looked into the formats on its own, 
 ## Consequences
 - A new format is a new reader inside `dataset`; no check changes.
 - `dataset` depends on `evidence`, because the answer to an unreadable dataset contains evidence.
-- Codes of the data are in the view, because checks compare them. A check must not write them into evidence.
+- Codes of the data are in the view, because checks compare them. A check must not write them into evidence, except as [PROJ-8](PROJ-8-evidence-shows-only-codes.md) allows.
 
 ## Check
 `git grep -liE "sqlite|geopackage|XMLStream|opengis.net/gml" -- src/main/java` finds files only below `dataset/internal/`, apart from package descriptions. `ExampleViewTest` compares the views of both formats, and `DescriptionIT` shows the answer through the engine.

@@ -18,7 +18,7 @@ Data and descriptions are treated as untrusted. The plug-in opens only the files
 - **GML** is read as a stream. A document type declaration is refused, and no address in the file is opened.
 - **Limits:** 100,000 described objects per dataset; 1,000 elements per object type, and in GML 1,000 more nested names; 10,000 different codes per element; 1,000,000 links; 1,000 object types without description in a GML file; 16 MiB per text and for the needed texts of an object; in GML 100 levels, 100 attributes per element and 1,000 characters per name.
 
-Above a limit, a check gives no value and names the limit. Messages never contain values from the data.
+Above a limit, a check gives no value and names the limit. Results contain no values from the data, with one exception: the evidence shows codes that are not explained, with at most 50 characters.
 
 ## Build
 

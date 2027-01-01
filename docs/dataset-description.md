@@ -87,6 +87,22 @@ Model files use the open standard [OGC API – Features – Part 5 / Common – 
 
 Everything has to be in the file: `$ref` is not allowed. Other members of JSON Schema are ignored.
 
+## What counts as explained
+
+Three checks measure how much is explained: `key-element-documentation` the key elements, `element-documentation` all elements, `code-documentation` the codes in your data. Their evidence lists what is missing:
+
+| Code | What to do |
+|---|---|
+| `NOT_DESCRIBED` | Name the column or property in `properties`, or explain it in `additions`. |
+| `NO_EXPLANATION` | Write a `title` or a `description`, for an object type in its model or its entry. |
+| `REPEATS_NAME` | Say more than the name: "Width of the carriageway", not "Width". |
+| `UNIT_MISSING` | Add `x-ogc-unit` to the number. `"1"` says that it has no unit. |
+| `CODE_NOT_EXPLAINED` | Name the code of the model in `codes`, or explain the code in the list of the model or addition. An address of a list alone is not enough, because it is never opened. |
+
+- **Key elements** are object types, identifiers, geometries, relations, codes, numbers and everything you have not described. Text, dates and times are not key.
+- **Nested properties in GML:** if you name parts of a property, only these parts count, not the property around them.
+- **The evidence shows codes that are not explained,** cut to 50 characters. It shows no other values. So do not describe a column with confidential values as a list of codes.
+
 ## Limits
 
 1 MiB per file, 200 object types in a dataset, 1,000 properties in an object type (with nested ones and additions), 10 levels of nested properties, 10,000 codes in a property, 10,000 characters in a title or description.
@@ -137,4 +153,4 @@ If a data file itself cannot be used, the answer is `DATASET_UNREADABLE` instead
 
 ## Hints
 
-Hints change no result. `FILE_NOT_DESCRIBED` and `OBJECT_TYPE_NOT_DESCRIBED` name what the description leaves out. `PATH_NEVER_FOUND` names a GML path that no object has: correct it if it is a typing error. `LINK_AMBIGUOUS` counts objects to which several linked objects give different values; these count as empty.
+Hints change no result. `FILE_NOT_DESCRIBED` and `OBJECT_TYPE_NOT_DESCRIBED` name what the description leaves out. `PATH_NEVER_FOUND` names a GML path that no object has: correct it if it is a typing error. `LINK_AMBIGUOUS` counts objects to which several linked objects give different values; these count as empty. `LOOKS_LIKE_CODES` names a text with at most 20 different values in at least 100 objects: if they are codes, list and explain them. `PARTS_NOT_DESCRIBED` names a part of a GML property that you left out although you named others.

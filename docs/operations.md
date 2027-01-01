@@ -75,7 +75,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 | External references in data, descriptions and artifacts: `xsi:schemaLocation`, `xlink:href`, addresses of code lists, registers and reference systems | never opened, only compared as identifiers. What a check needs from a register comes as a pinned artifact that the OFE hands over |
 | Untrusted data and descriptions | fixed limits, hardened XML parsing, SQLite read-only without extensions and `ATTACH`; no external loading; taken over from the OFE and `off-checks-inspire-tn`, listed in the README with PROJ-5 |
 | Large datasets | no target for 0.1 and 0.2 beyond the OFE's default limits for the example data. A dataset of 1 million objects follows as a feature of its own |
-| Data protection (GDPR) | nothing is stored outside the job; evidence, messages and test output hold no values from the data. Whoever runs the OFE is responsible for the data they assess |
+| Data protection (GDPR) | nothing is stored outside the job; evidence, messages and test output hold no values from the data, except codes: evidence shows a code that is not explained, with at most 50 characters (PROJ-8), and an error in a dataset description may show a code written there (PROJ-4). Whoever runs the OFE is responsible for the data they assess |
 | OFE version | 0.4.0 is the version we build against and the minimum; the pack descriptor names it (`minimumOfeVersion`, PROJ-10). `off-core` and sqlite-jdbc move with it (`docs/stack.md`) |
 | Java versions | minimum 21, CI tests on 21 and 25 |
 | Check pack beside others | the release follows the rules of `off-deploy` for check packs and contains no check of `off-checks-inspire-tn`, because the runner refuses to start with duplicates (PROJ-10) |
