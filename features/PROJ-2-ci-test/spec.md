@@ -8,7 +8,7 @@
 - PROJ-1 (Conventions check)
 
 ## Prerequisites (human)
-- [ ] GitHub Actions is allowed in the repo, including reusable workflows from `thorsten-reitz/factory-pipelines` (Settings → Actions → General)
+- [x] GitHub Actions is allowed in the repo, including reusable workflows from `thorsten-reitz/factory-pipelines` (Settings → Actions → General)
 - [ ] Dependabot alerts and security updates are on (Settings → Code security)
 
 ## User Stories

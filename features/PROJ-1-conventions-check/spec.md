@@ -8,7 +8,7 @@
 - None
 
 ## Prerequisites (human)
-- [ ] The pull request with the documents and skeleton of `/init` is reviewed and merged into `main`
+- [x] The pull request with the documents and skeleton of `/init` is reviewed and merged into `main`
 
 ## User Stories
 - As the project owner I want the factory to compare the briefing, PRD, stack, skeleton and operations docs against the operations conventions so that gaps are found before the checks are built.
