@@ -1,0 +1,119 @@
+# Describe your dataset
+
+The checks measure how well others can understand and combine your data. For this they need to know what your object types and properties mean. You say so in two kinds of files, without changing your data:
+
+- **A model file** explains one object type: its properties, units and codes. Often someone has already written it, and you only point to it.
+- **`dataset-description.json`** lies next to your data. It says where each property of the model is in your data, and explains what the model does not cover.
+
+Start small. What you have not filled in counts as missing, never as a mistake.
+
+## The smallest description
+
+A folder with this file, named exactly `dataset-description.json`, and your data is a dataset:
+
+```json
+{
+  "format": "https://open-fitness-framework.org/formats/dataset-description/0.1",
+  "title": "Trees of Northtown",
+  "language": "en",
+  "objectTypes": [ { "file": "trees.gpkg", "source": "tree_register" } ]
+}
+```
+
+- `language` is the language of your titles and explanations, for example `de` or `en-GB`.
+- `file` is a path from the folder of this file, with `/`. `source` is the name of the table, or for GML the name of the object's element.
+- Add the reference system with `"crs": "http://www.opengis.net/def/crs/EPSG/0/25832"`, with the EPSG number of your data.
+
+## Point to a model
+
+Copy the model file into your folder, name it in `model`, and say where its properties are:
+
+```json
+{
+  "file": "trees.gpkg",
+  "source": "tree_register",
+  "model": "models/tree.json",
+  "properties": {
+    "treeId": { "from": ["DISTRICT", "TREE_NO"], "separator": "/" },
+    "height": { "from": "HEIGHT_M" },
+    "species": { "from": "SP", "codes": { "10": "oak", "20": "beech", "99": "" } },
+    "condition": {
+      "from": "COND",
+      "linked": { "file": "trees.gpkg", "source": "tree_visit", "via": "TREE_ID" },
+      "codes": { "A": 1, "B": 2, "C": 3 }
+    }
+  },
+  "additions": {
+    "SPONSOR": {
+      "title": "Sponsor",
+      "description": "The person or club that paid for the tree.",
+      "type": "string"
+    }
+  }
+}
+```
+
+- **`properties`**: on the left the name in the model, in `from` the name in your data, exactly as written there. A nested property of the model is named by its path: `"address/street": { "from": "STREET" }`.
+- **Several fields** form one value: list two to five names and give the `separator` between them. It may be empty (`""`).
+- **Codes**: on the left your code, on the right the code of the model. If the model names a vocabulary, the last part of the address is enough (`oak` for `https://example.org/trees/oak`). An empty text says that the model has no such code.
+- **`linked`**: the value is stored on another object. `via` is the property of that object that points to this one, and `from` is then a property of that object.
+- **`additions`**: on the left the name in your data, on the right its explanation, written like a property in a model file. Every addition needs a `type` (`string`, `number`, `integer`, `boolean`, `object` or `array`); a geometry has `"format": "geometry-point"` (or another shape) instead.
+- **Without a model** you can explain the whole object type with `title`, `description` and `additions`.
+
+For GML, declare the prefixes and write paths with `/`, starting at the object:
+
+```json
+"namespaces": { "pt": "https://example.org/parks-and-trees" }
+"street": { "from": "pt:address/pt:Address/pt:street" }
+```
+
+The full example describes parks and trees once in GML and once as a GeoPackage, with the same two models: [`artifacts/examples/parks-and-trees`](../artifacts/examples/parks-and-trees). Copy its folder `models` next to each description to use it. An editor that knows JSON Schema can help you while writing, with [`dataset-description-0.1.json`](../artifacts/schemas/dataset-description-0.1.json).
+
+## Write a model
+
+Model files use the open standard [OGC API – Features – Part 5 / Common – Part 3: Schemas 1.0](https://docs.ogc.org/is/23-058r2/23-058r2.html), which is JSON Schema with a few additions. One file explains one object type. See [`tree.json`](../artifacts/examples/parks-and-trees/models/tree.json). Required are `$schema`, `$id` (an address of your own; it is never opened), `"type": "object"`, and a `type` for every property except geometries. The checks also read:
+
+| Member | Says |
+|---|---|
+| `title`, `description` | the explanation, for the type, a property or a code |
+| `x-ogc-role` | `id` for the identifier, `reference` for a link to another object |
+| `x-ogc-unit` | the unit of a number, for example `m` |
+| `oneOf` with `const`, `title`, `description` | codes with their explanations; `enum` lists codes without |
+| `x-ogc-codelistUri`, `x-ogc-definition` | the address of a vocabulary or definition, never opened |
+| `x-ogc-nullValues` | values that stand for nothing, for example `-999` |
+| `x-off-language` | the language of the model (our own addition) |
+
+Everything has to be in the file: `$ref` is not allowed. Other members of JSON Schema are ignored.
+
+## Limits
+
+1 MiB per file, 200 object types in a dataset, 1,000 properties in an object type (with nested ones and additions), 10 levels of nested properties, 10,000 codes in a property, 10,000 characters in a title or description.
+
+## When something is wrong
+
+A check then gives no value but `DESCRIPTION_INVALID`, and its evidence lists up to 100 errors. Each has a code, the file and the place, for example `/objectTypes/0/properties/species/codes/10`. Positions in lists start at 0. In a file that is not valid JSON, the place is a line and a column.
+
+| Code | What to do |
+|---|---|
+| `DESCRIPTION_MISSING` | Put a file named exactly `dataset-description.json` into the folder with your data, and hand over the folder, not a single file. |
+| `DESCRIPTION_NESTED` | Put the datasets side by side; none may lie inside another. |
+| `FILE_PATH_INVALID` | Write the path from the folder of the description, with `/`, without `.`, `..` or a leading `/`. |
+| `FILE_NOT_FOUND` | Correct the path, including upper and lower case, or add the file. |
+| `ENCODING_INVALID` | Save the file as UTF-8. |
+| `SYNTAX_INVALID` | Correct the JSON at this line and column; often a comma or a quotation mark is missing just before it. |
+| `MEMBER_DUPLICATE` | Keep only one of the two members. |
+| `MEMBER_UNKNOWN` | Correct the spelling or remove the member. |
+| `MEMBER_MISSING` | Add the member that the message names. |
+| `VALUE_INVALID` | Write the value in the form that the message names. |
+| `FORMAT_UNKNOWN` | Copy the address in `format` from the example above. |
+| `CRS_INVALID` | Write `http://www.opengis.net/def/crs/EPSG/0/` and the number. |
+| `OBJECT_TYPE_DUPLICATE` | Describe each table or object type of a file in one entry only. |
+| `MODEL_MISSING` | Name the model file in `model`, or use `additions` instead of `properties`. |
+| `PROPERTY_UNKNOWN` | Use a name from the model file; write a nested one as a path. |
+| `SEPARATOR_MISSING` | Add `separator` beside the list in `from`. |
+| `LINK_TOO_DEEP` | Link only once; a value over two links cannot be described. |
+| `CODE_UNKNOWN` | Use a code that the model lists, or an empty text if there is none. |
+| `ELEMENT_DUPLICATE` | Remove the element from `additions`; the model explains it already. |
+| `MODEL_INVALID` | Correct the model file or the addition as the message says. |
+| `REFERENCE_NOT_ALLOWED` | Copy what `$ref` points to into the file. |
+| `LIMIT_EXCEEDED` | Stay within the limit that the message names, for example with two datasets instead of one. |

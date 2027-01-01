@@ -6,6 +6,10 @@ The checks come with proposed fitness profiles for the goals of the revised INSP
 
 **Status:** in development, no release yet. Scope and background: [docs/briefing.md](docs/briefing.md) and [docs/PRD.md](docs/PRD.md); planned features: [features/INDEX.md](features/INDEX.md).
 
+## Describe your data
+
+The checks compare your data with a small file next to it. [docs/dataset-description.md](docs/dataset-description.md) explains it, with an example.
+
 ## Build
 
 Java 21 or later:

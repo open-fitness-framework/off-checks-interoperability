@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/models/park",
+  "title": "Park",
+  "description": "A public green space that a town looks after.",
+  "x-off-language": "en",
+  "type": "object",
+  "required": ["parkId", "area"],
+  "properties": {
+    "parkId": {
+      "title": "Park identifier",
+      "description": "Identifies the park in the register of the town and never changes.",
+      "type": "string",
+      "x-ogc-role": "id"
+    },
+    "name": {
+      "title": "Name",
+      "description": "The name of the park as shown on the signs at its entrances.",
+      "type": "string"
+    },
+    "area": {
+      "title": "Area",
+      "description": "The outline of the park, without streets that cross it.",
+      "format": "geometry-polygon"
+    },
+    "opened": {
+      "title": "Opening date",
+      "description": "The first day on which the park was open to everyone.",
+      "type": "string",
+      "format": "date"
+    },
+    "address": {
+      "title": "Address",
+      "description": "The postal address of the main entrance.",
+      "type": "object",
+      "properties": {
+        "street": {
+          "title": "Street",
+          "description": "Street and house number.",
+          "type": "string"
+        },
+        "town": {
+          "title": "Town",
+          "description": "The name of the town, without a postal code.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

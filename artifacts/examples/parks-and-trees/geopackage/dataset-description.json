@@ -1,0 +1,73 @@
+{
+  "format": "https://open-fitness-framework.org/formats/dataset-description/0.1",
+  "title": "Green spaces of Southtown",
+  "language": "en",
+  "crs": "http://www.opengis.net/def/crs/EPSG/0/25832",
+  "objectTypes": [
+    {
+      "file": "green.gpkg",
+      "source": "green_space",
+      "model": "models/park.json",
+      "properties": {
+        "parkId": { "from": "GS_NO" },
+        "name": { "from": "GS_NAME" },
+        "area": { "from": "geom" },
+        "opened": { "from": "OPEN_DATE" },
+        "address/street": { "from": "STREET" },
+        "address/town": { "from": "TOWN" }
+      }
+    },
+    {
+      "file": "green.gpkg",
+      "source": "tree_register",
+      "model": "models/tree.json",
+      "properties": {
+        "treeId": { "from": ["DISTRICT", "TREE_NO"], "separator": "/" },
+        "position": { "from": "geom" },
+        "park": { "from": "GS_ID" },
+        "species": {
+          "from": "SP",
+          "codes": {
+            "10": "https://example.org/trees/oak",
+            "20": "https://example.org/trees/beech",
+            "30": "https://example.org/trees/lime",
+            "99": ""
+          }
+        },
+        "height": { "from": "HEIGHT_M" },
+        "condition": {
+          "from": "COND",
+          "linked": { "file": "green.gpkg", "source": "tree_visit", "via": "TREE_ID" },
+          "codes": { "A": "1", "B": "2", "C": "3" }
+        }
+      },
+      "additions": {
+        "SPONSOR": {
+          "title": "Sponsor",
+          "description": "The person or club that paid for the tree.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "file": "green.gpkg",
+      "source": "tree_visit",
+      "title": "Inspection",
+      "description": "The last visit of an expert to a tree.",
+      "additions": {
+        "TREE_ID": {
+          "title": "Tree",
+          "description": "The tree that was inspected.",
+          "type": "integer",
+          "x-ogc-role": "reference"
+        },
+        "VISIT_DATE": {
+          "title": "Date",
+          "description": "The day of the visit.",
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  ]
+}
