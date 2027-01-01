@@ -31,7 +31,7 @@ Not applicable: nothing is deployed. No environment runs on the factory server, 
 |---|---|---|
 | Evidence | output directory of the check | the job of the OFE; the plug-in keeps no copy |
 | Data read from a dataset | memory, within one call of a check | gone when the call ends; no caches across calls, no global state |
-| GeoPackage | snapshot, opened read-only and immutable | SQLite writes no journal next to it (proved by PROJ-3) |
+| GeoPackage | snapshot, opened read-only and immutable | SQLite writes no journal next to it (PROJ-3 has to prove it) |
 | Native library of SQLite | temporary directory of the Java process, unpacked by the OFE's own library | with the check runner: private directory of the check worker, deleted by the OFE after the job. With `ofe assess`: the operator's temporary directory, because plug-ins run in the process of the command line. It holds no data |
 
 The checks themselves create no temporary files outside their output directory. A feature that needs more records it here in its own pull request.
