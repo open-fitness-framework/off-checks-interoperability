@@ -11,7 +11,7 @@
 ## Acceptance Criteria
 - ✅ AC-1: section 3 says "none" with the reason and lists what exists at runtime: evidence, data in memory, the GeoPackage, the unpacked SQLite library. The main code writes no file and has no cache.
 - ✅ AC-2: no network service at runtime. The main code has no network call; its only address is a documentation link in Javadoc. Addresses in data and descriptions are never opened (section 8).
-- ✅ AC-3: briefing sections 5 and 6 and the PRD's constraints were compared line by line with section 8; five missing rows were added. Dates, wording and fairness are not operational and stay in the PRD and design system.
+- ✅ AC-3: briefing sections 5 and 6 and the PRD's constraints were compared line by line with section 8; six missing rows were added, the last one (licence, Apache 2.0) after the first acceptance (F-1). The plug-in JAR was opened and contains `META-INF/LICENSE`. Not operational, so without a row: dates, public wording, fairness, languages, team and time, the OFF 0.3 rules for profiles, and the template to follow. They stay in the PRD, the briefing and the design system.
 - ✅ AC-4: no requirement contradicts "not a service" or section 9, so there was nothing to ask.
 - ✅ AC-5: `format`, `verify` and `workflows` are green; the run on the final commit is in the pull request.
 - ✅ AC-6: all sections are filled in; a search for template placeholders, italic hints and open markers finds nothing.
@@ -28,7 +28,8 @@
 - No criterion states a limit.
 
 ## Bugs
-- None in this feature. Two findings for PROJ-3 and PROJ-10 are in `docs/operations.md`, section 12.
+- F-1 (low, from the acceptance): the licence requirement had no row in section 8. Fixed.
+- No open bug. Two findings for PROJ-3 and PROJ-10 are in `docs/operations.md`, section 12.
 
 ## Security
 - No findings. Only names of secrets are documented.
