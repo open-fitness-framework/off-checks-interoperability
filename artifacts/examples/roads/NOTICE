@@ -1,0 +1,27 @@
+Auria and Borea: example road networks of off-checks-interoperability
+Copyright 2027 the off-checks-interoperability contributors
+
+Auria and Borea are invented countries. Identifiers, road numbers, classes, dates and all other values
+are invented. Only the shapes of the roads come from open data. Both gaps in the data (a road that ends
+15 m before a crossing, and a road class without explanation) were added by this project and say nothing
+about the data of the sources.
+
+Files:   auria/, map.svg, sources/auria.geojson
+Source:  Data50, layer SilniceDalnice, as of 2026-11-19, https://atom.cuzk.gov.cz/Data50/Data50.xml
+Credit:  © ČÚZK, Czech Office for Surveying, Mapping and Cadastre, https://www.cuzk.cz
+
+Files:   borea/, map.svg, sources/borea.geojson
+Source:  Transport graph GIP of Austria, INSPIRE services of ÖVDAT, fetched on 2027-01-01
+Credit:  Datenquelle: gip.gv.at, https://www.gip.gv.at
+
+Terms:   Creative Commons Attribution 4.0 International (CC BY 4.0),
+         https://creativecommons.org/licenses/by/4.0/
+Changes: cut out, classes joined, simplified and thinned, all other attributes removed (the steps are in
+         sources/README.md); mirrored from east to west, moved into the North Sea without scaling, bent to
+         the agreed crossings over the last 400 m, classes adapted at the crossings, one road shortened by
+         15 m in version 1 of Auria. ČÚZK and ÖVDAT have not checked or approved these files.
+
+Files:   */models/, auria/*/dataset-description.json
+         Copies of the road core model and the description for INSPIRE road data of this repository, with
+         content of the INSPIRE registry and specification, (c) European Union, CC BY 4.0. See the NOTICE
+         file in the root of the repository.

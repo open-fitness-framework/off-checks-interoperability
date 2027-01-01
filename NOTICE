@@ -33,17 +33,19 @@ Road shapes of the example countries Auria and Borea
 
 Not in the plug-in JAR, only in the sources and the published examples.
 
-Files:   artifacts/examples/roads/sources/auria.geojson
+Files:   artifacts/examples/roads/sources/auria.geojson, artifacts/examples/roads/auria/ and map.svg
 Source:  Data50, layer SilniceDalnice, as of 2026-11-19, https://atom.cuzk.gov.cz/Data50/Data50.xml
 Credit:  (c) CUZK, Czech Office for Surveying, Mapping and Cadastre
 
-Files:   artifacts/examples/roads/sources/borea.geojson
+Files:   artifacts/examples/roads/sources/borea.geojson, artifacts/examples/roads/borea/ and map.svg
 Source:  Transport graph GIP of Austria, INSPIRE services of OeVDAT, fetched on 2027-01-01
 Credit:  Datenquelle: gip.gv.at (https://www.gip.gv.at)
 
 Terms:   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
 Changes: cut out, classes joined, simplified, thinned, all other attributes removed; the steps are in
-         artifacts/examples/roads/sources/README.md
+         artifacts/examples/roads/sources/README.md. For the example countries also mirrored, moved into
+         the open sea and bent to agreed crossings; everything but the shapes is invented. See
+         artifacts/examples/roads/NOTICE
 
 -------------------------------------------------------------------------------------------------
 Road core model and descriptions for INSPIRE road data
