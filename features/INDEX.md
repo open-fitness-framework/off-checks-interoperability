@@ -28,7 +28,7 @@ Next free ID: PROJ-24
 | PROJ-20 | Comparison of two versions: was interoperability lost? | Product | Roadmap | – |
 | PROJ-21 | More formats: GeoJSON, GeoParquet; existing descriptions such as GeoDCAT-AP | Product | Roadmap | – |
 | PROJ-22 | Access: find, download, view (needs a concept, checks have no network) | Product | Roadmap | – |
-| PROJ-23 | Road core model derived from the INSPIRE specification, ready-made descriptions for INSPIRE road data (GML 4.0 and 5.0), and a check that the mandatory values of a core model are present | Product | Planned | [PROJ-23-road-core-model](PROJ-23-road-core-model/) |
+| PROJ-23 | Road core model derived from the INSPIRE specification, ready-made descriptions for INSPIRE road data (GML 4.0 and 5.0), and a check that the mandatory values of a core model are present | Product | Done | [PROJ-23-road-core-model](PROJ-23-road-core-model/) |
 
 **Build order:**
 ```
