@@ -21,4 +21,4 @@ An object type may have several identifiers, and the description may put a prefi
 - A reference in the data that holds the value without prefix has to be compared through the view as well; the feature that does so decides how.
 
 ## Check
-`git grep -nE "prefix\(\)|Kind\.IDENTIFIER" -- src/main/java` finds files only below `description/internal/` and `dataset/internal/`.
+`git grep -nE "prefix\(\)|Kind\.IDENTIFIER" -- src/main/java` finds files only below `description/internal/` and `dataset/internal/`, apart from `ElementShares` in `documentation`, which only needs to know that an identifier has no unit (PROJ-8).
