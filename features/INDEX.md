@@ -11,9 +11,9 @@ Next free ID: PROJ-24
 | PROJ-3 | Plug-in wiring: JAR, manifest and consistency tests, definition pins, evidence writer, test harness, proof of the engine's SQLite on the command line and in the check runner (taken over from `off-checks-inspire-tn`) | Platform | Done | [PROJ-3-plugin-wiring](PROJ-3-plugin-wiring/) |
 | PROJ-4 | Dataset description: models in OGC Schemas (JSON Schema), one small file that says where their elements are in the data, reader, error messages, limits | Product | Planned | [PROJ-4-dataset-description](PROJ-4-dataset-description/) |
 | PROJ-5 | Reading datasets: one view of object types, elements, values, codes and reference systems from GeoPackage (SQLite of the OFE) and GML 3.2, up to 100,000 objects | Product | Planned | [PROJ-5-reading-datasets](PROJ-5-reading-datasets/) |
-| PROJ-6 | Identifier completeness and uniqueness | Product | Roadmap | – |
-| PROJ-7 | Spatial reference: named in the description, the same in the data | Product | Roadmap | – |
-| PROJ-8 | Documentation of key elements, all elements and codes | Product | Roadmap | – |
+| PROJ-6 | Identifier completeness and uniqueness, prefix for identifiers in the description | Product | Planned | [PROJ-6-identifiers](PROJ-6-identifiers/) |
+| PROJ-7 | Spatial reference: share of geometries in the stated reference system | Product | Planned | [PROJ-7-spatial-reference](PROJ-7-spatial-reference/) |
+| PROJ-8 | Documentation of key elements, all elements and codes | Product | Planned | [PROJ-8-documentation](PROJ-8-documentation/) |
 | PROJ-9 | Example data of both countries (version 1 and 2), the profile for one dataset, tests from data to decision, README for data providers | Product | Roadmap | – |
 | PROJ-10 | Release as a check pack on GitHub Releases and Maven Central; **release 0.1** | Product | Roadmap | – |
 | PROJ-11 | Two datasets in one assessment: reading both, start and end of lines, common reference system (ETRS89 in degrees, UTM 31 to 33), no clashing identifiers | Product | Roadmap | – |
@@ -44,7 +44,6 @@ Dependencies in detail (provisional until each spec is written; the spec's own D
 **If time runs short:** PROJ-13 goes first, then the transformation in PROJ-11 (both examples then use the same reference system). PROJ-12 stays, it is the core of release 0.2.
 
 Questions left to each feature's `/write-spec`:
-- PROJ-8: when a free-text property looks like codes (proposal: few distinct values that repeat; only a hint). How elements outside a core model are recognised as mandatory (proposal: they have a value in every object, or the column forbids `NULL`). Whether evidence may show undocumented codes of the data.
 - PROJ-9: names of the two invented countries; size of the networks.
 - PROJ-12: road ends near a crossing that belong to another road; crossings with several roads.
 - PROJ-13: how far classes may differ at a crossing (proposal: not at all).

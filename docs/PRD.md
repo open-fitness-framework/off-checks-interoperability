@@ -21,8 +21,8 @@ It comes with fitness profiles that use the checks. The first is the *INSPIRE Se
 Version 0.1 measures one dataset: complete and unique identifiers, a named and matching spatial reference, documentation of its elements and codes, and the mandatory elements of a core model, all compared with a description that comes with the data. The core model is independent of the format and written in an open standard (OGC Schemas), so a GML file and a GeoPackage can be measured against the same one. For roads it is derived from the INSPIRE specification. Version 0.2 assesses two road networks together: a common reference system, no clashing identifiers, comparable road classes and connected border crossings. Both come with example data and profiles that lead from the data to a decision.
 
 **Key elements.** Documentation is measured twice, for key elements and for everything; the profile requires only the key elements. Key are identifiers, geometry, relations between objects, codes and measured numbers:
-- a property of these kinds that is mandatory in the data always counts, whatever the description says;
-- a property whose kind the description does not name counts as key;
+- the kind of a property follows from the core model or its explanation; what the description does not mention, or a number without a unit, counts as key;
+- text and dates are never key; a text that looks like codes gives a hint;
 - everything else counts only in the measurement of all elements.
 
 ## Success criteria
@@ -44,7 +44,7 @@ Version 0.1 measures one dataset: complete and unique identifiers, a named and m
 - **Fairness:** results say what is met before what is missing. A gap at a crossing lies between two datasets; the checks never name a side at fault. No ranking of countries, data models or providers.
 - **Sign-off:** Thorsten Reitz approves the content of every profile with its release. A published profile or definition never changes under its version.
 - **License:** Apache 2.0.
-- **Data protection:** the plug-in stores nothing outside the job. Evidence holds names of properties, positions, counts and distances, never values from the data. GDPR applies to whoever runs the OFE.
+- **Data protection:** the plug-in stores nothing outside the job. Evidence holds names of properties, positions, counts and distances, never values from the data. The only exception are codes: an undocumented code is shown itself (PROJ-8), and an error in a dataset description may show a code. GDPR applies to whoever runs the OFE.
 - **Hosting:** none. The plug-in runs inside an OFE operated by someone else.
 - **UI language(s):** none, the plug-in has no user interface. Definitions, evidence, Javadoc and README are in English.
 - **Team and time:** one maintainer with the Software Factory; features go to the factory one at a time.

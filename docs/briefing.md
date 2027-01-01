@@ -48,7 +48,7 @@ Each check has its own generic definition without any mention of INSPIRE. The id
 | Mandatory elements (new) | share of the mandatory elements of the core model that the data has, with values | all | combined use |
 | Documented codes (SEM-03) | share of distinct codes in the data whose meaning is documented | all | (c) |
 
-**Key elements** are object types and properties that are identifiers, geometry, relations between objects, codes or measured numbers. A mandatory property of these kinds always counts, whatever the description says, and so does a property whose kind the description does not name. So a provider cannot make the task smaller by leaving something out.
+**Key elements** are object types and properties that are identifiers, geometry, relations between objects, codes or measured numbers. What the description does not mention counts as key too. Text and dates are never key. So a provider cannot make the task smaller by leaving something out.
 
 ### 3.3 Checks for two datasets together (version 0.2)
 
@@ -70,7 +70,7 @@ Two datasets can each be in good order and still not fit together at the border.
 
 - **What is there and what is missing:** every result gives the counts behind it, for example "9 of 10 crossings connected", and the evidence lists only the gaps: which object, which crossing, which code, how far off. So people see how much is done and where to put their effort.
 - **Other limits for other purposes:** because the result is a measurement, another profile can set another limit for it.
-- **Evidence** is free of values from the data and limited in size, as in `off-checks-inspire-tn`. An undocumented code is reported by its property and the place of one example, not by the code itself. For crossings it includes the positions, so that they can be shown on a map.
+- **Evidence** is free of values from the data and limited in size, as in `off-checks-inspire-tn`. The exception is an undocumented code: it is shown itself, with its property and the place of one example. For crossings it includes the positions, so that they can be shown on a map.
 - **When a check cannot measure,** it says so and gives no value: an unreadable file, a missing description, no codes in the data. Each definition lists these cases.
 - **Kinds of properties:** the description names the kind of each property, for example code, measurement or free text. Without a named kind a property counts as a key element. A property declared as free text that looks like codes is reported as a hint, so that nobody gains by a wrong label.
 
