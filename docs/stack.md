@@ -10,12 +10,12 @@
   - supplied by the OFE, scope `provided`, never bundled: `off-engine-spi`, `off-core`, JSpecify, and **sqlite-jdbc** for GeoPackage. All in the versions of the pinned OFE;
   - from the JDK: StAX for GML, hardened as in `off-checks-inspire-tn` (no DTDs, no external entities, no external loading);
   - bundled: none. A new runtime library needs a decision in a spec and an entry here; it is shaded and relocated.
-- **sqlite-jdbc from the OFE:** plug-ins share the class loader of the OFE, which contains sqlite-jdbc unrelocated (checked in the released `ofe` JAR 0.4.0 on 2027-01-01). Bundling it would not work: classes of the OFE win, and its native library cannot be relocated. The check interface does not promise it, so PROJ-3 proves it with the released OFE, on the command line and in the check runner, and these tests stay. An issue on off-engine should make it part of the contract.
+- **sqlite-jdbc from the OFE:** plug-ins share the class loader of the OFE, which contains sqlite-jdbc unrelocated (checked in the released `ofe` JAR 0.4.0 on 2027-01-01). Bundling it would not work: classes of the OFE win, and its native library cannot be relocated. The check interface does not promise it, so tests with the released OFE guard it (see "SQLite library of the engine" below). An issue on off-engine should make it part of the contract.
 - **OFE version:** built against **0.4.0**, which is also the minimum. `off-engine-spi`, `off-engine-core`, the `ofe` JAR of the end-to-end tests, `off-core` 0.3.0 and sqlite-jdbc 3.55.0.0 move together.
 - **Tests:** JUnit 5 and AssertJ; integration tests through `off-engine-core` with the packaged JAR; end-to-end tests with the released `ofe` JAR as a separate process, evaluated with off-core; small synthetic fixtures that each change exactly one thing.
 - **Quality**, all in `./mvnw -B verify`: Spotless with google-java-format, Error Prone and NullAway, `-Xlint:all -Werror`, JaCoCo (90 % of lines, 85 % of branches), Javadoc with doclint, forbidden-apis (no network, no processes), enforcer.
 - **Package manager / build:** Maven via the Maven Wrapper, all versions as properties in `pom.xml`. The wrapper stays at 3.3.4: the factory in version 0.6.2 rejects the `mvnw.cmd` of 3.4.0.
-- **Packaging:** a plug-in JAR with only own classes, definitions, manifest, service file and licence; an artifacts archive with profiles, the list of crossings and pinned code lists; the pack descriptor `off-deploy-pack.json`.
+- **Packaging:** a plug-in JAR with only own classes, definitions, manifest, service file, licence and notice; an artifacts archive with profiles, the list of crossings and pinned code lists; the pack descriptor `off-deploy-pack.json`.
 - **Hosting:** none (`docs/operations.md`).
 - **Release:** the release component `java-release` of factory-pipelines, as in `off-checks-inspire-tn` (PROJ-10).
 - **Stack-Packs:** `java-maven`
@@ -39,6 +39,21 @@
 - **Code taken over from `off-checks-inspire-tn`** (GML reading, distances, evidence) is copied with its tests and named in `NOTICE`. A shared library is not made before both packs have been stable for some time.
 - Gaps in the check interface become issues in off-engine, ambiguities of OFF issues in the specification repository.
 
+## SQLite library of the engine
+
+Two tests run the sample plug-in with the released OFE. It reads a GeoPackage and puts into its record which library it got and whether writing, `ATTACH` and loading an extension were refused.
+
+| Test | Path | Runs |
+|---|---|---|
+| `CommandLineIT` | `ofe assess` of the released `ofe` JAR, as a process of its own | in every `./mvnw -B verify` |
+| `CheckRunnerIT` | `ofe serve` and `ofe runner` of the released image, with the restrictions of the check runner | in the CI job `Check runner (Docker)`; locally with Docker: `./mvnw -B verify -Dofe.e2e.runner=true` |
+
+When one of them fails after a change of the OFE version:
+- **Two versions in the message:** the OFE brings another sqlite-jdbc. Set `sqlite-jdbc.version` in `pom.xml` to the version of the OFE, never the other way round.
+- **`sqliteFrom` is not `engine`, or the check fails to load:** the OFE no longer hands its library to plug-ins. Stay on the previous OFE version and open an issue on off-engine. Do not bundle the library; it does not work (see above).
+- **`write`, `attach` or `extension` is not `refused`:** the library behaves differently. Find out why before raising the version; the checks rely on it for untrusted files.
+- **Only `CheckRunnerIT` fails:** the restrictions of the runner have changed or stop the library. Compare `src/test/resources/runner/compose.yml` with section 1 of off-engine's `docs/operations.md`. Never loosen a restriction to make the test pass.
+
 ## Shared libraries
 
 ### off-core
@@ -49,4 +64,4 @@
 
 ## Commands
 
-Defined in `.factory/setup.json`: `install` and the checks `format`, `verify`, `workflows` and `reproducible` (builds the commit twice and compares the JARs). `install` only validates the POM and loads what that needs; the quality gates run in the checks, so that the summary of a CI run names the check that failed. CI (`.github/workflows/ci.yml`) runs the same checks on Java 21 and 25 through factory-pipelines. There is no preview, because there is no service.
+Defined in `.factory/setup.json`: `install` and the checks `format`, `verify`, `workflows` and `reproducible` (builds the commit twice and compares the JARs). `install` only validates the POM and loads what that needs; the quality gates run in the checks, so that the summary of a CI run names the check that failed. CI (`.github/workflows/ci.yml`) runs the same checks on Java 21 and 25 through factory-pipelines, and the test that needs Docker in a job of its own, `Check runner (Docker)`. There is no preview, because there is no service.

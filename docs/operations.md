@@ -31,7 +31,7 @@ Not applicable: nothing is deployed. No environment runs on the factory server, 
 |---|---|---|
 | Evidence | output directory of the check | the job of the OFE; the plug-in keeps no copy |
 | Data read from a dataset | memory, within one call of a check | gone when the call ends; no caches across calls, no global state |
-| GeoPackage | snapshot, opened read-only and immutable | SQLite writes no journal next to it (PROJ-3 has to prove it) |
+| GeoPackage | snapshot, opened read-only and immutable | SQLite writes no journal next to it (proven by `CommandLineIT`, PROJ-3) |
 | Native library of SQLite | temporary directory of the Java process, unpacked by the OFE's own library | with the check runner: private directory of the check worker, deleted by the OFE after the job. With `ofe assess`: the operator's temporary directory, because plug-ins run in the process of the command line. It holds no data |
 
 The checks themselves create no temporary files outside their output directory. A feature that needs more records it here in its own pull request.
@@ -93,6 +93,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 |---|---|---|---|
 | CI workflow | `.github/workflows/ci.yml` calls `checks.yml` of factory-pipelines instead of `delivery.yml`; there is no `.factory/delivery.json` and no check `delivery-config` | there is no image and nothing to deploy; factory-pipelines offers `checks.yml` for libraries | 2027-01-01 |
 | Start of CI | active for pull requests from `/init` on, not only from PROJ-2 | the reason for the manual start, a missing image and test environment, does not apply; the skeleton already passes every check | 2027-01-01 |
+| Extra CI job | `Check runner (Docker)` in `ci.yml` is a job of this project, not of factory-pipelines, and decides with `.github/scripts/docs-only` itself whether to skip a change that touches only documentation | it runs the released OFE with `docker compose`, which `checks.yml` does not offer and the factory's job image cannot do; approved for this job only (issue #9) | 2027-01-01 |
 | Infisical | GitHub environment secrets | no runtime; used only for releases | 2027-01-01 |
 
 ## 10. Runbooks
