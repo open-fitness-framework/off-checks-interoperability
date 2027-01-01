@@ -83,6 +83,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 | Published documents never change | definitions, profiles and lists of crossings are pinned by digest; a catalogue refuses other content under the same id and version |
 | Maven Central | signed JAR, sources, Javadoc, SBOM and POM, as Central requires |
 | Supply chain | reproducible JARs, build provenance attestations, `SHA256SUMS`; `off-deploy` accepts a release only if a workflow of this repository itself attests `SHA256SUMS`; an attestation by a reusable workflow of another repository does not count (PROJ-10). Dependabot for Maven and Actions (PROJ-2); review by the owner for pipelines, build and artifacts (`CODEOWNERS`) |
+| Licence | Apache 2.0, as in `LICENSE`. The POM names it, and the build puts `LICENSE` into the plug-in JAR as `META-INF/LICENSE` (both set up in `pom.xml`) |
 | Third-party terms | every code list or file taken from elsewhere is named in `NOTICE` with source, terms and date. The terms of the INSPIRE code list for road classes are still open (section 11) |
 | Availability, retention, data location | none: nothing is operated. Example data is available as long as GitHub serves the releases |
 
@@ -121,7 +122,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 |---|---|
 | State | none (section 3). Added: what exists at runtime, where and for how long, including the difference between check runner and command line |
 | External dependencies | none at runtime. Maven Central, GitHub and factory-pipelines are used for build, CI and release only. SQLite is a library of the OFE, not a service. Added: addresses in data and descriptions are never opened (section 8) |
-| Requirements | every operational requirement of briefing and PRD is in section 8. Added: external references, OFE version, Java versions, check pack beside others, release approval and sign-off |
+| Requirements | every operational requirement of briefing and PRD is in section 8. Added: external references, OFE version, Java versions, check pack beside others, release approval and sign-off, licence |
 | Operating mode | "not a service" fits all documents. The example data (PROJ-9) is served by GitHub. The public page (PROJ-17) and the public catalogue (PROJ-15) are planned; their specs decide where they run, and a server operated from here would need a new decision |
 | Deviations | the three in section 9 match `ci.yml` (`checks.yml` of factory-pipelines v0.5.0), the missing `.factory/delivery.json` and the secrets in section 6. What does not apply to a plug-in is marked in its section |
 | Secrets | names only (section 6). Added: CI needs none, and PROJ-15 will add one |
