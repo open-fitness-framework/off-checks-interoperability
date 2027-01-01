@@ -132,8 +132,10 @@ final class Reading implements AutoCloseable {
         DataErrors.Spot at = spot(order++, "objectTypes", number, "additions", addition.name());
         Slot slot = reading == null ? null : reading.find(addition.name(), errors, at);
         if (reading != null && slot != null) {
-          explain(reading, slot, addition);
-          values.add(new Value(addition, true, List.of(slot), "", Map.of(), null));
+          Value value = new Value(addition, true, List.of(slot), "", Map.of(), null);
+          explain(reading, slot, value);
+          slot.countValuesOf(value);
+          values.add(value);
         }
       }
     }
@@ -155,11 +157,11 @@ final class Reading implements AutoCloseable {
     return type;
   }
 
-  private static void explain(TypeReading type, Slot slot, Element element) {
-    slot.explain(element);
+  private static void explain(TypeReading type, Slot slot, Value value) {
+    slot.explain(value);
     Slot container = type.containerOf(slot);
     if (container != null) {
-      container.explain(element);
+      container.explain(value);
     }
   }
 
@@ -172,19 +174,19 @@ final class Reading implements AutoCloseable {
     order += SPOTS;
     TypeReading holder = owner;
     LinkedValues linked = null;
+    Slot link = null;
     if (location.linked().isPresent()) {
-      Location.Linked link = location.linked().get();
+      Location.Linked place = location.linked().get();
       holder =
-          type(link.file(), link.source(), spot(first + SPOTS - 2, with(at, "linked", "source")));
+          type(place.file(), place.source(), spot(first + SPOTS - 2, with(at, "linked", "source")));
       if (holder != null) {
         DataErrors.Spot via = spot(first + SPOTS - 1, with(at, "linked", "via"));
-        Slot slot = holder.find(link.via(), errors, via);
-        if (slot != null) {
-          explain(holder, slot, element);
+        link = holder.find(place.via(), errors, via);
+        if (link != null) {
           // without an owner there is an error, and nothing is counted
           linked =
               new LinkedValues(
-                  owner == null ? holder : owner, links(holder, slot), element.kind() == Kind.CODE);
+                  owner == null ? holder : owner, links(holder, link), element.kind() == Kind.CODE);
         }
       }
     }
@@ -197,7 +199,6 @@ final class Reading implements AutoCloseable {
           location.from().size() == 1 ? with(at, "from") : with(at, "from", Integer.toString(i));
       Slot slot = holder.find(location.from().get(i), errors, spot(first + i, from));
       if (slot != null) {
-        explain(holder, slot, element);
         parts.add(slot);
       }
     }
@@ -208,8 +209,13 @@ final class Reading implements AutoCloseable {
     }
     Value value =
         new Value(element, false, parts, location.separator().orElse(""), location.codes(), linked);
-    if (linked != null) {
+    if (linked != null && link != null) {
       linked.links().add(value);
+      explain(holder, link, value);
+    }
+    for (Slot part : parts) {
+      explain(holder, part, value);
+      part.countValuesOf(value);
     }
     return value;
   }
@@ -374,6 +380,7 @@ final class Reading implements AutoCloseable {
       types.add(
           new ObjectTypeView(
               d.description(),
+              reading.names(),
               reading.objects(),
               reading.elements(),
               d.values().stream().map(v -> v.view(reading.objects())).toList()));

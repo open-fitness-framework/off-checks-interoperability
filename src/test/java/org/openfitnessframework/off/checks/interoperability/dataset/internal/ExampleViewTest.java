@@ -41,7 +41,11 @@ class ExampleViewTest {
         .filter(e -> !containers.contains(e.name()))
         .map(e ->
             new Plain(
-                explanations(e.explanations()), e.found(), e.counts(), e.geometries(), e.systems()))
+                explanations(e.explanations().stream().map(Explanation::element).toList()),
+                e.found(),
+                e.counts(),
+                e.geometries(),
+                e.systems()))
         .toList();
   }
 

@@ -5,7 +5,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
+import java.util.OptionalInt;
 
 /**
  * An element of the data: a column, a direct property in GML, or a nested element that the
@@ -22,16 +22,25 @@ import org.openfitnessframework.off.checks.interoperability.description.internal
  * @param geometries for each type of geometry the number of objects
  * @param systems the reference systems of the geometries, by code; not recognised ones come last
  * @param nested the names of the nested elements in it that are no elements of their own
+ * @param unnamed if the description names some parts of it, the innermost others with a value,
+ *     without attributes and the inside of geometries
+ * @param differentValues for an element that the description explains as text, the number of its
+ *     different values; empty if there are more than {@link #MAX_DIFFERENT_VALUES}
  */
 public record ElementView(
     String name,
     Optional<String> container,
     boolean found,
-    List<Element> explanations,
+    List<Explanation> explanations,
     Counts counts,
     Map<GeometryType, Long> geometries,
     List<SystemCount> systems,
-    List<String> nested) {
+    List<String> nested,
+    List<UnnamedPart> unnamed,
+    OptionalInt differentValues) {
+
+  /** Up to this number the different values of a text are counted. */
+  public static final int MAX_DIFFERENT_VALUES = 20;
 
   /** Copies the collections. */
   public ElementView {
@@ -41,6 +50,7 @@ public record ElementView(
     geometries = Collections.unmodifiableMap(ordered);
     systems = List.copyOf(systems);
     nested = List.copyOf(nested);
+    unnamed = List.copyOf(unnamed);
   }
 
   /**

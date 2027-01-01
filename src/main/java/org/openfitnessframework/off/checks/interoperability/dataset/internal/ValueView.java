@@ -1,6 +1,7 @@
 package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 
 import java.util.List;
+import java.util.Optional;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
 
 /**
@@ -9,10 +10,17 @@ import org.openfitnessframework.off.checks.interoperability.description.internal
  *
  * @param element the property or addition
  * @param addition whether it is an addition
+ * @param elementName the name of its element in the data; empty if it has several fields or is on a
+ *     linked object
  * @param counts how many objects have a value
  * @param codes for an element of the kind code its codes in use, in the order of the data
  */
-public record ValueView(Element element, boolean addition, Counts counts, List<CodeCount> codes) {
+public record ValueView(
+    Element element,
+    boolean addition,
+    Optional<String> elementName,
+    Counts counts,
+    List<CodeCount> codes) {
   /** Copies the list. */
   public ValueView {
     codes = List.copyOf(codes);

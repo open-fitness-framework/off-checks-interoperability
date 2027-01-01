@@ -3,6 +3,7 @@ package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,23 +12,24 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
-import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
+import org.openfitnessframework.off.checks.interoperability.description.internal.Kind;
 
 /**
  * An element of the data while objects are read. The reader of a format fills in what the current
  * object has here; the counters are the same for all formats.
  */
-class Slot {
+abstract class Slot {
 
   /** Stands for a reference system that is not recognised. Sorts after all codes. */
   static final int UNKNOWN_SYSTEM = Integer.MAX_VALUE;
 
   // what the description needs from it
-  private final List<Element> explanations = new ArrayList<>();
+  private final List<Value> explanations = new ArrayList<>();
   private final List<Value> nullRules = new ArrayList<>();
   private boolean keepsText;
   private boolean keepsLinks;
   private boolean geometryExpected;
+  private boolean countsValues;
 
   // what the current object has
   private boolean value;
@@ -36,6 +38,7 @@ class Slot {
   private final List<String> links = new ArrayList<>();
   private final Set<GeometryType> geometries = EnumSet.noneOf(GeometryType.class);
   private final Set<Integer> systems = new TreeSet<>();
+  private final Set<Fingerprint> current = new HashSet<>();
 
   // all objects so far
   private boolean found;
@@ -43,15 +46,23 @@ class Slot {
   private long withReason;
   private final Map<GeometryType, Long> byGeometry = new EnumMap<>(GeometryType.class);
   private final Map<Integer, Long> bySystem = new TreeMap<>();
+  private final Set<Fingerprint> different = new HashSet<>();
 
-  void explain(Element element) {
-    if (!explanations.contains(element)) {
-      explanations.add(element);
+  /** The name in the data, with its path. */
+  abstract String path();
+
+  /** All forms of the name: with its path, alone, and without its prefix. */
+  abstract List<String> names();
+
+  void explain(Value value) {
+    if (!explanations.contains(value)) {
+      explanations.add(value);
     }
   }
 
-  List<Element> explanations() {
-    return explanations;
+  /** The element holds a value; for a text it matters how many different ones there are. */
+  void countValuesOf(Value value) {
+    countsValues |= value.element().kind() == Kind.TEXT;
   }
 
   /** The element is the whole of a value that the description defines. */
@@ -77,6 +88,16 @@ class Slot {
     return keepsLinks;
   }
 
+  /** Whether a text is needed, if only to compare it. */
+  boolean readsText() {
+    return keepsText || keepsLinks || countsValues;
+  }
+
+  /** From now on it is only known that there are many different values. */
+  void stopCounting() {
+    countsValues = false;
+  }
+
   void expectGeometry() {
     geometryExpected = true;
   }
@@ -93,6 +114,7 @@ class Slot {
     links.clear();
     geometries.clear();
     systems.clear();
+    current.clear();
   }
 
   void markFound() {
@@ -109,6 +131,22 @@ class Slot {
 
   void markReason() {
     reason = true;
+  }
+
+  /** Takes note of a value without keeping it. */
+  void compare(String text) {
+    if (countsValues
+        && nullRules.stream().allMatch(r -> r.presenceOf(text) == Presence.WITH_VALUE)) {
+      current.add(Fingerprint.of(text));
+    }
+  }
+
+  private void countDifferent() {
+    different.addAll(current);
+    // a value that is no text, such as an image, cannot be compared
+    if (current.isEmpty() || different.size() > ElementView.MAX_DIFFERENT_VALUES) {
+      stopCounting();
+    }
   }
 
   void addText(String text) {
@@ -174,7 +212,12 @@ class Slot {
   /** Counts the current object. */
   void count() {
     switch (presence(nullRules)) {
-      case WITH_VALUE -> withValue++;
+      case WITH_VALUE -> {
+        withValue++;
+        if (countsValues) {
+          countDifferent();
+        }
+      }
       case EMPTY_WITH_REASON -> withReason++;
       case EMPTY -> {}
     }
@@ -182,12 +225,17 @@ class Slot {
     systems.forEach(system -> bySystem.merge(system, 1L, Long::sum));
   }
 
-  ElementView view(String name, @Nullable String container, long objects, List<String> nested) {
+  long withValue() {
+    return withValue;
+  }
+
+  ElementView view(
+      @Nullable String container, long objects, List<String> nested, List<UnnamedPart> unnamed) {
     return new ElementView(
-        name,
+        path(),
         Optional.ofNullable(container),
         found,
-        explanations,
+        explanations.stream().map(v -> new Explanation(v.element(), v.names())).distinct().toList(),
         new Counts(withValue, withReason, objects - withValue - withReason),
         byGeometry,
         bySystem.entrySet().stream()
@@ -196,6 +244,8 @@ class Slot {
                     e.getKey() == UNKNOWN_SYSTEM ? OptionalInt.empty() : OptionalInt.of(e.getKey()),
                     e.getValue()))
             .toList(),
-        nested);
+        nested,
+        unnamed,
+        countsValues ? OptionalInt.of(different.size()) : OptionalInt.empty());
   }
 }

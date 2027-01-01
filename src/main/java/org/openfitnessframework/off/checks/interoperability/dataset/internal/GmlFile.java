@@ -124,13 +124,13 @@ final class GmlFile implements DataFile {
   /** What is inside one occurrence of an element that is counted. */
   private static final class Content {
     private final GmlNode node;
-    private final @Nullable StringBuilder text;
+    private @Nullable StringBuilder text;
     private boolean value;
     private @Nullable String reference;
 
     Content(GmlNode node) {
       this.node = node;
-      this.text = node.keepsText() || node.keepsLinks() ? new StringBuilder() : null;
+      this.text = node.readsText() ? new StringBuilder() : null;
     }
   }
 
@@ -288,7 +288,10 @@ final class GmlFile implements DataFile {
         node.markFound(text(reader.getPrefix()), qname.getLocalPart());
       }
       Content content = null;
-      if (node != null && node.isElement()) {
+      if (node != null && geometry != null) {
+        node.markInsideGeometry();
+      }
+      if (node != null && (node.isElement() || (geometry == null && node.isWatched()))) {
         content = new Content(node);
         contents.add(content);
         current.touch(node);
@@ -298,25 +301,29 @@ final class GmlFile implements DataFile {
         String namespace = text(reader.getAttributeNamespace(i));
         String local = reader.getAttributeLocalName(i);
         String value = Xml.trim(reader.getAttributeValue(i));
+        GmlNode attribute =
+            node == null || node.attributes().isEmpty()
+                ? null
+                : node.attributes().get(new QName(namespace, local));
         if (isSystem(reader, i)) {
           system = Epsg.code(value);
         } else if (value.isEmpty()) {
           continue;
         } else if (namespace.equals(Xml.XLINK) && local.equals("href")) {
-          refer(value);
-        } else if (namespace.isEmpty() && local.equals("nilReason") && content != null) {
+          refer(value, attribute != null);
+        } else if (namespace.isEmpty()
+            && local.equals("nilReason")
+            && content != null
+            && content.node.isElement()) {
           current.reason(content.node);
         } else if (depth == objectDepth && namespace.equals(Xml.GML_32) && local.equals("id")) {
           id = value;
         }
-        if (node != null && !node.attributes().isEmpty()) {
-          GmlNode attribute = node.attributes().get(new QName(namespace, local));
-          if (attribute != null) {
-            attribute.markFound(text(reader.getAttributePrefix(i)), local);
-            current.touch(attribute);
-            attribute.markValue();
-            keep(attribute, value, value, current);
-          }
+        if (attribute != null) {
+          attribute.markFound(text(reader.getAttributePrefix(i)), local);
+          current.touch(attribute);
+          attribute.markValue();
+          keep(attribute, value, value, current);
         }
       }
       GeometryType shape =
@@ -329,10 +336,13 @@ final class GmlFile implements DataFile {
       return new Frame(node, content, system, holdsCoordinates);
     }
 
-    /** An address counts for the element that has it and for all around it. */
-    private void refer(String address) {
+    /**
+     * An address counts for the element that has it and for all around it. One that the description
+     * names is no value that it leaves out.
+     */
+    private void refer(String address, boolean isNamed) {
       for (Content content : contents) {
-        content.value = true;
+        content.value |= !isNamed || content.node.isElement();
         if (content.reference == null) {
           content.reference = address;
         }
@@ -341,6 +351,7 @@ final class GmlFile implements DataFile {
 
     /** Keeps the text of a value as far as it is needed. */
     private void keep(GmlNode node, String text, String link, GmlType current) throws StopReading {
+      node.compare(text);
       if (node.keepsText()) {
         addLength(text.length(), current);
         node.addText(text);
@@ -370,6 +381,11 @@ final class GmlFile implements DataFile {
         content.value |= !isBlank;
         if (content.text != null && (!isBlank || !content.text.isEmpty())) {
           if (content.text.length() + length > 2 * Limit.VALUE_LENGTH.value()) {
+            if (!content.node.keepsText() && !content.node.keepsLinks()) {
+              content.node.stopCounting();
+              content.text = null;
+              continue;
+            }
             throw new StopReading(DataRule.LIMIT_OBJECT_TEXT, type.source(), null);
           }
           content.text.append(chars, start, length);
