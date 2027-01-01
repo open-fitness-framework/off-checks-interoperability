@@ -73,3 +73,10 @@ At the load from the spec (100,000 objects):
 - **Decision:** an entry of the evidence can stand for several gaps | **Simpler alternative:** one entry per geometry | **Why not enough:** AC-2 asks for one gap with the number; 100 equal entries would say nothing more (2027-01-01)
 - **Decision:** `inapplicable` when there is nothing to measure | **Simpler alternative:** `inconclusive`, as for an invalid description | **Why not enough:** nothing went wrong and nothing is undecided; the limitation says why there is no value (AC-6) (2027-01-01)
 - **Decision:** the whole check is one class | **Simpler alternative:** none; a base class for later checks was left out, because no criterion needs it (2027-01-01)
+
+## Implementation
+Built as planned. Notes:
+- If the number in `crs` is no EPSG code (for example 0), `CRS_DIFFERENT` has a sentence of its own, without that number.
+- In GML the property of a gap is the direct property of the object, also if the geometry is nested deeper in it. The view of PROJ-5 assigns geometries the same way.
+- A geometry that an object only points to with `xlink:href` does not count, because the object does not contain it.
+- The command line test can now run any plug-in JAR, so that the marker test that the record of PROJ-3 asks for uses the packaged plug-in.
