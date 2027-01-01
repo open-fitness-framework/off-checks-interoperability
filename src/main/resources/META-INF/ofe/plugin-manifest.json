@@ -85,6 +85,23 @@
           "definitionPlugin": false
         }
       ]
+    },
+    {
+      "id": "https://open-fitness-framework.org/ofe/checks/spatial-reference-consistency",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/spatial-reference-consistency/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "5b0fdad4918105f047404e9f1f2e2c5d9f96257863c5d55bfa668e425a4f7a05"
+            }
+          },
+          "path": "definitions/spatial-reference-consistency-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
     }
   ]
 }

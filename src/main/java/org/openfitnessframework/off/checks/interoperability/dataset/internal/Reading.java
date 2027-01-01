@@ -12,16 +12,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Dataset;
-import org.openfitnessframework.off.checks.interoperability.description.internal.DescriptionReader;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Kind;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Location;
 import org.openfitnessframework.off.checks.interoperability.description.internal.ObjectType;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Part;
+import org.openfitnessframework.off.checks.interoperability.evidence.internal.Place;
 import org.openfitnessframework.off.core.json.JsonPointer;
 
 /**
@@ -59,7 +60,7 @@ final class Reading implements AutoCloseable {
     this.snapshot = snapshot;
     this.dataset = dataset;
     this.errors = errors;
-    this.descriptionFile = in(DescriptionReader.FILE_NAME);
+    this.descriptionFile = dataset.file();
   }
 
   private String in(String name) {
@@ -405,6 +406,36 @@ final class Reading implements AutoCloseable {
         .filter(f -> f.startsWith(folder) && !known.contains(f))
         .sorted()
         .toList();
+  }
+
+  /** Hands over every geometry of the described object types. */
+  void geometries(GeometryVisitor visitor) throws InterruptedException {
+    Set<TypeReading> types = new LinkedHashSet<>();
+    for (Described d : described) {
+      if (d.reading() != null) {
+        types.add(d.reading());
+      }
+    }
+    scan(
+        List.of(),
+        types,
+        (type, address, key) -> {
+          for (Slot slot : type.current()) {
+            if (slot.systems().isEmpty()) {
+              continue;
+            }
+            Place place =
+                Place.file(type.file()).type(type.source()).property(slot.path()).object(address);
+            slot.systems()
+                .forEach((codes, geometries) -> {
+                  List<OptionalInt> systems =
+                      codes.stream().sorted().map(code -> Epsg.known(code)).toList();
+                  for (int i = 0; i < geometries; i++) {
+                    visitor.geometry(place, systems);
+                  }
+                });
+          }
+        });
   }
 
   /** An identifier of an object type, by the position of the type in the description. */

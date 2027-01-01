@@ -3,3 +3,4 @@ org.openfitnessframework.off.checks.interoperability.documentation.ElementDocume
 org.openfitnessframework.off.checks.interoperability.documentation.KeyElementDocumentationCheck
 org.openfitnessframework.off.checks.interoperability.identifier.IdentifierCompletenessCheck
 org.openfitnessframework.off.checks.interoperability.identifier.IdentifierUniquenessCheck
+org.openfitnessframework.off.checks.interoperability.reference.SpatialReferenceConsistencyCheck
