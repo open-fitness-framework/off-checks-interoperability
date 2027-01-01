@@ -140,6 +140,52 @@ final class Mistakes {
         r(ErrorCode.CODE_UNKNOWN, P + "/species/codes/QX7", "\"oak\"", "\"elm\""),
         r(ErrorCode.CODE_UNKNOWN, P + "/state/codes/good", "\"good\": 1", "\"good\": 7"),
         r(ErrorCode.ELEMENT_DUPLICATE, T + "/additions/B", "\"SPONSOR\"", "\"B\""),
+        // prefixes of identifiers
+        d(
+            ErrorCode.VALUE_INVALID,
+            P + "/id/prefix",
+            "\"separator\": \"/\"",
+            "\"separator\": \"/\", \"prefix\": \"\""),
+        d(
+            ErrorCode.VALUE_INVALID,
+            P + "/id/prefix",
+            "\"separator\": \"/\"",
+            "\"separator\": \"/\", \"prefix\": 7"),
+        d(
+            ErrorCode.VALUE_INVALID,
+            P + "/id/prefix",
+            "\"separator\": \"/\"",
+            "\"separator\": \"/\", \"prefix\": \"" + "x".repeat(201) + "\""),
+        d(
+            ErrorCode.VALUE_INVALID,
+            A + "/prefix",
+            "\"type\": \"string\"",
+            "\"type\": \"string\", \"x-ogc-role\": \"id\", \"prefix\": \"\""),
+        d(
+            ErrorCode.VALUE_INVALID,
+            A + "/prefix",
+            "\"type\": \"string\"",
+            "\"type\": \"string\", \"x-ogc-role\": \"id\", \"prefix\": null"),
+        r(
+            ErrorCode.PREFIX_NOT_ALLOWED,
+            P + "/address~1street/prefix",
+            "\"from\": \"STREET\"",
+            "\"from\": \"STREET\", \"prefix\": \"x\""),
+        d(
+            ErrorCode.PREFIX_NOT_ALLOWED,
+            A + "/prefix",
+            "\"type\": \"string\"",
+            "\"type\": \"string\", \"prefix\": \"x\""),
+        d(
+            ErrorCode.PREFIX_NOT_ALLOWED,
+            A + "/prefix",
+            "\"type\": \"string\"",
+            "\"type\": \"string\", \"x-ogc-role\": \"reference\", \"prefix\": \"x\""),
+        d(
+            ErrorCode.MODEL_INVALID,
+            A + "/x-ogc-role",
+            "\"type\": \"string\"",
+            "\"type\": \"string\", \"x-ogc-role\": 1, \"prefix\": \"x\""),
         // text
         r(ErrorCode.SYNTAX_INVALID, "4:3", "\"language\": \"en\",", "language: en,"),
         r(ErrorCode.MEMBER_DUPLICATE, "/title", "\"crs\"", "\"title\": \"x\", \"crs\""),
@@ -163,11 +209,6 @@ final class Mistakes {
             A + "/x-ogc-definition",
             "\"type\": \"string\"",
             "\"type\": \"string\", \"x-ogc-definition\": \"a sponsor\""),
-        r(
-            ErrorCode.MODEL_INVALID,
-            A + "/x-ogc-role",
-            "\"type\": \"string\"",
-            "\"type\": \"string\", \"x-ogc-role\": \"id\""),
         d(
             ErrorCode.REFERENCE_NOT_ALLOWED,
             A + "/$ref",

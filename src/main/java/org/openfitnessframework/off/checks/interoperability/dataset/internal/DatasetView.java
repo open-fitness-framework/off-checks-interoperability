@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Dataset;
-import org.openfitnessframework.off.checks.interoperability.description.internal.Kind;
 
 /**
  * One dataset as the checks see it, whatever its format.
@@ -24,26 +23,23 @@ public record DatasetView(
   }
 
   /**
-   * Goes through the values of an identifier. They are read from the data again and never kept. The
-   * order is the same in every run.
+   * Goes through one identifier of every object type that has it, in one pass. The values are read
+   * from the data again and never kept. The order is the same in every run.
    *
-   * @param type an object type of this dataset
-   * @param value one of its values of the kind identifier
-   * @param visitor receives every object once
+   * @param number the position in {@link ObjectTypeView#identifiers()}: 0 for the main identifiers
+   * @param visitor receives every object of these object types once
    * @throws IOException if the data cannot be read again; the check lets it pass
    * @throws InterruptedException if the check was interrupted
    */
-  public void identifiers(ObjectTypeView type, ValueView value, IdentifierVisitor visitor)
+  public void identifiers(int number, IdentifierVisitor visitor)
       throws IOException, InterruptedException {
-    int typeNumber = objectTypes.indexOf(type);
-    int valueNumber = type.values().indexOf(value);
-    if (typeNumber < 0 || valueNumber < 0 || value.element().kind() != Kind.IDENTIFIER) {
-      throw new IllegalArgumentException("an identifier of this dataset is expected");
+    if (number < 0) {
+      throw new IllegalArgumentException("the first identifier has the number 0");
     }
     DataErrors errors = new DataErrors();
     try (Reading reading = new Reading(snapshot, description, errors)) {
       reading.bind();
-      reading.identifiers(typeNumber, valueNumber, visitor);
+      reading.identifiers(number, visitor);
     }
     if (!errors.isEmpty()) {
       throw new IOException("the data has changed since it was read first");

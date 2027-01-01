@@ -424,6 +424,7 @@ final class GmlFile implements DataFile {
     }
 
     private static void endGeometry(Geometry geometry, GmlNode property) {
+      property.expectGeometry();
       if (geometry.hasContent) {
         property.addGeometry(
             geometry.type, geometry.systems.isEmpty() ? Set.of(geometry.system) : geometry.systems);

@@ -21,6 +21,8 @@ import org.openfitnessframework.off.checks.interoperability.evidence.internal.Ma
  * @param unitLanguage the {@code x-ogc-unitLang}
  * @param definition the address of its definition, never opened
  * @param codes its codes, if it has a code list
+ * @param prefix the text before every value of an identifier, only for an addition; for a property
+ *     of a model it is in its {@link Location}
  * @param nullValues the values that stand for nothing
  * @param collectionId the {@code x-ogc-collectionId}
  * @param parts the nested elements
@@ -38,6 +40,7 @@ public record Element(
     Optional<String> unitLanguage,
     Optional<String> definition,
     Optional<CodeList> codes,
+    Optional<String> prefix,
     List<String> nullValues,
     Optional<String> collectionId,
     List<Element> parts)

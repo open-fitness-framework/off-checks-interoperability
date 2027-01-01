@@ -18,7 +18,8 @@ import org.openfitnessframework.off.core.json.JsonValue;
 
 /**
  * Reads properties in the form of OGC Schemas: those of a model file, and the additions of a
- * description. One reader counts the properties and identifiers of one object type.
+ * description. One reader counts the properties of one object type. Only a model is limited to one
+ * identifier, and only additions have a prefix.
  */
 final class PropertyReader {
 
@@ -47,6 +48,7 @@ final class PropertyReader {
   private final Source source;
   private final Set<List<String>> unclear = new HashSet<>();
   private int count;
+  private final boolean isModel;
   private boolean full;
   private boolean hasId;
 
@@ -55,20 +57,16 @@ final class PropertyReader {
    *
    * @param source the file
    * @param count how many properties the object type already has
-   * @param hasId whether one of them has the role id
+   * @param isModel whether it reads a model file, not additions
    */
-  PropertyReader(Source source, int count, boolean hasId) {
+  PropertyReader(Source source, int count, boolean isModel) {
     this.source = source;
     this.count = count;
-    this.hasId = hasId;
+    this.isModel = isModel;
   }
 
   int count() {
     return count;
-  }
-
-  boolean hasId() {
-    return hasId;
   }
 
   /** Whether reading stopped at {@link #MAX_PROPERTIES}. */
@@ -125,6 +123,7 @@ final class PropertyReader {
     if (role.filter("id"::equals).isPresent()) {
       identifier(schema, at, type, path);
     }
+    Optional<String> prefix = isModel ? Optional.empty() : prefix(schema, at, role);
     Optional<String> unit = source.filled(schema, "x-ogc-unit", at, Rule.MODEL_TEXT);
     Optional<CodeList> codes = codes(schema, at, path);
     return new Element(
@@ -140,6 +139,7 @@ final class PropertyReader {
         source.filled(schema, "x-ogc-unitLang", at, Rule.MODEL_TEXT),
         address(schema, "x-ogc-definition", at),
         codes,
+        prefix,
         nullValues(schema, at),
         source.filled(schema, "x-ogc-collectionId", at, Rule.MODEL_TEXT),
         parts(schema, at, type, path));
@@ -160,6 +160,7 @@ final class PropertyReader {
         none,
         none,
         Optional.empty(),
+        none,
         List.of(),
         none,
         List.of());
@@ -198,7 +199,7 @@ final class PropertyReader {
   }
 
   private void identifier(JsonObject schema, Node at, @Nullable String type, List<String> path) {
-    if (hasId) {
+    if (isModel && hasId) {
       source.error(Rule.SECOND_ID, at.member(schema, "x-ogc-role"));
       return;
     }
@@ -207,6 +208,19 @@ final class PropertyReader {
       source.error(
           Rule.ID_TYPE, schema.members().containsKey("type") ? at.member(schema, "type") : at);
     }
+  }
+
+  private Optional<String> prefix(JsonObject schema, Node at, Optional<String> role) {
+    if (role.filter("id"::equals).isPresent()) {
+      return source.prefix(schema, at);
+    }
+    // a role that is no text has an error of its own
+    JsonValue written = schema.members().get("x-ogc-role");
+    if (schema.members().containsKey(Source.PREFIX)
+        && (written == null || written instanceof JsonString)) {
+      source.error(Rule.PREFIX_WITHOUT_ID, at.member(schema, Source.PREFIX));
+    }
+    return Optional.empty();
   }
 
   private static Kind kind(

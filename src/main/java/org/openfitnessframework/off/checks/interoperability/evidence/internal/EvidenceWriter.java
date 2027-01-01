@@ -5,6 +5,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -53,7 +55,27 @@ public final class EvidenceWriter {
    * @param met what meets the definition
    * @param notAssessable what could not be judged
    */
-  public record Counts(long total, long met, long notAssessable) {}
+  public record Counts(long total, long met, long notAssessable) {
+
+    /** The decimal places of {@link #share()}. */
+    private static final int SCALE = 12;
+
+    /**
+     * The share of what is met in everything there was to assess, cut off after 12 decimal places.
+     *
+     * @return a decimal from 0 to 1 without trailing zeros
+     * @throws IllegalStateException if there was nothing to assess
+     */
+    public String share() {
+      if (total == 0) {
+        throw new IllegalStateException("nothing to assess has no share");
+      }
+      return BigDecimal.valueOf(met)
+          .divide(BigDecimal.valueOf(total), SCALE, RoundingMode.DOWN)
+          .stripTrailingZeros()
+          .toPlainString();
+    }
+  }
 
   /**
    * Evidence without findings.
@@ -67,7 +89,16 @@ public final class EvidenceWriter {
 
   /** Counts one that meets the definition. */
   public void met() {
-    met++;
+    met(1);
+  }
+
+  /**
+   * Counts several that meet the definition.
+   *
+   * @param number how many
+   */
+  public void met(long number) {
+    met += number;
   }
 
   /** Counts one that cannot be judged. */
@@ -82,8 +113,22 @@ public final class EvidenceWriter {
    * @param gap the gap
    */
   public void gap(Finding gap) {
+    gap(gap, 1);
+  }
+
+  /**
+   * Counts a gap that several have in common and lists it as one occurrence if there is room.
+   *
+   * @param gap the gap
+   * @param number how many have it, at least 1
+   * @throws IllegalArgumentException if the number is smaller
+   */
+  public void gap(Finding gap, long number) {
+    if (number < 1) {
+      throw new IllegalArgumentException("a gap is one of at least one");
+    }
     Finding.Occurrence occurrence = gap.occurrence();
-    Group group = gaps.count(gap);
+    Group group = gaps.count(gap, number);
     if (group == null) {
       return;
     }
@@ -105,7 +150,7 @@ public final class EvidenceWriter {
    */
   public void hint(Finding hint) {
     Finding.Occurrence occurrence = hint.occurrence();
-    Group group = hints.count(hint);
+    Group group = hints.count(hint, 1);
     if (group == null) {
       return;
     }

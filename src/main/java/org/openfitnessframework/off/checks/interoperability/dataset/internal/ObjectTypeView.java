@@ -1,6 +1,7 @@
 package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 
 import java.util.List;
+import org.openfitnessframework.off.checks.interoperability.description.internal.Kind;
 import org.openfitnessframework.off.checks.interoperability.description.internal.ObjectType;
 
 /**
@@ -24,5 +25,27 @@ public record ObjectTypeView(
     names = List.copyOf(names);
     elements = List.copyOf(elements);
     values = List.copyOf(values);
+  }
+
+  /**
+   * The identifiers that have a place in the data. The first is the main identifier: that of the
+   * model, or without one the first addition with the role. The others are further identifiers.
+   *
+   * @return the identifiers, empty if the object type has none
+   */
+  public List<ValueView> identifiers() {
+    // a model has at most one, and its properties come before the additions
+    return values.stream().filter(v -> v.element().kind() == Kind.IDENTIFIER).toList();
+  }
+
+  /**
+   * Whether the objects are spatial: the data or a described value has a geometry, even if it is
+   * empty in every object.
+   *
+   * @return {@code true} with a geometry
+   */
+  public boolean hasGeometry() {
+    return elements.stream().anyMatch(ElementView::geometry)
+        || values.stream().anyMatch(v -> v.element().kind() == Kind.GEOMETRY);
   }
 }

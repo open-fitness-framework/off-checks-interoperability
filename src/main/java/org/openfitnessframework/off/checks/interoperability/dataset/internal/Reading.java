@@ -1,6 +1,5 @@
 package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -132,7 +131,7 @@ final class Reading implements AutoCloseable {
         DataErrors.Spot at = spot(order++, "objectTypes", number, "additions", addition.name());
         Slot slot = reading == null ? null : reading.find(addition.name(), errors, at);
         if (reading != null && slot != null) {
-          Value value = new Value(addition, true, List.of(slot), "", Map.of(), null);
+          Value value = new Value(addition, true, List.of(slot), "", addition.prefix(), Map.of(), null);
           explain(reading, slot, value);
           slot.countValuesOf(value);
           values.add(value);
@@ -208,7 +207,14 @@ final class Reading implements AutoCloseable {
       return null;
     }
     Value value =
-        new Value(element, false, parts, location.separator().orElse(""), location.codes(), linked);
+        new Value(
+            element,
+            false,
+            parts,
+            location.separator().orElse(""),
+            location.prefix(),
+            location.codes(),
+            linked);
     if (linked != null && link != null) {
       linked.links().add(value);
       explain(holder, link, value);
@@ -299,7 +305,8 @@ final class Reading implements AutoCloseable {
     Map<TypeReading, List<Value>> values = new LinkedHashMap<>();
     for (Described d : described) {
       if (d.reading() != null) {
-        values.put(d.reading(), d.values());
+        // two entries share a type if their prefixes mean the same namespace
+        values.computeIfAbsent(d.reading(), r -> new ArrayList<>()).addAll(d.values());
       }
     }
     for (Named name : named) {
@@ -399,29 +406,58 @@ final class Reading implements AutoCloseable {
         .toList();
   }
 
-  /** Hands over the identifier of every object of a type. */
-  void identifiers(int typeNumber, int valueNumber, IdentifierVisitor visitor)
-      throws InterruptedException, IOException {
-    Described owner = described.get(typeNumber);
-    TypeReading type = owner.reading();
-    if (type == null || valueNumber >= owner.values().size()) {
-      return;
+  /** An identifier of an object type, by the position of the type in the description. */
+  private record Identifier(int type, Value value) {}
+
+  /** Hands over one identifier of every object, for all object types that have so many. */
+  void identifiers(int number, IdentifierVisitor visitor) throws InterruptedException {
+    Map<TypeReading, List<Identifier>> direct = new LinkedHashMap<>();
+    Map<Identifier, TypeReading> linked = new LinkedHashMap<>();
+    for (int i = 0; i < described.size(); i++) {
+      TypeReading type = described.get(i).reading();
+      List<Value> identifiers =
+          described.get(i).values().stream()
+              .filter(v -> v.element().kind() == Kind.IDENTIFIER)
+              .toList();
+      if (type == null || number >= identifiers.size()) {
+        continue;
+      }
+      Identifier identifier = new Identifier(i, identifiers.get(number));
+      if (identifier.value().linked() == null) {
+        direct.computeIfAbsent(type, t -> new ArrayList<>()).add(identifier);
+      } else {
+        linked.put(identifier, type);
+      }
     }
-    Value value = owner.values().get(valueNumber);
-    LinkedValues linked = value.linked();
-    if (linked == null) {
-      scan(
-          List.of(),
-          List.of(type),
-          (t, address, key) -> {
-            Value.Outcome outcome = value.read();
-            visitor.identifier(address, outcome.presence(), outcome.texts());
-          });
-      return;
+    scan(
+        List.of(),
+        direct.keySet(),
+        (type, address, key) -> {
+          for (Identifier identifier : direct.getOrDefault(type, List.of())) {
+            Value.Outcome outcome = identifier.value().read();
+            visitor.identifier(
+                identifier.type(),
+                address,
+                outcome.presence(),
+                identifier.value().identifiers(outcome));
+          }
+        });
+    if (!linked.isEmpty()) {
+      link();
+      for (Map.Entry<Identifier, TypeReading> e : linked.entrySet()) {
+        linked(e.getKey(), e.getValue(), visitor);
+      }
     }
-    link();
-    // an object without a value is known now; the values come with the linked objects, which are
-    // read again, so that no list of them is kept
+  }
+
+  /**
+   * An object without a value is known from the links; the values come with the linked objects,
+   * which are read again, so that no list of them is kept.
+   */
+  private void linked(Identifier identifier, TypeReading type, IdentifierVisitor visitor)
+      throws InterruptedException {
+    Value value = identifier.value();
+    LinkedValues linked = Objects.requireNonNull(value.linked());
     Map<Integer, List<Part.Address>> waiting = new HashMap<>();
     scan(
         List.of(),
@@ -431,7 +467,7 @@ final class Reading implements AutoCloseable {
           if (outcome.presence() == Presence.WITH_VALUE) {
             waiting.computeIfAbsent(linked.links().find(key), n -> new ArrayList<>(1)).add(address);
           } else {
-            visitor.identifier(address, outcome.presence(), List.of());
+            visitor.identifier(identifier.type(), address, outcome.presence(), List.of());
           }
         });
     scan(
@@ -444,7 +480,8 @@ final class Reading implements AutoCloseable {
               List<Part.Address> targets = waiting.remove(linked.links().find(target));
               if (targets != null) {
                 for (Part.Address a : targets) {
-                  visitor.identifier(a, outcome.presence(), outcome.texts());
+                  visitor.identifier(
+                      identifier.type(), a, outcome.presence(), value.identifiers(outcome));
                 }
               }
             }

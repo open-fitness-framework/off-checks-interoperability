@@ -63,6 +63,10 @@ enum Rule implements FindingKind {
       "The name of a property of the model is expected, or the path of a nested one with /."),
   NO_SEPARATOR(
       ErrorCode.SEPARATOR_MISSING, "The member separator is expected beside a list in from."),
+  ID_PREFIX(ErrorCode.VALUE_INVALID, "A text of 1 to 200 characters is expected as the prefix."),
+  PREFIX_WITHOUT_ID(
+      ErrorCode.PREFIX_NOT_ALLOWED,
+      "The member prefix is expected only for an identifier, which has the role id."),
   LINK_IN_LINK(
       ErrorCode.LINK_TOO_DEEP, "Only one link is expected; a linked object cannot link again."),
   UNKNOWN_CODE(ErrorCode.CODE_UNKNOWN, "A code that the model lists is expected here."),
@@ -90,8 +94,7 @@ enum Rule implements FindingKind {
   GEOMETRY_WITH_TYPE(
       ErrorCode.MODEL_INVALID, "A geometry is expected to have a format, but no type."),
   SECOND_ID(
-      ErrorCode.MODEL_INVALID,
-      "The role id is expected for at most one property of an object type."),
+      ErrorCode.MODEL_INVALID, "The role id is expected for at most one property of a model file."),
   ID_TYPE(ErrorCode.MODEL_INVALID, "The type string or integer is expected for the role id."),
   MODEL_ADDRESS(
       ErrorCode.MODEL_INVALID, "An address such as https://example.org/name is expected here."),

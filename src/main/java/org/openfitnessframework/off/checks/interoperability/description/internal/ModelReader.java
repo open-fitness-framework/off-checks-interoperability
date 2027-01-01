@@ -27,7 +27,6 @@ final class ModelReader {
   static final class Draft {
     private final Model model;
     private final int count;
-    private final boolean hasId;
     private final boolean complete;
     private final Set<List<String>> unclear;
     private final Map<String, Element> byName = new HashMap<>();
@@ -35,7 +34,6 @@ final class ModelReader {
     private Draft(Model model, PropertyReader reader, boolean complete) {
       this.model = model;
       this.count = reader.count();
-      this.hasId = reader.hasId();
       this.complete = complete && !reader.isFull();
       this.unclear = reader.unclear();
       // the exact name of a property comes before a path, a short path before a long one
@@ -57,10 +55,6 @@ final class ModelReader {
     /** How many properties the model has, nested ones included. */
     int count() {
       return count;
-    }
-
-    boolean hasId() {
-      return hasId;
     }
 
     /** The element with a name, or a path of names with {@code /}. */
@@ -106,7 +100,7 @@ final class ModelReader {
     if (!new JsonString("object").equals(schema.members().get("type"))) {
       source.error(Rule.MODEL_TYPE, place(schema, "type"));
     }
-    PropertyReader reader = new PropertyReader(source, 0, false);
+    PropertyReader reader = new PropertyReader(source, 0, true);
     JsonValue properties = schema.members().get("properties");
     List<Element> elements = List.of();
     // what a reference at the top would bring is not known

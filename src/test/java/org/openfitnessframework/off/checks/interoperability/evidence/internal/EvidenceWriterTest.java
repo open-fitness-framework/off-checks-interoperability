@@ -628,4 +628,34 @@ class EvidenceWriterTest {
     }
     assertThat(keys.size()).isEqualTo(1001);
   }
+
+  /** PROJ-6 AC-5: one occurrence may stand for many, and the counts still add up. */
+  @Test
+  void aGapOfManyIsOneOccurrence() {
+    EvidenceWriter evidence = new EvidenceWriter(new EvidenceLimits(1, 1));
+    evidence.met(3);
+    evidence.gap(Finding.of(Kind.NO_VALUE, Place.ofType("a")), 5);
+    evidence.gap(Finding.of(Kind.NO_VALUE, Place.ofType("b")), 2);
+    // a group that is not listed
+    evidence.gap(Finding.of(Kind.TOO_MANY, Place.ofType("b"), Part.name("b"), Part.number(4)), 4);
+
+    assertThat(evidence.counts()).isEqualTo(new EvidenceWriter.Counts(14, 3, 0));
+    assertThat(write(evidence).replaceAll("\\s", ""))
+        .contains("\"count\":7,\"occurrences\":[{\"place\":{\"type\":\"a\"}}]")
+        .contains("\"gapsOmitted\":1");
+    assertThatThrownBy(() -> evidence.gap(Finding.of(Kind.NO_VALUE, Place.ofType("a")), 0))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  /** PROJ-6 AC-4: cut off, never rounded up to a full score. */
+  @Test
+  void theShareOfWhatIsMet() {
+    assertThat(new EvidenceWriter.Counts(3, 2, 0).share()).isEqualTo("0.666666666666");
+    assertThat(new EvidenceWriter.Counts(20, 20, 0).share()).isEqualTo("1");
+    assertThat(new EvidenceWriter.Counts(20, 0, 20).share()).isEqualTo("0");
+    assertThat(new EvidenceWriter.Counts(10_000_000_000_000L, 9_999_999_999_999L, 0).share())
+        .isEqualTo("0.999999999999");
+    assertThatThrownBy(() -> new EvidenceWriter.Counts(0, 0, 0).share())
+        .isInstanceOf(IllegalStateException.class);
+  }
 }

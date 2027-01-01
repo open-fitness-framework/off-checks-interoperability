@@ -355,8 +355,9 @@ final class GeoPackageFile implements DataFile {
             row -> geometries.add(lower(String.valueOf(row.getString(1)))));
       }
       List<String> keys = new ArrayList<>();
+      List<Slot> numbers = new ArrayList<>();
       each(
-          "SELECT name, pk FROM pragma_table_xinfo(?)",
+          "SELECT name, pk, type FROM pragma_table_xinfo(?)",
           source,
           row -> {
             String column = row.getString(1);
@@ -373,6 +374,10 @@ final class GeoPackageFile implements DataFile {
             nameBySimilar.putIfAbsent(similar(column), column);
             if (row.getInt(2) > 0) {
               keys.add(column);
+              // the rule by which SQLite finds a column of whole numbers
+              if (lower(String.valueOf(row.getString(3))).contains("int")) {
+                numbers.add(slot);
+              }
             }
           });
       each(
@@ -382,6 +387,9 @@ final class GeoPackageFile implements DataFile {
             throw new StopReading(DataRule.NO_ROW_NUMBER, source, null);
           });
       rowNumber = rowNumber();
+      if (keys.size() == 1) {
+        numbers.forEach(Slot::markRowNumber);
+      }
       keyColumn = keys.size() == 1 ? quote(keys.getFirst()) : rowNumber;
     }
 
