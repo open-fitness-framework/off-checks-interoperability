@@ -26,6 +26,7 @@ class DefinitionPinsTest {
           "contains-word",
           "numbers-only",
           "object-types",
+          "objects",
           "row-count",
           "no-output",
           "returns-null",
