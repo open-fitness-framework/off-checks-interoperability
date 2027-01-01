@@ -58,7 +58,7 @@
     <off-engine.version>0.4.0</off-engine.version>
     <off-core.version>0.3.0</off-core.version>
     <jspecify.version>1.0.1</jspecify.version>
-    <!-- Supplied by the OFE, never bundled (docs/stack.md); added as a provided dependency by PROJ-5 -->
+    <!-- Supplied by the OFE, never bundled (docs/stack.md). The sample check of PROJ-3 proves it with the released OFE -->
     <sqlite-jdbc.version>3.55.0.0</sqlite-jdbc.version>
 
     <!-- Test dependencies -->
@@ -75,13 +75,19 @@
     <coverage.line.minimum>0.90</coverage.line.minimum>
     <coverage.branch.minimum>0.85</coverage.branch.minimum>
 
+    <!-- The check runner test needs Docker; its CI job sets this to true (PROJ-3 AC-21) -->
+    <ofe.e2e.runner>false</ofe.e2e.runner>
+
     <!-- Plugins -->
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
     <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
-    <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
     <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+    <!-- Fetches the released ofe JAR for the command line test (PROJ-3 AC-20) -->
+    <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+    <!-- Fills the project version into InteroperabilityChecksInfo (PROJ-3 AC-10) -->
+    <templating-maven-plugin.version>3.2.1</templating-maven-plugin.version>
     <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
     <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
     <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
@@ -120,6 +126,20 @@
       <version>${jspecify.version}</version>
       <scope>provided</scope>
     </dependency>
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
+      <version>${sqlite-jdbc.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- Registry and assessment for the engine harness; same version as off-engine-spi -->
+    <dependency>
+      <groupId>org.open-fitness-framework</groupId>
+      <artifactId>off-engine-core</artifactId>
+      <version>${off-engine.version}</version>
+      <scope>test</scope>
+    </dependency>
 
     <dependency>
       <groupId>org.assertj</groupId>
@@ -135,16 +155,31 @@
   </dependencies>
 
   <build>
-    <!-- Every JAR carries the license -->
+    <!-- Every JAR carries the license and the notice -->
     <resources>
       <resource>
         <directory>src/main/resources</directory>
+        <excludes>
+          <exclude>META-INF/ofe/plugin-manifest.json</exclude>
+        </excludes>
+      </resource>
+      <!--
+        The plug-in manifest takes the version of every check from the project version. Only this
+        file is filtered: definitions keep their exact bytes.
+      -->
+      <resource>
+        <filtering>true</filtering>
+        <directory>src/main/resources</directory>
+        <includes>
+          <include>META-INF/ofe/plugin-manifest.json</include>
+        </includes>
       </resource>
       <resource>
         <targetPath>META-INF</targetPath>
         <directory>${project.basedir}</directory>
         <includes>
           <include>LICENSE</include>
+          <include>NOTICE</include>
         </includes>
       </resource>
     </resources>
@@ -167,13 +202,20 @@
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-shade-plugin</artifactId>
-          <version>${maven-shade-plugin.version}</version>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>${maven-dependency-plugin.version}</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-resources-plugin</artifactId>
           <version>${maven-resources-plugin.version}</version>
+          <configuration>
+            <!-- ${...} only: "@" in a filtered file stays as it is -->
+            <useDefaultDelimiters>false</useDefaultDelimiters>
+            <delimiters>
+              <delimiter>${*}</delimiter>
+            </delimiters>
+          </configuration>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -224,6 +266,24 @@
         </executions>
       </plugin>
 
+      <!--
+        InteroperabilityChecksInfo is generated from src/main/java-templates with the project
+        version, so the version of every check follows pom.xml.
+      -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>templating-maven-plugin</artifactId>
+        <version>${templating-maven-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>version-info</id>
+            <goals>
+              <goal>filter-sources</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
       <!-- Compiler with Error Prone + NullAway; all lint warnings are errors -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -269,6 +329,80 @@
             </manifestEntries>
           </archive>
         </configuration>
+      </plugin>
+
+      <!--
+        The released runnable ofe JAR for the command line test: fetched from Maven Central into
+        target/ofe/ofe.jar and started as a separate process, never on a class path.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>ofe-jar</id>
+            <goals>
+              <goal>copy</goal>
+            </goals>
+            <phase>pre-integration-test</phase>
+            <configuration>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.open-fitness-framework</groupId>
+                  <artifactId>off-engine-cli</artifactId>
+                  <version>${off-engine.version}</version>
+                  <classifier>all</classifier>
+                  <type>jar</type>
+                  <outputDirectory>${project.build.directory}/ofe</outputDirectory>
+                  <destFileName>ofe.jar</destFileName>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <plugin.version>${project.version}</plugin.version>
+            <sample.sources>${project.basedir}/src/test/sample</sample.sources>
+            <main.sources>${project.basedir}/src/main/java</main.sources>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+
+      <!--
+        Integration tests (*IT) run after package against the packaged plug-in JAR. The main classes
+        stay off their class path: the engine must load them from the JAR in the plug-in directory.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <classesDirectory>${project.build.testOutputDirectory}</classesDirectory>
+          <systemPropertyVariables>
+            <plugin.version>${project.version}</plugin.version>
+            <sample.sources>${project.basedir}/src/test/sample</sample.sources>
+            <main.sources>${project.basedir}/src/main/java</main.sources>
+            <plugin.jar>${project.build.directory}/${project.build.finalName}.jar</plugin.jar>
+            <ofe.jar>${project.build.directory}/ofe/ofe.jar</ofe.jar>
+            <ofe.version>${off-engine.version}</ofe.version>
+            <ofe.e2e.runner>${ofe.e2e.runner}</ofe.e2e.runner>
+            <sqlite-jdbc.version>${sqlite-jdbc.version}</sqlite-jdbc.version>
+          </systemPropertyVariables>
+        </configuration>
+        <executions>
+          <execution>
+            <id>integration-tests</id>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
 
       <!-- No network and no process APIs in the checks (docs/stack.md) -->

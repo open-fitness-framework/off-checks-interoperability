@@ -1,0 +1,24 @@
+off-checks-interoperability
+Copyright 2027 the off-checks-interoperability contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------------------------
+Code taken over from off-checks-inspire-tn
+-------------------------------------------------------------------------------------------------
+
+Source:    https://github.com/open-fitness-framework/off-checks-inspire-tn
+Commit:    7bf7b03c2250d007549b6b5bcd6b2eaf9d693d60
+Copyright: 2026 the off-checks-inspire-tn contributors
+Terms:     Apache License, Version 2.0
+Changes:   adapted to this project; names, packages and rules were changed
+
+In the plug-in JAR, from the package org.openfitnessframework.off.checks.inspire.tn.evidence:
+  org.openfitnessframework.off.checks.interoperability.evidence.internal
+
+Only in the sources, from the packages org.openfitnessframework.off.checks.inspire.tn.plugin,
+org.openfitnessframework.off.checks.inspire.tn.e2e and org.example.ofe.sample:
+  org.openfitnessframework.off.checks.interoperability.plugin
+  org.openfitnessframework.off.checks.interoperability.e2e
+  org.example.ofe.sample (sample plug-in of the tests)
+  the script .github/scripts/docs-only
