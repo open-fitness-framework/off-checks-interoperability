@@ -1,6 +1,6 @@
 # Briefing: OFF interoperability checks (`off-checks-interoperability`)
 
-**Status:** draft for `/init`, 2027-01-01 · **Scope:** the first version and where it leads; section 9 marks what has to be released by 8 and 11 January 2027 · **For:** [`off-engine`](https://github.com/open-fitness-framework/off-engine) (OFE) from 0.4.0, installed with [`off-deploy`](https://github.com/open-fitness-framework/off-deploy) · **Repository:** public under open-fitness-framework, Apache 2.0
+**Status:** basis of `/init`, 2027-01-01, with the decisions of its interview · **Scope:** the first version and where it leads; section 9 marks what has to be released by 8 and 11 January 2027 · **For:** [`off-engine`](https://github.com/open-fitness-framework/off-engine) (OFE) from 0.4.0, installed with [`off-deploy`](https://github.com/open-fitness-framework/off-deploy) · **Repository:** public under open-fitness-framework, Apache 2.0
 
 ## 1 Context
 
@@ -44,8 +44,10 @@ Each check has its own generic definition without any mention of INSPIRE. The id
 | Identifier completeness (ID-01) | share of objects with an identifier | all | (b) |
 | Identifier uniqueness (ID-02) | share of identifiers that occur once | all | (b) |
 | Spatial reference (CRS-01, CRS-02) | the reference system is named in the description, and the data uses the same one | yes | (a) |
-| Documented elements (SEM-02) | share of object types and properties in the data that have a definition; numbers also need a unit or the statement that they have none | all | (c) |
+| Documented key elements (SEM-02) | share of key elements in the data that have a definition; numbers also need a unit or the statement that they have none. The share of all elements is measured too and shown in the same result | all key elements | (c) |
 | Documented codes (SEM-03) | share of distinct codes in the data whose meaning is documented | all | (c) |
+
+**Key elements** are object types and properties that are identifiers, geometry, relations between objects, codes or measured numbers. A mandatory property of these kinds always counts, whatever the description says, and so does a property whose kind the description does not name. So a provider cannot make the task smaller by leaving something out.
 
 ### 3.3 Checks for two datasets together (version 0.2)
 
@@ -67,9 +69,9 @@ Two datasets can each be in good order and still not fit together at the border.
 
 - **What is there and what is missing:** every result gives the counts behind it, for example "9 of 10 crossings connected", and the evidence lists only the gaps: which object, which crossing, which code, how far off. So people see how much is done and where to put their effort.
 - **Other limits for other purposes:** because the result is a measurement, another profile can set another limit for it.
-- **Evidence** is free of personal data and limited in size, as in `off-checks-inspire-tn`. For crossings it includes the positions, so that they can be shown on a map.
+- **Evidence** is free of values from the data and limited in size, as in `off-checks-inspire-tn`. An undocumented code is reported by its property and the place of one example, not by the code itself. For crossings it includes the positions, so that they can be shown on a map.
 - **When a check cannot measure,** it says so and gives no value: an unreadable file, a missing description, no codes in the data. Each definition lists these cases.
-- **Codes:** the description marks which properties hold codes. A text or whole-number property with few distinct values that is not marked is reported as a hint, so that nobody gains by not marking it.
+- **Kinds of properties:** the description names the kind of each property, for example code, measurement or free text. Without a named kind a property counts as a key element. A property declared as free text that looks like codes is reported as a hint, so that nobody gains by a wrong label.
 
 ### 3.5 Formats
 
@@ -79,7 +81,7 @@ Two datasets can each be in good order and still not fit together at the border.
 
 ### 3.6 Profiles
 
-- **INSPIRE Seamless Use – Minimum Interoperability Profile:** the five requirements of 3.2, for one dataset, each with the article it stands for.
+- **INSPIRE Seamless Use – Minimum Interoperability Profile (proposal):** the five requirements of 3.2, for one dataset, each with the article it stands for.
 - **Seamless Use – Cross-Border Roads:** the four requirements of 3.3, for two road networks and their agreed crossings.
 - **Cross-Border Overview Map:** the same four measurements with more tolerant limits (at least 90 % of the crossings). It shows that one report can serve several purposes, and that data with gaps is already good enough for some of them.
 - Every requirement has a source: the article, a good practice, or "proposed by this project". A public page explains the reasoning.
@@ -138,15 +140,17 @@ For the tests there is one more dataset per check that breaks exactly one requir
 - `off-deploy pack install` installs the release beside the check pack for INSPIRE roads.
 - A dataset of 1 million objects is checked within the engine's default limits (not needed for version 0.1).
 
-## 7 Open questions for `/init`
+## 7 Decisions of the `/init` interview (1 January 2027)
 
-- **Name and place:** *recommendation:* `off-checks-interoperability`, because the checks are generic; the INSPIRE profile is its first use.
-- **Tolerance at crossings:** *recommendation:* 5 m for version 0.2, marked as our proposal; experts from road authorities should set it later.
-- **Agreed crossings in reality:** who would publish such lists. *Recommendation:* leave it open and use the invented list; it is a good question to raise with coordination bodies.
-- **Codes that are not marked** in the description: hint or failure. *Recommendation:* hint in 0.1, because guessing codes from values is never exact.
-- **Which properties count:** all in the data, or only key ones. *Recommendation:* all in 0.1. It is simple, and providers cannot choose what is counted. Domain communities can define key elements later.
-- **Who signs off the content** of the profile before its first release. *Recommendation:* the maintainers of OFF and one person with INSPIRE experience.
-- **Name of the profile:** it contains "INSPIRE". *Recommendation:* keep it with "proposal" in the description, and check before publication whether that is acceptable to the Commission.
+- **Name and place:** `off-checks-interoperability`, because the checks are generic. The profile for one dataset is called *INSPIRE Seamless Use – Minimum Interoperability Profile (proposal)*.
+- **Built like** `off-checks-inspire-tn`: a Java plug-in, not a service.
+- **Releases** go to GitHub Releases and Maven Central.
+- **Which elements count:** key elements are required, all elements are measured (3.2).
+- **Codes that are not marked** in the description count as key elements if their kind is not named. A property declared as free text that looks like codes gives a hint.
+- **Tolerance at crossings:** 5 m, marked as our proposal; experts from road authorities should set it later.
+- **Sign-off** of the profiles: the maintainer, with each release.
+
+Still open: who would publish lists of agreed crossings in reality. It is a good question to raise with coordination bodies.
 
 ## 8 Source
 

@@ -1,0 +1,62 @@
+# Design System: Definitions, Evidence and Profiles
+
+> Decided with `/init` on 2027-01-01. There is no graphical interface. The "design" is what people read: definitions, evidence, the dataset description, the profiles and the README. The guide of [`off-checks-inspire-tn`](https://github.com/open-fitness-framework/off-checks-inspire-tn/blob/main/docs/design-system.md) applies to definition documents, results, evidence format, plug-in manifest and Java surface. This document says what is different or added.
+
+## Principles
+
+1. **What is there, then what is missing.** Every result gives its counts ("9 of 10 crossings connected"). The evidence then lists only the gaps.
+2. **Every gap has a place.** Property, object, crossing, position, distance: enough to go and look.
+3. **Between, not at fault.** A gap at a crossing is described from both sides, in the same words for both. No text says that one dataset is wrong.
+4. **Any data model.** No definition mentions INSPIRE, a theme, or a property name. Where INSPIRE matters, it is in the profile.
+5. **Evidence, never verdicts.** Never "fit", "compliant", "valid", "official".
+6. **No values from the data.** A missing code is reported by property, number of objects and the place of one example, never by the code itself.
+
+## Ids and versions
+
+- Definitions: `https://open-fitness-framework.org/defs/<name>/<major>.<minor>`, starting with `0.1`. Proposed names, fixed in each feature's `/write-spec`: `identifier-completeness`, `identifier-uniqueness`, `spatial-reference-consistency`, `key-element-documentation`, `element-documentation`, `code-documentation`, `common-spatial-reference`, `combined-identifier-uniqueness`, `crossing-connection`, `crossing-class-correspondence`.
+- Check ids: `https://open-fitness-framework.org/ofe/checks/<name>`.
+- Profiles: `https://open-fitness-framework.org/profiles/<name>/<version>`, starting with `0.1`:
+
+  | Profile | Id ends with |
+  |---|---|
+  | INSPIRE Seamless Use – Minimum Interoperability Profile (proposal) | `inspire-seamless-use-proposal/0.1` |
+  | Seamless Use – Cross-Border Roads (proposal) | `seamless-use-cross-border-roads-proposal/0.1` |
+  | Cross-Border Overview Map (proposal) | `cross-border-overview-map-proposal/0.1` |
+
+- The names must not clash with definitions of other OFF repositories; `attribute-completeness` of the OFE, for example, is something else.
+
+## Results
+
+- Shares are decimals from 0 to 1, truncated, with the two counts in `details` as integer strings, as in the OFE's `attribute-completeness`.
+- **Key and all elements:** `key-element-documentation` has the share of key elements as its value and the counts of all elements in its details. So one report shows both. `element-documentation` has all elements as its value, for profiles that want to require it.
+- **Nothing to measure** is not a full score: no codes in the data, no crossing in the list or no objects give a result without a value and say why.
+
+## Evidence
+
+- Format, grouping and limits as in `off-checks-inspire-tn`. Added for crossings: the id of the crossing, the agreed position, the position of the nearest road end of each side, both distances in metres, in ETRS89 and with a documented precision.
+- **Hints** are separate from gaps and never change a result, for example a property declared as free text that looks like codes.
+
+## Dataset description
+
+- JSON, UTF-8, with a published schema and a version in the file. Every member has a plain English name and an explanation in the schema.
+- Names of types and properties exactly as in the data. Explanations in any language, with a language tag.
+- Kinds of a property: `identifier`, `geometry`, `relation`, `code`, `measurement`, `time`, `text`, `technical`. Key are the first five.
+- An explanation that only repeats the name does not count as documentation.
+
+## Profiles
+
+- Every requirement has a short title, one sentence in plain words, and its source: an article, a good practice, or "proposed by this project".
+- The description of every profile says in its first two sentences: it is a proposal for a Directive that is not adopted yet, and FIT does not mean legal compliance.
+
+## README
+
+Written for data providers first: what the checks tell you, how to describe your data, how to get a result, how to read the gaps. Then installation, limits and trust for operators, and the definitions for profile authors. Commands are POSIX shell and tested.
+
+## Words
+
+| Write | Not |
+|---|---|
+| gap, remaining gap | error, defect, failure (of a dataset) |
+| connected, not connected | correct, incorrect |
+| the two road ends are 15 m apart | A is 15 m off |
+| proposal, minimum | standard, official, compliant |
