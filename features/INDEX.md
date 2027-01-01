@@ -44,6 +44,7 @@ Dependencies in detail (provisional until each spec is written; the spec's own D
 **If time runs short:** PROJ-13 goes first, then the transformation in PROJ-11 (both examples then use the same reference system). PROJ-12 stays, it is the core of release 0.2.
 
 Questions left to each feature's `/write-spec`:
+- PROJ-12: start and end nodes are references too (the rule is in PROJ-23 AC-22); what happens if the nodes are in another file or service, as in the Austrian data.
 - PROJ-12: road ends near a crossing that belong to another road; crossings with several roads.
 - PROJ-13: how far classes may differ at a crossing (proposal: not at all).
 
