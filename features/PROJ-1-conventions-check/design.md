@@ -7,7 +7,7 @@
 ## A) Components
 ```
 docs/operations.md
-+-- Sections 1, 2, 3, 6, 8, 11: gaps closed
++-- Sections 2, 3, 6, 8, 11: gaps closed
 +-- Section 12 "Check by the factory": new, the record of the check
 ```
 No user interface, no code, no build file.
@@ -51,3 +51,6 @@ The spec states no load; the plug-in contains no check yet.
 - **Decision:** the result is a section of `docs/operations.md` | **Simpler alternative:** only the text of the pull request | **Why not enough:** AC-8 asks for the section, and operators do not read pull requests (2027-01-01)
 - **Decision:** the terms of the INSPIRE code list stay open, as a step in section 11 | **Simpler alternative:** ask now | **Why not enough:** nothing before PROJ-13 needs the answer, the feature map already gives it to that spec, and PROJ-13 is the first feature to be dropped if time runs short (2027-01-01)
 - **Decision:** findings about `pom.xml` and the release are written down for PROJ-3 and PROJ-10 | **Simpler alternative:** correct them here | **Why not enough:** AC-7 allows no build files, and the release does not exist yet (2027-01-01)
+
+## Implementation
+Built as planned: `docs/operations.md` sections 2, 3, 6, 8 and 11 completed, section 12 added. No deviation from the plan.

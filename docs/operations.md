@@ -21,11 +21,22 @@ The example data is served as release files and from the tagged repository, over
 
 Not applicable: nothing is deployed. No environment runs on the factory server, so no capacity calculation is needed.
 
-**Memory for operators:** each check pack needs its own share in the check runner; `off-deploy` documents the formula and warns when it is too little.
+**Memory for operators:** each check pack needs its own share in the check runner. With `off-deploy` 0.1.0 the runner needs 662 MiB + (1 + number of packs with checks) × 918 MiB; its default fits one pack. This pack beside `off-checks-inspire-tn` therefore needs a higher `RUNNER_MEMORY`. `off-deploy` warns with `RUNNER_MEMORY_LOW` and names the value to set.
 
 ## 3. State, backup and restore
 
-None. The plug-in has no database, volume or cache across calls. At runtime it reads the snapshot and pinned artifacts and writes evidence into the job's output directory, which belongs to the OFE. SQLite opens the data read-only and immutable, so it writes no journal next to it. The native library of SQLite is unpacked by the OFE's own library into the temporary directory of the check worker.
+**State:** none. Checks read the snapshot and pinned artifacts the OFE hands them and write only evidence. Nothing has to be backed up.
+
+| Files and memory at runtime | Where | Owner and lifetime |
+|---|---|---|
+| Evidence | output directory of the check | the job of the OFE; the plug-in keeps no copy |
+| Data read from a dataset | memory, within one call of a check | gone when the call ends; no caches across calls, no global state |
+| GeoPackage | snapshot, opened read-only and immutable | SQLite writes no journal next to it (proved by PROJ-3) |
+| Native library of SQLite | temporary directory of the Java process, unpacked by the OFE's own library | with the check runner: private directory of the check worker, deleted by the OFE after the job. With `ofe assess`: the operator's temporary directory, because plug-ins run in the process of the command line. It holds no data |
+
+The checks themselves create no temporary files outside their output directory. A feature that needs more records it here in its own pull request.
+
+Build output (`target/`) and the local Maven repository exist only at build time.
 
 - **Source of truth:** the GitHub repository. Files of a release are never replaced.
 - **Offline copy of the release signing key (GPG):** the same OFF release signing subkey as the other OFF repositories; its place is named in off-core's `docs/operations.md`, section 3.
@@ -50,6 +61,8 @@ No Infisical project: no runtime and no hosts. Secrets exist only for releases (
 
 They are read only by the publish job after the approval. Test keys are generated at test time and never committed.
 
+CI (`ci.yml`) uses no secret of this project, only the token GitHub issues for each run. The plug-in itself needs no secret at runtime. Publishing to the public catalogue (PROJ-15) will need access of its own; its spec names the secret, and it is added here with that feature.
+
 ## 7. Feature flags
 
 Not applicable: a plug-in has no runtime flags. A check that is not finished is not listed in the manifest.
@@ -58,15 +71,20 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 
 | Requirement | Decision |
 |---|---|
-| No network, no processes | forbidden-apis on the main classes; external references in the data or the description are never opened |
-| Untrusted data and descriptions | fixed limits, hardened XML parsing, SQLite read-only without extensions and `ATTACH`; taken over from the OFE and `off-checks-inspire-tn`, listed in the README with PROJ-5 |
+| No network, no processes | forbidden-apis on the main classes (`src/build/forbidden-apis.txt`). It sees only calls in our own code, so the XML parser and SQLite are restricted by their settings (row "Untrusted data and descriptions") |
+| External references in data, descriptions and artifacts: `xsi:schemaLocation`, `xlink:href`, addresses of code lists, registers and reference systems | never opened, only compared as identifiers. What a check needs from a register comes as a pinned artifact that the OFE hands over |
+| Untrusted data and descriptions | fixed limits, hardened XML parsing, SQLite read-only without extensions and `ATTACH`; no external loading; taken over from the OFE and `off-checks-inspire-tn`, listed in the README with PROJ-5 |
 | Large datasets | no target for 0.1 and 0.2 beyond the OFE's default limits for the example data. A dataset of 1 million objects follows as a feature of its own |
-| Data protection (GDPR) | nothing is stored outside the job; evidence holds no values from the data |
+| Data protection (GDPR) | nothing is stored outside the job; evidence, messages and test output hold no values from the data. Whoever runs the OFE is responsible for the data they assess |
+| OFE version | 0.4.0 is the version we build against and the minimum; the pack descriptor names it (`minimumOfeVersion`, PROJ-10). `off-core` and sqlite-jdbc move with it (`docs/stack.md`) |
+| Java versions | minimum 21, CI tests on 21 and 25 |
+| Check pack beside others | the release follows the rules of `off-deploy` for check packs and contains no check of `off-checks-inspire-tn`, because the runner refuses to start with duplicates (PROJ-10) |
+| Release approval and sign-off | every release waits for the approval on the environment `release`; with it the maintainer approves the content of every profile |
 | Published documents never change | definitions, profiles and lists of crossings are pinned by digest; a catalogue refuses other content under the same id and version |
 | Maven Central | signed JAR, sources, Javadoc, SBOM and POM, as Central requires |
-| Supply chain | reproducible JARs, build provenance attestations, `SHA256SUMS`; `off-deploy` checks that the release was built by a workflow of this repository |
-| Third-party terms | every code list or file taken from elsewhere is named in `NOTICE` with source, terms and date |
-| Availability, retention, data location | none: nothing is operated |
+| Supply chain | reproducible JARs, build provenance attestations, `SHA256SUMS`; `off-deploy` accepts a release only if a workflow of this repository itself attests `SHA256SUMS`; an attestation by a reusable workflow of another repository does not count (PROJ-10). Dependabot for Maven and Actions (PROJ-2); review by the owner for pipelines, build and artifacts (`CODEOWNERS`) |
+| Third-party terms | every code list or file taken from elsewhere is named in `NOTICE` with source, terms and date. The terms of the INSPIRE code list for road classes are still open (section 11) |
+| Availability, retention, data location | none: nothing is operated. Example data is available as long as GitHub serves the releases |
 
 ## 9. Deviations from the convention
 
@@ -89,3 +107,26 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 - [ ] "ci / Checks (Java 21)" and "ci / Checks (Java 25)" required for `main`, in a repository ruleset of its own (PROJ-2)
 - [ ] GitHub environment `release` with approval by the maintainer, tags `v*` only, with the secrets of section 6 (PROJ-10)
 - [ ] Private vulnerability reporting switched on (before release 0.1)
+- [ ] Shared road classes chosen and the terms of the INSPIRE code list they come from clarified (before PROJ-13)
+
+## 12. Check by the factory
+
+**Date:** 2027-01-01 · **Spec:** PROJ-1 (issue #5) · **Basis:** the operations conventions of the Software Factory, read together with the deviations in section 9.
+
+**Result:** the decisions of `/init` hold. Nothing contradicts "not a service" or a deviation, and no decision had to be asked for. The check closed gaps in this document only. No secret value was found in the repository or its history.
+
+**State of the repository:** only the skeleton: the Maven build with its quality gates, one class with the version of the specification, and one test. There was no check code yet, so the check used the briefing, the PRD, `docs/stack.md` and the specs of PROJ-2 and PROJ-3. What is said here about checks is a decision they have to follow, not something seen in code.
+
+| Checked item | Result |
+|---|---|
+| State | none (section 3). Added: what exists at runtime, where and for how long, including the difference between check runner and command line |
+| External dependencies | none at runtime. Maven Central, GitHub and factory-pipelines are used for build, CI and release only. SQLite is a library of the OFE, not a service. Added: addresses in data and descriptions are never opened (section 8) |
+| Requirements | every operational requirement of briefing and PRD is in section 8. Added: external references, OFE version, Java versions, check pack beside others, release approval and sign-off |
+| Operating mode | "not a service" fits all documents. The example data (PROJ-9) is served by GitHub. The public page (PROJ-17) and the public catalogue (PROJ-15) are planned; their specs decide where they run, and a server operated from here would need a new decision |
+| Deviations | the three in section 9 match `ci.yml` (`checks.yml` of factory-pipelines v0.5.0), the missing `.factory/delivery.json` and the secrets in section 6. What does not apply to a plug-in is marked in its section |
+| Secrets | names only (section 6). Added: CI needs none, and PROJ-15 will add one |
+| `docs/stack.md` and `.factory/setup.json` | agree on the install step, the checks `format`, `verify` and `workflows`, and no preview; no change |
+
+**For later features:**
+- **PROJ-3:** a comment in `pom.xml` says that PROJ-5 adds sqlite-jdbc as a dependency. By its spec (AC-1) it is PROJ-3. To be corrected there, because this check changes no build files.
+- **PROJ-10:** the release component lives in factory-pipelines, so its attestations do not satisfy `off-deploy`. `SHA256SUMS` needs an attestation in a job of this repository, as in `off-checks-inspire-tn`.
