@@ -1,0 +1,197 @@
+{
+  "description": "The properties that the INSPIRE schemas GML 4.0 allow directly on a road link and a road node, in the order of the schemas, each with the schema that declares it and its definition there. Read from the schemas on 2027-01-01; of GML only the first sentence is kept. null: the schema has no definition.",
+  "tn-ro:RoadLink": [
+    {
+      "name": "gml:metaDataProperty",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": null
+    },
+    {
+      "name": "gml:description",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "The value of this property is a text description of the object."
+    },
+    {
+      "name": "gml:descriptionReference",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "The value of this property is a remote text description of the object."
+    },
+    {
+      "name": "gml:identifier",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "Often, a special identifier is assigned to an object by the maintaining authority with the intention that it is used in references to the object For such cases, the codeSpace shall be provided."
+    },
+    {
+      "name": "gml:name",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "The gml:name property provides a label or identifier for the object, commonly a descriptive name."
+    },
+    {
+      "name": "gml:boundedBy",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "This property describes the minimum bounding box or rectangle that encloses the entire feature."
+    },
+    {
+      "name": "gml:location",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": null
+    },
+    {
+      "name": "gml:priorityLocation",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": null
+    },
+    {
+      "name": "net:beginLifespanVersion",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "Date and time at which this version of the spatial object was inserted or changed in the spatial data set."
+    },
+    {
+      "name": "net:inspireId",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "External object identifier of the spatial object."
+    },
+    {
+      "name": "net:endLifespanVersion",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "Date and time at which this version of the spatial object was superseded or retired in the spatial data set."
+    },
+    {
+      "name": "net:inNetwork",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "The networks in which a network element is a member."
+    },
+    {
+      "name": "net:centrelineGeometry",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "The geometry that represents the centreline of the link."
+    },
+    {
+      "name": "net:fictitious",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "Indicator that the centreline geometry of the link is a straight line with no intermediate control points – unless the straight line represents the geography in the resolution of the data set appropriately."
+    },
+    {
+      "name": "net:endNode",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "The optional end node for this link. The end node may be the same instance as the start node."
+    },
+    {
+      "name": "net:startNode",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "The optional start node for this link."
+    },
+    {
+      "name": "tn:geographicalName",
+      "schema": "http://inspire.ec.europa.eu/schemas/tn/4.0/CommonTransportElements.xsd",
+      "definition": "A geographical name that is used to identify the transport network object in the real world. It provides a 'key' for implicitly associating different representations of the object."
+    },
+    {
+      "name": "tn:validFrom",
+      "schema": "http://inspire.ec.europa.eu/schemas/tn/4.0/CommonTransportElements.xsd",
+      "definition": "The time when the transport link started to exist in the real world."
+    },
+    {
+      "name": "tn:validTo",
+      "schema": "http://inspire.ec.europa.eu/schemas/tn/4.0/CommonTransportElements.xsd",
+      "definition": "The time from which the transport link no longer exists in the real world."
+    }
+  ],
+  "tn-ro:RoadNode": [
+    {
+      "name": "gml:metaDataProperty",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": null
+    },
+    {
+      "name": "gml:description",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "The value of this property is a text description of the object."
+    },
+    {
+      "name": "gml:descriptionReference",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "The value of this property is a remote text description of the object."
+    },
+    {
+      "name": "gml:identifier",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "Often, a special identifier is assigned to an object by the maintaining authority with the intention that it is used in references to the object For such cases, the codeSpace shall be provided."
+    },
+    {
+      "name": "gml:name",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "The gml:name property provides a label or identifier for the object, commonly a descriptive name."
+    },
+    {
+      "name": "gml:boundedBy",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": "This property describes the minimum bounding box or rectangle that encloses the entire feature."
+    },
+    {
+      "name": "gml:location",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": null
+    },
+    {
+      "name": "gml:priorityLocation",
+      "schema": "http://schemas.opengis.net/gml/3.2.1/gml.xsd",
+      "definition": null
+    },
+    {
+      "name": "net:beginLifespanVersion",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "Date and time at which this version of the spatial object was inserted or changed in the spatial data set."
+    },
+    {
+      "name": "net:inspireId",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "External object identifier of the spatial object."
+    },
+    {
+      "name": "net:endLifespanVersion",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "Date and time at which this version of the spatial object was superseded or retired in the spatial data set."
+    },
+    {
+      "name": "net:inNetwork",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "The networks in which a network element is a member."
+    },
+    {
+      "name": "net:geometry",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "The location of the node."
+    },
+    {
+      "name": "net:spokeEnd",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "The links that enter the node."
+    },
+    {
+      "name": "net:spokeStart",
+      "schema": "http://inspire.ec.europa.eu/schemas/net/4.0/Network.xsd",
+      "definition": "The links that leave the node."
+    },
+    {
+      "name": "tn:geographicalName",
+      "schema": "http://inspire.ec.europa.eu/schemas/tn/4.0/CommonTransportElements.xsd",
+      "definition": "A geographical name that is used to identify the transport network object in the real world. It provides a 'key' for implicitly associating different representations of the object."
+    },
+    {
+      "name": "tn:validFrom",
+      "schema": "http://inspire.ec.europa.eu/schemas/tn/4.0/CommonTransportElements.xsd",
+      "definition": "The time when the transport node started to exist in the real world."
+    },
+    {
+      "name": "tn:validTo",
+      "schema": "http://inspire.ec.europa.eu/schemas/tn/4.0/CommonTransportElements.xsd",
+      "definition": "The time from which the transport node no longer exists in the real world."
+    },
+    {
+      "name": "tn-ro:formOfRoadNode",
+      "schema": "http://inspire.ec.europa.eu/schemas/tn-ro/4.0/RoadTransportNetwork.xsd",
+      "definition": "Description of the function of a road node in the road transport network."
+    }
+  ]
+}

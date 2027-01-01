@@ -1,0 +1,24 @@
+{
+  "description": "Exports of code lists from the INSPIRE registry, unchanged, each with its address, the day it was fetched and its SHA-256. Written by scripts/update-road-core-codes.",
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "exports": [
+    {
+      "file": "FunctionalRoadClassValue.en.json",
+      "address": "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/FunctionalRoadClassValue.en.json",
+      "date": "2027-01-01",
+      "sha256": "f3b01b3d1e6e503df535f921ec0e6f7698c40dff6e16b4e77ef748b82dcc9b16"
+    },
+    {
+      "file": "FormOfWayValue.en.json",
+      "address": "https://inspire.ec.europa.eu/codelist/FormOfWayValue/FormOfWayValue.en.json",
+      "date": "2027-01-01",
+      "sha256": "d5b0ffdc4629f72639436082ad5a0b3624fdbda0600ee51fa8da8ab0a7b07db4"
+    },
+    {
+      "file": "FormOfRoadNodeValue.en.json",
+      "address": "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/FormOfRoadNodeValue.en.json",
+      "date": "2027-01-01",
+      "sha256": "f12bff8af1e7eda3eb64f492e2eba29f03c15914a718e7fff1d8de1782af4cad"
+    }
+  ]
+}

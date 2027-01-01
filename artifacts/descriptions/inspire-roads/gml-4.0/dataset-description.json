@@ -1,0 +1,373 @@
+{
+  "format": "https://open-fitness-framework.org/formats/dataset-description/0.1",
+  "title": "",
+  "language": "en",
+  "crs": "http://www.opengis.net/def/crs/EPSG/0/4258",
+  "namespaces": {
+    "gml": "http://www.opengis.net/gml/3.2",
+    "base": "http://inspire.ec.europa.eu/schemas/base/3.3",
+    "net": "http://inspire.ec.europa.eu/schemas/net/4.0",
+    "tn": "http://inspire.ec.europa.eu/schemas/tn/4.0",
+    "tn-ro": "http://inspire.ec.europa.eu/schemas/tn-ro/4.0"
+  },
+  "objectTypes": [
+    {
+      "file": "roads.gml",
+      "source": "tn-ro:RoadLink",
+      "model": "models/road-link.json",
+      "properties": {
+        "id": {
+          "from": [
+            "net:inspireId/base:Identifier/base:namespace",
+            "net:inspireId/base:Identifier/base:localId"
+          ],
+          "separator": "/"
+        },
+        "geometry": {
+          "from": "net:centrelineGeometry"
+        },
+        "startNode": {
+          "from": "net:startNode"
+        },
+        "endNode": {
+          "from": "net:endNode"
+        },
+        "functionalRoadClass": {
+          "from": "tn-ro:functionalClass",
+          "linked": {
+            "file": "roads.gml",
+            "source": "tn-ro:FunctionalRoadClass",
+            "via": [
+              "net:networkRef/net:NetworkReference/net:element",
+              "net:networkRef/net:LinkReference/net:element"
+            ]
+          },
+          "codes": {
+            "mainRoad": "mainRoad",
+            "firstClass": "firstClass",
+            "secondClass": "secondClass",
+            "thirdClass": "thirdClass",
+            "fourthClass": "fourthClass",
+            "fifthClass": "fifthClass",
+            "sixthClass": "sixthClass",
+            "seventhClass": "seventhClass",
+            "eighthClass": "eighthClass",
+            "ninthClass": "ninthClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/mainRoad": "mainRoad",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/firstClass": "firstClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/secondClass": "secondClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/thirdClass": "thirdClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/fourthClass": "fourthClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/fifthClass": "fifthClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/sixthClass": "sixthClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/seventhClass": "seventhClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/eighthClass": "eighthClass",
+            "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/ninthClass": "ninthClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/mainRoad": "mainRoad",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/firstClass": "firstClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/secondClass": "secondClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/thirdClass": "thirdClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/fourthClass": "fourthClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/fifthClass": "fifthClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/sixthClass": "sixthClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/seventhClass": "seventhClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/eighthClass": "eighthClass",
+            "https://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue/ninthClass": "ninthClass"
+          }
+        },
+        "formOfWay": {
+          "from": "tn-ro:formOfWay",
+          "linked": {
+            "file": "roads.gml",
+            "source": "tn-ro:FormOfWay",
+            "via": [
+              "net:networkRef/net:NetworkReference/net:element",
+              "net:networkRef/net:LinkReference/net:element"
+            ]
+          },
+          "codes": {
+            "bicycleRoad": "bicycleRoad",
+            "dualCarriageway": "dualCarriageway",
+            "entranceOrExitCarPark": "entranceOrExitCarPark",
+            "entranceOrExitService": "entranceOrExitService",
+            "freeway": "freeway",
+            "motorway": "motorway",
+            "pedestrianZone": "pedestrianZone",
+            "serviceRoad": "serviceRoad",
+            "singleCarriageway": "singleCarriageway",
+            "slipRoad": "slipRoad",
+            "tractorRoad": "tractorRoad",
+            "walkway": "walkway",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/bicycleRoad": "bicycleRoad",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/dualCarriageway": "dualCarriageway",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/entranceOrExitCarPark": "entranceOrExitCarPark",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/entranceOrExitService": "entranceOrExitService",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/freeway": "freeway",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/motorway": "motorway",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/pedestrianZone": "pedestrianZone",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/serviceRoad": "serviceRoad",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/singleCarriageway": "singleCarriageway",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/slipRoad": "slipRoad",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/tractorRoad": "tractorRoad",
+            "http://inspire.ec.europa.eu/codelist/FormOfWayValue/walkway": "walkway",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/bicycleRoad": "bicycleRoad",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/dualCarriageway": "dualCarriageway",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/entranceOrExitCarPark": "entranceOrExitCarPark",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/entranceOrExitService": "entranceOrExitService",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/freeway": "freeway",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/motorway": "motorway",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/pedestrianZone": "pedestrianZone",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/serviceRoad": "serviceRoad",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/singleCarriageway": "singleCarriageway",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/slipRoad": "slipRoad",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/tractorRoad": "tractorRoad",
+            "https://inspire.ec.europa.eu/codelist/FormOfWayValue/walkway": "walkway"
+          }
+        },
+        "nationalRoadNumber": {
+          "from": "tn-ro:nationalRoadCode",
+          "linked": {
+            "file": "roads.gml",
+            "source": "tn-ro:Road",
+            "via": "net:link"
+          }
+        },
+        "europeanRouteNumber": {
+          "from": "tn-ro:europeanRouteNumber",
+          "linked": {
+            "file": "roads.gml",
+            "source": "tn-ro:ERoad",
+            "via": "net:link"
+          }
+        }
+      },
+      "additions": {
+        "gml:metaDataProperty": {
+          "title": "Metadata",
+          "description": "Metadata about this object, or a reference to it. An older form that GML 3.2 still allows but advises against.",
+          "type": "object"
+        },
+        "gml:description": {
+          "title": "Text about the object",
+          "description": "The value of this property is a text description of the object.",
+          "type": "string"
+        },
+        "gml:descriptionReference": {
+          "title": "Link to a text about the object",
+          "description": "The value of this property is a remote text description of the object.",
+          "type": "string"
+        },
+        "gml:identifier": {
+          "title": "Identifier in GML",
+          "description": "Often, a special identifier is assigned to an object by the maintaining authority with the intention that it is used in references to the object For such cases, the codeSpace shall be provided.",
+          "type": "string"
+        },
+        "gml:name": {
+          "title": "Name in GML",
+          "description": "The gml:name property provides a label or identifier for the object, commonly a descriptive name.",
+          "type": "string"
+        },
+        "gml:boundedBy": {
+          "title": "Bounding box",
+          "description": "This property describes the minimum bounding box or rectangle that encloses the entire feature.",
+          "type": "object"
+        },
+        "gml:location": {
+          "title": "Location in GML",
+          "description": "The place of the object as a geometry, a name or a text. An older form that GML 3.2 still allows but advises against.",
+          "type": "object"
+        },
+        "gml:priorityLocation": {
+          "title": "Location with importance",
+          "description": "The place of the object with its importance. An older form that GML 3.2 still allows but advises against.",
+          "type": "object"
+        },
+        "net:beginLifespanVersion": {
+          "title": "Start of this version",
+          "description": "Date and time at which this version of the spatial object was inserted or changed in the spatial data set.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "net:endLifespanVersion": {
+          "title": "End of this version",
+          "description": "Date and time at which this version of the spatial object was superseded or retired in the spatial data set.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "net:inNetwork": {
+          "title": "Networks",
+          "description": "The networks in which a network element is a member.",
+          "type": "string",
+          "x-ogc-role": "reference"
+        },
+        "net:fictitious": {
+          "title": "Straight line instead of the real course",
+          "description": "Indicator that the centreline geometry of the link is a straight line with no intermediate control points – unless the straight line represents the geography in the resolution of the data set appropriately.",
+          "type": "boolean"
+        },
+        "tn:geographicalName": {
+          "title": "Geographical name",
+          "description": "A geographical name that is used to identify the transport network object in the real world. It provides a 'key' for implicitly associating different representations of the object.",
+          "type": "object"
+        },
+        "tn:validFrom": {
+          "title": "In existence since",
+          "description": "The time when the transport link started to exist in the real world.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "tn:validTo": {
+          "title": "In existence until",
+          "description": "The time from which the transport link no longer exists in the real world.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "@gml:id": {
+          "title": "Technical key",
+          "description": "Tells the objects of this file apart. It may change with every delivery.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "file": "roads.gml",
+      "source": "tn-ro:RoadNode",
+      "model": "models/road-node.json",
+      "properties": {
+        "id": {
+          "from": [
+            "net:inspireId/base:Identifier/base:namespace",
+            "net:inspireId/base:Identifier/base:localId"
+          ],
+          "separator": "/"
+        },
+        "geometry": {
+          "from": "net:geometry"
+        },
+        "formOfRoadNode": {
+          "from": "tn-ro:formOfRoadNode",
+          "codes": {
+            "enclosedTrafficArea": "enclosedTrafficArea",
+            "junction": "junction",
+            "levelCrossing": "levelCrossing",
+            "pseudoNode": "pseudoNode",
+            "roadEnd": "roadEnd",
+            "roadServiceArea": "roadServiceArea",
+            "roundabout": "roundabout",
+            "trafficSquare": "trafficSquare",
+            "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/enclosedTrafficArea": "enclosedTrafficArea",
+            "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/junction": "junction",
+            "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/levelCrossing": "levelCrossing",
+            "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/pseudoNode": "pseudoNode",
+            "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roadEnd": "roadEnd",
+            "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roadServiceArea": "roadServiceArea",
+            "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roundabout": "roundabout",
+            "http://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/trafficSquare": "trafficSquare",
+            "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/enclosedTrafficArea": "enclosedTrafficArea",
+            "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/junction": "junction",
+            "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/levelCrossing": "levelCrossing",
+            "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/pseudoNode": "pseudoNode",
+            "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roadEnd": "roadEnd",
+            "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roadServiceArea": "roadServiceArea",
+            "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/roundabout": "roundabout",
+            "https://inspire.ec.europa.eu/codelist/FormOfRoadNodeValue/trafficSquare": "trafficSquare"
+          }
+        }
+      },
+      "additions": {
+        "gml:metaDataProperty": {
+          "title": "Metadata",
+          "description": "Metadata about this object, or a reference to it. An older form that GML 3.2 still allows but advises against.",
+          "type": "object"
+        },
+        "gml:description": {
+          "title": "Text about the object",
+          "description": "The value of this property is a text description of the object.",
+          "type": "string"
+        },
+        "gml:descriptionReference": {
+          "title": "Link to a text about the object",
+          "description": "The value of this property is a remote text description of the object.",
+          "type": "string"
+        },
+        "gml:identifier": {
+          "title": "Identifier in GML",
+          "description": "Often, a special identifier is assigned to an object by the maintaining authority with the intention that it is used in references to the object For such cases, the codeSpace shall be provided.",
+          "type": "string"
+        },
+        "gml:name": {
+          "title": "Name in GML",
+          "description": "The gml:name property provides a label or identifier for the object, commonly a descriptive name.",
+          "type": "string"
+        },
+        "gml:boundedBy": {
+          "title": "Bounding box",
+          "description": "This property describes the minimum bounding box or rectangle that encloses the entire feature.",
+          "type": "object"
+        },
+        "gml:location": {
+          "title": "Location in GML",
+          "description": "The place of the object as a geometry, a name or a text. An older form that GML 3.2 still allows but advises against.",
+          "type": "object"
+        },
+        "gml:priorityLocation": {
+          "title": "Location with importance",
+          "description": "The place of the object with its importance. An older form that GML 3.2 still allows but advises against.",
+          "type": "object"
+        },
+        "net:beginLifespanVersion": {
+          "title": "Start of this version",
+          "description": "Date and time at which this version of the spatial object was inserted or changed in the spatial data set.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "net:endLifespanVersion": {
+          "title": "End of this version",
+          "description": "Date and time at which this version of the spatial object was superseded or retired in the spatial data set.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "net:inNetwork": {
+          "title": "Networks",
+          "description": "The networks in which a network element is a member.",
+          "type": "string",
+          "x-ogc-role": "reference"
+        },
+        "net:spokeEnd": {
+          "title": "Links that end here",
+          "description": "The links that enter the node.",
+          "type": "string",
+          "x-ogc-role": "reference"
+        },
+        "net:spokeStart": {
+          "title": "Links that begin here",
+          "description": "The links that leave the node.",
+          "type": "string",
+          "x-ogc-role": "reference"
+        },
+        "tn:geographicalName": {
+          "title": "Geographical name",
+          "description": "A geographical name that is used to identify the transport network object in the real world. It provides a 'key' for implicitly associating different representations of the object.",
+          "type": "object"
+        },
+        "tn:validFrom": {
+          "title": "In existence since",
+          "description": "The time when the transport node started to exist in the real world.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "tn:validTo": {
+          "title": "In existence until",
+          "description": "The time from which the transport node no longer exists in the real world.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "@gml:id": {
+          "title": "Technical key",
+          "description": "Tells the objects of this file apart. It may change with every delivery.",
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

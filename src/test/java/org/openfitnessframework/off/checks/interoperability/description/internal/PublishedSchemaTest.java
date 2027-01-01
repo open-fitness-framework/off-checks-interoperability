@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Mistakes.Mistake;
+import org.openfitnessframework.off.checks.interoperability.e2e.InspireRoads;
 import org.openfitnessframework.off.checks.interoperability.e2e.ParksAndTrees;
 import org.openfitnessframework.off.core.Violation;
 import org.openfitnessframework.off.core.definition.internal.CompiledSchema;
@@ -63,6 +64,20 @@ class PublishedSchemaTest {
             .filter(f -> f.endsWith(DescriptionReader.FILE_NAME))
             .toList();
     assertThat(descriptions).hasSize(2).allSatisfy(f -> assertThat(check(read(f))).isEmpty());
+  }
+
+  @Test
+  void theDescriptionsForInspireRoadsAndTheirGuideAreValid() {
+    for (String version : List.of("4.0", "5.0")) {
+      Path description =
+          InspireRoads.ARTIFACTS.resolve(
+              "descriptions/inspire-roads/gml-" + version + "/dataset-description.json");
+      assertThat(check(read(description))).isEmpty();
+    }
+    String guide = read(InspireRoads.ARTIFACTS.resolveSibling("docs/road-core-model.md"));
+    assertThat(guide.lines().count()).isLessThanOrEqualTo(120);
+    String example = guide.substring(guide.indexOf("```json") + 7);
+    assertThat(check(example.substring(0, example.indexOf("```")))).isEmpty();
   }
 
   @ParameterizedTest

@@ -44,3 +44,33 @@ Credit:  Datenquelle: gip.gv.at (https://www.gip.gv.at)
 Terms:   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
 Changes: cut out, classes joined, simplified, thinned, all other attributes removed; the steps are in
          artifacts/examples/roads/sources/README.md
+
+-------------------------------------------------------------------------------------------------
+Road core model and descriptions for INSPIRE road data
+-------------------------------------------------------------------------------------------------
+
+Not in the plug-in JAR, only in the sources and the published artifacts.
+
+Files:   artifacts/codelists/inspire/ (exports, unchanged)
+         artifacts/models/road-core/ (names and definitions of the codes)
+Source:  INSPIRE registry, code lists FunctionalRoadClassValue, FormOfWayValue and
+         FormOfRoadNodeValue, https://inspire.ec.europa.eu/codelist, fetched on 2027-01-01
+Credit:  (c) European Union
+Terms:   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Changes: in the model files, the entries were put into the form of OGC Schemas and the road classes
+         sorted by rank; names and definitions are unchanged
+
+Files:   artifacts/models/road-core/, artifacts/descriptions/inspire-roads/,
+         src/test/resources/fixtures/inspire-road-properties-*.json
+Source:  INSPIRE Data Specification on Transport Networks - Technical Guidelines, D2.8.I.7, version
+         3.3.0 of 2024-01-31, and its GML application schemas 4.0 and 5.0,
+         https://inspire-mif.github.io/technical-guidelines/data/tn/dataspecification_tn.html and
+         https://inspire.ec.europa.eu/schemas, fetched on 2027-01-01
+Credit:  (c) European Union
+Terms:   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Changes: a few elements were selected and described in our own words; start node, end node and road
+         class are mandatory; definitions of other properties are quoted without their notes
+
+The descriptions also quote the first sentence of the definitions of properties that come from GML
+itself: OGC 07-036, Geography Markup Language 3.2.1, (c) Open Geospatial Consortium,
+http://schemas.opengis.net/gml/3.2.1/.
