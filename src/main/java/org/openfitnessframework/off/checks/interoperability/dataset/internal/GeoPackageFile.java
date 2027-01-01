@@ -58,7 +58,23 @@ final class GeoPackageFile implements DataFile {
     VIEW
   }
 
-  private record Column(String name, Slot slot) {}
+  private static final class Column extends Slot {
+    private final String name;
+
+    Column(String name) {
+      this.name = name;
+    }
+
+    @Override
+    String path() {
+      return name;
+    }
+
+    @Override
+    List<String> names() {
+      return List.of(name);
+    }
+  }
 
   private final Connection connection;
   private final String name;
@@ -323,7 +339,6 @@ final class GeoPackageFile implements DataFile {
   private final class Table extends TypeReading {
 
     private final List<Column> columns = new ArrayList<>();
-    private final List<Slot> slots = new ArrayList<>();
     private final Map<String, String> nameBySimilar = new HashMap<>();
     private final Set<Slot> used = new LinkedHashSet<>();
     private final String rowNumber;
@@ -349,13 +364,12 @@ final class GeoPackageFile implements DataFile {
               throw new StopReading(DataRule.LIMIT_ELEMENTS, source, null);
             }
             checkName(source, column);
-            Slot slot = new Slot();
+            Column slot = new Column(column);
             slot.markFound();
             if (geometries.contains(lower(column))) {
               slot.expectGeometry();
             }
-            columns.add(new Column(column, slot));
-            slots.add(slot);
+            columns.add(slot);
             nameBySimilar.putIfAbsent(similar(column), column);
             if (row.getInt(2) > 0) {
               keys.add(column);
@@ -383,11 +397,16 @@ final class GeoPackageFile implements DataFile {
      */
     private String rowNumber() throws StopReading {
       for (String candidate : List.of("rowid", "_rowid_", "oid")) {
-        if (columns.stream().noneMatch(c -> lower(c.name()).equals(candidate))) {
+        if (columns.stream().noneMatch(c -> lower(c.path()).equals(candidate))) {
           return candidate;
         }
       }
       throw new StopReading(DataRule.NO_ROW_NUMBER, source(), null);
+    }
+
+    @Override
+    List<String> names() {
+      return List.of(source());
     }
 
     private static String similar(String name) {
@@ -397,9 +416,9 @@ final class GeoPackageFile implements DataFile {
     @Override
     @Nullable Slot find(String written, DataErrors errors, DataErrors.Spot spot) {
       for (Column column : columns) {
-        if (column.name().equals(written)) {
-          used.add(column.slot());
-          return column.slot();
+        if (column.path().equals(written)) {
+          used.add(column);
+          return column;
         }
       }
       String other = nameBySimilar.get(similar(written));
@@ -423,8 +442,8 @@ final class GeoPackageFile implements DataFile {
     }
 
     @Override
-    Collection<Slot> current() {
-      return slots;
+    Collection<Column> current() {
+      return columns;
     }
 
     @Override
@@ -434,12 +453,9 @@ final class GeoPackageFile implements DataFile {
 
     @Override
     List<ElementView> elements() {
-      Map<Slot, String> names = new LinkedHashMap<>();
-      used.forEach(slot -> names.put(slot, ""));
-      columns.forEach(column -> names.put(column.slot(), column.name()));
-      return names.entrySet().stream()
-          .map(e -> e.getKey().view(e.getValue(), null, objects(), List.of()))
-          .toList();
+      Set<Slot> all = new LinkedHashSet<>(used);
+      all.addAll(columns);
+      return all.stream().map(c -> c.view(null, objects(), List.of(), List.of())).toList();
     }
 
     /**
@@ -468,7 +484,7 @@ final class GeoPackageFile implements DataFile {
             + ("substr(" + c + ", 1, " + Integer.toString(GEOMETRY_START) + ")")
             + (" WHEN " + column + " <> 'text' OR " + filled + " THEN x'00' END");
       }
-      if (slot.keepsText() || slot.keepsLinks()) {
+      if (slot.readsText()) {
         return cases
             + ("CASE WHEN length(" + c + ") > 0 THEN x'01' END")
             + (" WHEN " + tooLong + " THEN x'02' ELSE CAST(" + c + " AS TEXT) END");
@@ -495,9 +511,9 @@ final class GeoPackageFile implements DataFile {
       StringBuilder inner = new StringBuilder("SELECT ");
       inner.append(rowNumber).append(" AS r, ").append(keyColumn).append(" AS k");
       for (int i = 0; i < columns.size(); i++) {
-        outer.append(",\n").append(expression(columns.get(i).slot(), "c" + i));
-        inner.append(", ").append(quote(columns.get(i).name())).append(" AS c").append(i);
-        if (columns.get(i).slot().keepsLinks()) {
+        outer.append(",\n").append(expression(columns.get(i), "c" + i));
+        inner.append(", ").append(quote(columns.get(i).path())).append(" AS c").append(i);
+        if (columns.get(i).keepsLinks()) {
           links.append(",\n").append(key("c" + i));
         }
       }
@@ -505,6 +521,11 @@ final class GeoPackageFile implements DataFile {
     }
 
     void scan(Objects objects) throws SQLException, StopReading {
+      // as in the query: an element may stop counting its values while rows are read
+      boolean[] texts = new boolean[columns.size()];
+      for (int i = 0; i < texts.length; i++) {
+        texts[i] = columns.get(i).readsText();
+      }
       each(
           query(),
           null,
@@ -512,17 +533,17 @@ final class GeoPackageFile implements DataFile {
             long length = 0;
             int link = columns.size() + 3;
             for (int i = 0; i < columns.size(); i++) {
-              Slot slot = columns.get(i).slot();
+              Column slot = columns.get(i);
               slot.clear();
               if (slot.geometryExpected()) {
                 byte[] start = row.getBytes(i + 3);
                 if (start != null) {
                   geometry(start, slot);
                 }
-              } else if (slot.keepsText() || slot.keepsLinks()) {
-                length += text(row.getObject(i + 3), slot, columns.get(i).name());
+              } else if (texts[i]) {
+                length += text(row.getObject(i + 3), slot);
               } else {
-                mark(row.getInt(i + 3), slot, columns.get(i).name());
+                mark(row.getInt(i + 3), slot);
               }
               if (slot.keepsLinks()) {
                 if (!slot.texts().isEmpty()) {
@@ -539,19 +560,19 @@ final class GeoPackageFile implements DataFile {
           });
     }
 
-    private void mark(int state, Slot slot, String column) throws StopReading {
+    private void mark(int state, Column slot) throws StopReading {
       if (state == 2) {
-        throw new StopReading(DataRule.LIMIT_TEXT, source(), column);
+        throw new StopReading(DataRule.LIMIT_TEXT, source(), slot.path());
       }
       if (state == 1) {
         slot.markValue();
       }
     }
 
-    /** Takes over a text and returns its length. */
-    private int text(@Nullable Object value, Slot slot, String column) throws StopReading {
+    /** Takes over a text and returns its length if it is kept. */
+    private int text(@Nullable Object value, Column slot) throws StopReading {
       if (value instanceof byte[] state) {
-        mark(state[0], slot, column);
+        mark(state[0], slot);
         return 0;
       }
       String text = value == null ? "" : Xml.trim(value.toString());
@@ -559,6 +580,10 @@ final class GeoPackageFile implements DataFile {
         return 0;
       }
       slot.markValue();
+      slot.compare(text);
+      if (!slot.keepsText() && !slot.keepsLinks()) {
+        return 0;
+      }
       slot.addText(text);
       return text.length();
     }

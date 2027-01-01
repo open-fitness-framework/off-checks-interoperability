@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import javax.xml.namespace.QName;
 import org.jspecify.annotations.Nullable;
 
@@ -19,6 +20,9 @@ final class GmlNode extends Slot {
   private final Map<QName, GmlNode> attributes = new LinkedHashMap<>();
   private String name;
   private boolean named;
+  private boolean insideGeometry;
+  private @Nullable Boolean divided;
+  private @Nullable Boolean watched;
 
   private GmlNode(@Nullable GmlNode parent, boolean attribute, String name) {
     this.parent = parent;
@@ -73,8 +77,51 @@ final class GmlNode extends Slot {
   }
 
   /** The path from the object. */
+  @Override
   String path() {
     return parent == null || parent.parent == null ? name : parent.path() + "/" + name;
+  }
+
+  @Override
+  List<String> names() {
+    String alone = name.substring(Math.max(name.indexOf('@'), name.indexOf(':')) + 1);
+    return Stream.of(path(), name, alone).distinct().toList();
+  }
+
+  void markInsideGeometry() {
+    insideGeometry = true;
+  }
+
+  /** The description names a place in it. Does not change any more once objects are read. */
+  private boolean isDivided() {
+    if (divided == null) {
+      divided = all().stream().anyMatch(GmlNode::isNamed);
+    }
+    return divided;
+  }
+
+  /**
+   * An element that the description leaves out although it names other places in the same property,
+   * so that it matters whether it has a value.
+   */
+  boolean isWatched() {
+    if (watched == null) {
+      GmlNode around = container();
+      watched =
+          !attribute
+              && !isElement()
+              && around != null
+              && around.isDivided()
+              && all().stream().noneMatch(n -> n.named && !n.attribute);
+    }
+    return watched;
+  }
+
+  /** Whether it is watched and has a value of its own, not only parts with values. */
+  boolean isLeftOut() {
+    return withValue() > 0
+        && isWatched()
+        && children.values().stream().noneMatch(c -> c.isFound() && !c.insideGeometry);
   }
 
   /** The closest element of its own around this one. */

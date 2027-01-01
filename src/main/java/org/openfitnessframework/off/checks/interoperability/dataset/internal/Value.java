@@ -204,6 +204,11 @@ final class Value {
     }
   }
 
+  /** What the data calls it: all forms of the names of its elements. */
+  List<String> names() {
+    return parts.stream().flatMap(p -> p.names().stream()).distinct().toList();
+  }
+
   /** The name in the description: of the property in the model, or of the addition. */
   String name() {
     return String.join("/", element.path());
@@ -213,6 +218,9 @@ final class Value {
     return new ValueView(
         element,
         addition,
+        linked == null && parts.size() == 1
+            ? Optional.of(parts.getFirst().path())
+            : Optional.empty(),
         new Counts(withValue, withReason, objects - withValue - withReason),
         codes.entrySet().stream()
             .map(e ->

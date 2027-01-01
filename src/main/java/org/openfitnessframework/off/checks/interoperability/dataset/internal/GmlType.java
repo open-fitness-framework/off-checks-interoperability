@@ -2,6 +2,7 @@ package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,6 +34,11 @@ final class GmlType extends TypeReading {
   @Override
   boolean canLinkTo(TypeReading target) {
     return file().equals(target.file());
+  }
+
+  @Override
+  List<String> names() {
+    return List.of(source(), source().substring(source().indexOf(':') + 1));
   }
 
   GmlNode root() {
@@ -147,12 +153,18 @@ final class GmlType extends TypeReading {
         elements.putIfAbsent(node, new ArrayList<>());
       }
     }
+    Map<GmlNode, List<UnnamedPart>> leftOut = new HashMap<>();
     for (GmlNode node : all) {
       GmlNode container = node.container();
       if (!node.isElement() && node.isFound() && container != null) {
         List<String> names = elements.get(container);
         if (names != null) {
           names.add(node.path());
+        }
+        if (node.isLeftOut()) {
+          leftOut
+              .computeIfAbsent(container, c -> new ArrayList<>())
+              .add(new UnnamedPart(node.path(), node.withValue()));
         }
       }
     }
@@ -161,10 +173,10 @@ final class GmlType extends TypeReading {
           GmlNode container = e.getKey().container();
           return e.getKey()
               .view(
-                  e.getKey().path(),
                   container == null ? null : container.path(),
                   objects(),
-                  e.getValue());
+                  e.getValue(),
+                  leftOut.getOrDefault(e.getKey(), List.of()));
         })
         .toList();
   }

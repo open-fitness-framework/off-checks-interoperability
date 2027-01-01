@@ -25,6 +25,9 @@ abstract class TypeReading {
     return source;
   }
 
+  /** All forms of the name: as written, and alone. */
+  abstract List<String> names();
+
   long objects() {
     return objects;
   }
