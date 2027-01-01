@@ -86,3 +86,14 @@ At the load from the spec (340 links, 300 nodes per country):
 - **Decision:** crossings and border are fixed points in the code | **Simpler alternative:** compute them from the extracts at each run | **Why not enough:** they are agreed places; PROJ-11 publishes them as a list, and a change of the extracts must not move them (AC-4) (2027-01-01)
 - **Decision:** two flat maps, one around each middle | **Simpler alternative:** add a fixed number of degrees | **Why not enough:** a degree of longitude is shorter further north, so shapes would be squeezed by 14 % (AC-2) (2027-01-01)
 - **Decision:** the test for the check runner is a second case in the existing class | **Simpler alternative:** a class of its own | **Why not enough:** the CI job runs only the existing one, and the workflow must not change here (AC-16) (2027-01-01)
+
+## Implementation
+Built as designed. In detail:
+- The road that ends too early is at crossing 4, the road with the class `99` at crossing 7. Around crossing 4 there are too few regional roads for a believable group of 24 sections.
+- If one road has sections of different classes at a crossing, the whole road gets the more important class, so that no road changes its class just before the border.
+- The bend at a crossing is at most 400 m long; the spec allows 500 m (EC-2).
+- Auria has two E-roads with invented numbers, E997 and E998, which do not exist in the real network.
+- Auria's ready-made description gives the hint `PATH_NEVER_FOUND` for properties that INSPIRE allows and the data does not use. This is the known behaviour of PROJ-23 and no gap.
+- The index `artifacts/artifacts.json` and the folder with the artifacts are now also given to both services of the check runner test, so that the engine finds the core models (AC-16).
+- The test of the README runs every shell block as written, except `./mvnw -B package`: it is the build that runs the test (AC-20).
+- The test class of the decision evaluates the reports with a trust policy made in the test. Nothing of it is in the repository.
