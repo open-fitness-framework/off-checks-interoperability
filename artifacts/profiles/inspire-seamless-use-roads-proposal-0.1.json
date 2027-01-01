@@ -1,0 +1,198 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "FitnessProfile",
+  "id": "https://open-fitness-framework.org/profiles/inspire-seamless-use-roads-proposal/0.1",
+  "version": "0.1",
+  "name": "INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)",
+  "purpose": {
+    "id": "https://open-fitness-framework.org/purposes/seamless-use-of-roads",
+    "description": "This profile is a proposal of a community project for the revised INSPIRE Directive, which is not adopted yet and may still change. FIT is no statement of legal compliance, neither with this Directive nor with any other law. The purpose is to use a road dataset without asking its provider and to combine it with those of other countries, whatever its data model and format. The profile turns the goals of Article 7 in the compromise text of 14 December 2026 (Council document 17183/26) into six requirements that can be tested. The text does not say how to show that its goals are reached; requirements and limits are proposed by this project as a minimum."
+  },
+  "requirements": [
+    {
+      "id": "identifiers-complete",
+      "description": "Every object has an identifier. Without one, nobody can refer to a road, link something to it or report a mistake in it. Source: Article 7(1)(b) of the proposed Directive, identifiers that refer to spatial objects unambiguously.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/identifier-completeness/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "20a5ef6d19cf91735e573f1cd9805df19c304b62e5f598be834e4fc0a89c5c70"
+          }
+        },
+        "parameters": {}
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    },
+    {
+      "id": "identifiers-unique",
+      "description": "No identifier occurs twice in the dataset. Two objects with the same identifier cannot be told apart once data is exchanged or combined. Source: Article 7(1)(b) of the proposed Directive, identifiers that refer to spatial objects unambiguously.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/identifier-uniqueness/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "6ade10d6731627a68a572a57662873675bee0a71e2c85726d14611707c2d4e80"
+          }
+        },
+        "parameters": {}
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    },
+    {
+      "id": "spatial-reference",
+      "description": "The description names the coordinate reference system, and every geometry uses it. Otherwise roads appear in the wrong place as soon as they are laid over other data. Source: Article 7(1)(a) of the proposed Directive, common coordinate reference systems that are described in the metadata.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/spatial-reference-consistency/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "5b0fdad4918105f047404e9f1f2e2c5d9f96257863c5d55bfa668e425a4f7a05"
+          }
+        },
+        "parameters": {}
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    },
+    {
+      "id": "key-elements-documented",
+      "description": "Every object type, identifier, geometry, relation, code and measured number in the data is explained, numbers with their unit. Others can then use the data without asking its provider. Source: Article 7(1)(c) of the proposed Directive, documentation of the key semantic elements.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/key-element-documentation/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "fd2a12570d112315798f6d4ce7eed1b371e9787fb731959a1a8998aa8f14e4de"
+          }
+        },
+        "parameters": {}
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    },
+    {
+      "id": "codes-documented",
+      "description": "Every code that occurs in the data is explained. A road class that is only a number says nothing to people in another country. Source: Article 7(1)(c) of the proposed Directive, documentation of the key semantic elements.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/code-documentation/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "317c92d5ee530e2a8c7ba6cd2597bda8f159286be14f185d5341d50463d4a350"
+          }
+        },
+        "parameters": {}
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    },
+    {
+      "id": "mandatory-elements",
+      "description": "Every road link has an identifier, a line, a start node, an end node and a road class, and every road node an identifier and a position, as the road core model 0.1 asks. This is the least that is needed to join two networks and to pick their main roads. Source: proposed by this project, for combined use.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/mandatory-element-completeness/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "07d99e8ffcc2b6d600ca41a8509b2981ab4e05446ad8fe8932bd7554d9d30404"
+          }
+        },
+        "parameters": {
+          "models": [
+            {
+              "id": "https://open-fitness-framework.org/models/road-core/0.1/road-link.json",
+              "digest": {
+                "algorithm": "sha-256",
+                "value": "72d1046a7c9d6cd7053832532a3919a36f946490960ad588ae2b6fac46c86d0f"
+              }
+            },
+            {
+              "id": "https://open-fitness-framework.org/models/road-core/0.1/road-node.json",
+              "digest": {
+                "algorithm": "sha-256",
+                "value": "5d6d3600e3ac3bf3a26683cf9df2b574fedc4bd1a783c0a7b061bf1ef90a10e8"
+              }
+            }
+          ]
+        }
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    }
+  ]
+}
