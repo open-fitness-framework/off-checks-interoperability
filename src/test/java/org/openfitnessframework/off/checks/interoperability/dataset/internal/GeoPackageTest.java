@@ -304,6 +304,37 @@ class GeoPackageTest {
   }
 
   @Test
+  void rowsNeedANumberThatIsNoValueOfAColumn() {
+    for (String table :
+        List.of(
+            "CREATE TABLE T (rowid, _ROWID_, oid)",
+            "CREATE TABLE T (a TEXT PRIMARY KEY) WITHOUT ROWID")) {
+      Data.geoPackage(dir.resolve("b.gpkg"), table, Data.listed("T"));
+      Data.description(dir, Data.type("b.gpkg", "T", ""));
+      assertThat(Data.errors(dir))
+          .singleElement()
+          .satisfies(e -> {
+            assertThat(e.code()).isEqualTo("FILE_UNREADABLE");
+            assertThat(e.message()).contains("number that SQLite gives");
+          });
+      assertThat(dir.resolve("b.gpkg").toFile().delete()).isTrue();
+    }
+  }
+
+  @Test
+  void unusualNamesAndGeneratedColumnsAreRead() {
+    Data.geoPackage(
+        file(),
+        "CREATE TABLE \"T'[x]\" (\"a\"\"b'\" TEXT, c AS (length(\"a\"\"b'\")))",
+        Data.listed("T''[x]"),
+        "INSERT INTO \"T'[x]\" VALUES ('x')");
+    Data.description(dir, Data.type("a.gpkg", "T'[x]", ""));
+    assertThat(type().elements())
+        .extracting(ElementView::name, ElementView::counts)
+        .containsExactly(tuple("a\"b'", new Counts(1, 0, 0)), tuple("c", new Counts(1, 0, 0)));
+  }
+
+  @Test
   void namesAreMatchedExactly() {
     Data.geoPackage(
         file(),

@@ -332,6 +332,7 @@ final class GeoPackageFile implements DataFile {
     private final List<Slot> slots = new ArrayList<>();
     private final Map<String, String> nameBySimilar = new HashMap<>();
     private final Set<Slot> used = new LinkedHashSet<>();
+    private final String rowNumber;
     private final String keyColumn;
 
     Table(String source) throws SQLException, StopReading {
@@ -366,7 +367,14 @@ final class GeoPackageFile implements DataFile {
               keys.add(column);
             }
           });
-      keyColumn = keys.size() == 1 ? quote(keys.getFirst()) : rowNumber();
+      each(
+          "SELECT 1 FROM pragma_table_list(?) WHERE wr = 1",
+          source,
+          row -> {
+            throw new StopReading(DataRule.NO_ROW_NUMBER, source, null);
+          });
+      rowNumber = rowNumber();
+      keyColumn = keys.size() == 1 ? quote(keys.getFirst()) : rowNumber;
     }
 
     private void checkName(String table, @Nullable String column) throws StopReading {
@@ -376,14 +384,16 @@ final class GeoPackageFile implements DataFile {
       }
     }
 
-    /** A name of the row number that no column hides. */
-    private String rowNumber() {
+    /**
+     * A name of the row number that no column hides; a column would put its values into addresses.
+     */
+    private String rowNumber() throws StopReading {
       for (String candidate : List.of("rowid", "_rowid_", "oid")) {
         if (columns.stream().noneMatch(c -> lower(c.name()).equals(candidate))) {
           return candidate;
         }
       }
-      return "rowid";
+      throw new StopReading(DataRule.NO_ROW_NUMBER, source(), null);
     }
 
     private static String similar(String name) {
@@ -471,7 +481,7 @@ final class GeoPackageFile implements DataFile {
     private String query() {
       StringBuilder outer = new StringBuilder("SELECT r, CAST(k AS TEXT)");
       StringBuilder inner = new StringBuilder("SELECT ");
-      inner.append(rowNumber()).append(" AS r, ").append(keyColumn).append(" AS k");
+      inner.append(rowNumber).append(" AS r, ").append(keyColumn).append(" AS k");
       for (int i = 0; i < columns.size(); i++) {
         outer.append(",\n").append(expression(columns.get(i).slot(), "c" + i));
         inner.append(", ").append(quote(columns.get(i).name())).append(" AS c").append(i);
