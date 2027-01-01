@@ -1,11 +1,10 @@
 package org.openfitnessframework.off.checks.interoperability;
 
-import java.io.IOException;
-
 final class TemporaryFault {
   private TemporaryFault() {}
 
-  static Process start() throws IOException {
-    return new ProcessBuilder("true").start();
+  static int untested(int value) {
+    int doubled = value * 2;
+    return doubled + 1;
   }
 }
