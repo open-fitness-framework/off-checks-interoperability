@@ -1,3 +1,4 @@
+org.openfitnessframework.off.checks.interoperability.completeness.MandatoryElementCompletenessCheck
 org.openfitnessframework.off.checks.interoperability.documentation.CodeDocumentationCheck
 org.openfitnessframework.off.checks.interoperability.documentation.ElementDocumentationCheck
 org.openfitnessframework.off.checks.interoperability.documentation.KeyElementDocumentationCheck

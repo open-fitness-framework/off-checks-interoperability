@@ -16,10 +16,10 @@ import org.openfitnessframework.off.checks.interoperability.dataset.internal.Obj
 import org.openfitnessframework.off.checks.interoperability.dataset.internal.UnnamedPart;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Kind;
-import org.openfitnessframework.off.checks.interoperability.documentation.internal.DocumentationCheck.Share;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.EvidenceWriter;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Finding;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Place;
+import org.openfitnessframework.off.checks.interoperability.evidence.internal.ShareCheck.Share;
 
 /** Counts the elements of datasets and those that are explained. For one run and one thread. */
 public final class ElementShares {

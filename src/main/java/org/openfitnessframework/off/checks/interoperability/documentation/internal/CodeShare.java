@@ -11,10 +11,10 @@ import org.openfitnessframework.off.checks.interoperability.dataset.internal.Dat
 import org.openfitnessframework.off.checks.interoperability.dataset.internal.ObjectTypeView;
 import org.openfitnessframework.off.checks.interoperability.dataset.internal.ValueView;
 import org.openfitnessframework.off.checks.interoperability.description.internal.CodeList;
-import org.openfitnessframework.off.checks.interoperability.documentation.internal.DocumentationCheck.Share;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.EvidenceWriter;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Finding;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Place;
+import org.openfitnessframework.off.checks.interoperability.evidence.internal.ShareCheck.Share;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.ShownCode;
 
 /** Counts the codes that datasets use and those that are explained. For one run and one thread. */

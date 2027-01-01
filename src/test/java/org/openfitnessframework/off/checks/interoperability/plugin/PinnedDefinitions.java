@@ -33,6 +33,9 @@ public final class PinnedDefinitions {
               "key-element-documentation/0.1",
               "fd2a12570d112315798f6d4ce7eed1b371e9787fb731959a1a8998aa8f14e4de"),
           pin(
+              "mandatory-element-completeness/0.1",
+              "07d99e8ffcc2b6d600ca41a8509b2981ab4e05446ad8fe8932bd7554d9d30404"),
+          pin(
               "spatial-reference-consistency/0.1",
               "5b0fdad4918105f047404e9f1f2e2c5d9f96257863c5d55bfa668e425a4f7a05"));
 
