@@ -1,6 +1,7 @@
 # PROJ-3: Plug-in Wiring: JAR, Manifest, Evidence and Test Harness
 
 **Status:** Planned
+**Type:** Platform
 **Created:** 2027-01-01
 
 ## Dependencies
@@ -8,6 +9,9 @@
 - off-engine 0.4.0 from Maven Central: `off-engine-spi` (the `Check` interface), `off-engine-core` (registry and `assess`, for tests) and the runnable `ofe` JAR; image `ghcr.io/open-fitness-framework/off-engine:0.4.0`
 - off-core 0.3.0: strict JSON, `ArtifactRef`, digests, `AssertionDefinition`, report verification. Used as it is, nothing of it is built again.
 - Template: `open-fitness-framework/off-checks-inspire-tn`, features PROJ-3 (wiring), PROJ-5 (evidence) and PROJ-9 (released engine). Its code may be taken over (Apache 2.0).
+
+## Prerequisites (human)
+- None
 
 ## User Stories
 - As the factory building PROJ-6 to PROJ-14, I want a harness that runs a check from the packaged JAR through the real engine with a few lines of test code, so that every check gets short and realistic tests.
@@ -75,7 +79,7 @@
 
 **Build**
 - [ ] AC-33: Given `./mvnw -B verify` on Java 21 and 25, then all tests except AC-21 run in it, the harness after packaging and against the packaged JAR, and the checks `format`, `verify` and `workflows` are green. Coverage and forbidden-apis keep applying to the main classes; sample plug-in, harness and tests are never part of the main JAR.
-- [ ] AC-34: Given a pull request or a push to `main`, then AC-21 runs in a job of its own, `Check runner (Docker)`, in `.github/workflows/ci.yml`. It is skipped with success for changes that touch only documentation. The factory's job image has no Docker, so the factory proves it with a linked run on GitHub.
+- [ ] AC-34: Given a pull request or a push to `main`, then AC-21 runs in a job of its own, `Check runner (Docker)`, in `.github/workflows/ci.yml`. It is skipped with success for changes that touch only documentation. The factory's job image has no Docker, so the factory proves it with a linked run on GitHub. This is the only change to the workflow, and `docs/operations.md` section 9 records the extra job with its own skip for documentation as a deviation.
 - [ ] AC-35: Given code taken over from `off-checks-inspire-tn`, then `NOTICE` names that repository, the commit and the packages concerned, and no class added by this feature contains a name of a road or INSPIRE object type, property or code list.
 
 ## Edge Cases
@@ -110,6 +114,9 @@
 - **Prove the SQLite library here, on the command line and in the check runner** (2027-01-01): the interface of the engine does not promise it, both releases depend on it, and the demonstration uses the runner.
   - Rejected: command line only, because the gap would stay open until PROJ-9.
   - Rejected: in PROJ-5, because a failure would change the plan late.
+- **Platform spec, with one extra CI job approved** (2027-01-01, issue #9): the factory changes workflows only for platform specs, and its acceptance can then read the finished run that proves AC-21. The approval covers only the job `Check runner (Docker)`.
+  - Rejected: the maintainer adds the job in a pull request of its own first, because both would have to be kept in step.
+  - Rejected: move AC-21 and AC-34 to a later feature, because the proof would come after the features that depend on it.
 - **Evidence writer here, with gaps and hints** (2027-01-01): PROJ-6, PROJ-7 and PROJ-8 can then be built independently.
   - Rejected: with the first check, because the other two would have to wait for it.
 - **No bundled libraries, checked by the content test** (2027-01-01): the pack needs none. Changed in the cost review.
