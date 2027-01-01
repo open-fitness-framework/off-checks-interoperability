@@ -84,7 +84,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 | Maven Central | signed JAR, sources, Javadoc, SBOM and POM, as Central requires |
 | Supply chain | reproducible JARs, build provenance attestations, `SHA256SUMS`; `off-deploy` accepts a release only if a workflow of this repository itself attests `SHA256SUMS`; an attestation by a reusable workflow of another repository does not count (PROJ-10). Dependabot for Maven and Actions (PROJ-2); review by the owner for pipelines, build and artifacts (`CODEOWNERS`) |
 | Licence | Apache 2.0, as in `LICENSE`. The POM names it, and the build puts `LICENSE` into the plug-in JAR as `META-INF/LICENSE` (both set up in `pom.xml`) |
-| Third-party terms | every code list or file taken from elsewhere is named in `NOTICE` with source, terms and date. The terms of the INSPIRE code list for road classes are still open (section 11) |
+| Third-party terms | every code list or file taken from elsewhere is named in `NOTICE` with source, terms and date. The INSPIRE code list for road classes and the INSPIRE specification for transport networks are under CC BY 4.0, with attribution in `NOTICE` (PROJ-23) |
 | Availability, retention, data location | none: nothing is operated. Example data is available as long as GitHub serves the releases |
 
 ## 9. Deviations from the convention
@@ -108,7 +108,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 - [ ] "ci / Checks (Java 21)" and "ci / Checks (Java 25)" required for `main`, in a repository ruleset of its own (PROJ-2)
 - [ ] GitHub environment `release` with approval by the maintainer, tags `v*` only, with the secrets of section 6 (PROJ-10)
 - [ ] Private vulnerability reporting switched on (before release 0.1)
-- [ ] Shared road classes chosen and the terms of the INSPIRE code list they come from clarified (before PROJ-13)
+- [x] Shared road classes chosen (INSPIRE `FunctionalRoadClassValue`) and the terms of the code list clarified: CC BY 4.0, as in `NOTICE` of `off-checks-inspire-tn` (before PROJ-13)
 
 ## 12. Check by the factory
 

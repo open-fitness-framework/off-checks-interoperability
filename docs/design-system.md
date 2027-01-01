@@ -40,9 +40,10 @@
 
 ## Dataset description
 
-- JSON, UTF-8, with a published schema and a version in the file. Every member has a plain English name and an explanation in the schema.
-- Names of types and properties exactly as in the data. Explanations in any language, with a language tag.
-- Kinds of a property: `identifier`, `geometry`, `relation`, `code`, `measurement`, `time`, `text`, `technical`. Key are the first five.
+- Models of object types use the open standard OGC Schemas (JSON Schema). The file `dataset-description.json` says where their elements are in the data and explains the rest. Both are defined in PROJ-4.
+- Every member of our own file has a plain English name and an explanation in its published schema.
+- Names of types and properties exactly as in the data. Explanations in any language, one per file, named in the file.
+- Kinds of a property follow from the model: `identifier`, `geometry`, `relation`, `code`, `measurement`, `time`, `text` and `unnamed`. Key are the first five and `unnamed`.
 - An explanation that only repeats the name does not count as documentation.
 
 ## Profiles
