@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Builds the committed sources (HEAD) twice, in two separate temporary folders, and fails unless the
+# JARs are byte-identical. The gates of the build are left to the check "verify".
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+build() {
+  mkdir "$work/$1"
+  git -C "$root" archive --format=tar HEAD | tar -x -C "$work/$1"
+  (cd "$work/$1" && ./mvnw -B -q -DskipTests package)
+}
+
+# Both builds run at the same time. ZIP timestamps have a resolution of two seconds: the second build
+# starts three seconds later, so that a leaked build time differs.
+build first &
+first_build=$!
+sleep 3
+build second &
+second_build=$!
+built=0
+wait "$first_build" || built=1
+wait "$second_build" || built=1
+if [ "$built" -ne 0 ]; then
+  echo "check-reproducible: a build failed" >&2
+  exit 1
+fi
+
+shopt -s nullglob
+jars=("$work"/first/target/*.jar)
+if [ ${#jars[@]} -eq 0 ]; then
+  echo "check-reproducible: the build produced no JAR" >&2
+  exit 1
+fi
+
+failed=0
+for first in "${jars[@]}"; do
+  name=$(basename "$first")
+  if cmp "$first" "$work/second/target/$name"; then
+    echo "identical: $name $(sha256sum "$first" | cut -d' ' -f1)"
+  else
+    echo "NOT identical: $name" >&2
+    failed=1
+  fi
+done
+exit "$failed"

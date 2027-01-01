@@ -1,0 +1,34 @@
+# Weekly version updates as pull requests: one for Maven, one for GitHub Actions, major versions
+# included. They run the full CI and are never merged automatically. Security updates are switched
+# on in the repository settings; the ignored dependencies below get alerts, but no pull requests.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      maven:
+        patterns:
+          - "*"
+    ignore:
+      # These move together by hand, with the pinned OFE (docs/stack.md)
+      - dependency-name: "org.open-fitness-framework:*"
+      - dependency-name: "org.xerial:sqlite-jdbc"
+      # The wrapper scripts stay at 3.3.4 (docs/stack.md); updates of Maven itself are welcome
+      - dependency-name: "org.apache.maven.wrapper:maven-wrapper"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - "*"
