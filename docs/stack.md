@@ -29,13 +29,13 @@
 **Rules**
 - **Checks know no data model.** No name of a feature type, property, code or theme appears in main code or in a definition. Everything dataset-specific comes from the dataset description, everything purpose-specific from parameters and pinned artifacts.
 - **No parameter names a property of the data,** because OFF matches results to requirements only when definition and parameters are identical.
-- **The description is never trusted:** it is compared with the data, and what it leaves out counts against it.
+- **The description is never trusted:** it is compared with the data. What it leaves out of an object type it describes counts against it; an object type it does not mention at all is a hint (PROJ-5).
 - **Both sides are equal:** checks on two datasets give the same result when the two are swapped.
 - The plug-in produces measurements and test results, never limits and never "fit" or "unfit".
 - Every definition is pinned by its digest in a test. Once released, its bytes never change; a change is a new version.
 - Checks are thread-safe, keep no global state, respect the deadline and write only into their output directory.
 - Untrusted input: fixed limits for file size of the description, nesting, number and length of names and codes; SQLite is opened read-only, without extensions and without `ATTACH`.
-- No values from the data in evidence, messages or test output.
+- No values from the data in evidence, messages or test output. Exception: errors in a dataset description may show a code written there (PROJ-4).
 - **Code taken over from `off-checks-inspire-tn`** (GML reading, distances, evidence) is copied with its tests and named in `NOTICE`. A shared library is not made before both packs have been stable for some time.
 - Gaps in the check interface become issues in off-engine, ambiguities of OFF issues in the specification repository.
 
