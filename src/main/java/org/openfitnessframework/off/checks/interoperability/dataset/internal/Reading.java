@@ -181,7 +181,10 @@ final class Reading implements AutoCloseable {
         Slot slot = holder.find(link.via(), errors, via);
         if (slot != null) {
           explain(holder, slot, element);
-          linked = new LinkedValues(links(holder, slot), element.kind() == Kind.CODE);
+          // without an owner there is an error, and nothing is counted
+          linked =
+              new LinkedValues(
+                  owner == null ? holder : owner, links(holder, slot), element.kind() == Kind.CODE);
         }
       }
     }

@@ -93,3 +93,5 @@ Built as planned. Notes:
 - After `TOO_MANY_OBJECTS`, the remaining files are not read, so their errors are not listed.
 - A table that `gpkg_contents` does not list gives `SOURCE_NOT_FOUND`; a virtual table gives `SOURCE_IS_VIEW`.
 - A GML path that no object has is an element with the number 0 and a hint, not an error.
+- A GML link finds objects only in its own file. A column of a GeoPackage finds key columns, also in another GeoPackage, but never a `gml:id`.
+- Keys stored as numbers are compared by value (`1.0` finds `1`), keys stored as texts exactly.

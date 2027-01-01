@@ -6,7 +6,7 @@
 ## Result
 **Production-ready:** Yes
 - Acceptance criteria: 31 of 31 passed
-- Bugs: Critical 0 · High 0 · Medium 1 (fixed) · Low 2 (fixed)
+- Bugs: Critical 0 · High 0 · Medium 2 (fixed) · Low 3 (fixed)
 
 ## Acceptance Criteria
 - ✅ AC-1: a GeoPackage named `.gml` is read; empty file, JSON, other XML, GML 3.1 and SQLite without the mark are refused
@@ -26,8 +26,8 @@
 - ✅ AC-15: values for nothing, with and without explanation in the model
 - ✅ AC-16: number, first object and code of the model; codes from `xlink:href`
 - ✅ AC-17: composed values with empty fields
-- ✅ AC-18: no, one, several equal and several different linked objects, in both formats
-- ✅ AC-19: identifiers one after the other, also composed and linked
+- ✅ AC-18: no, one, several equal and several different linked objects, in both formats; a GML link finds nothing in another file; keys stored as texts are compared exactly, as numbers by value
+- ✅ AC-19: identifiers one after the other, also composed and linked, and with links across files
 - ✅ AC-20: all types, curves, empty geometries
 - ✅ AC-21: header, table, `srsName` on and around a geometry, not recognised systems
 - ✅ AC-22: equal views of the parks and trees example
@@ -45,14 +45,16 @@
 - ✅ EC-1 to EC-12: covered by `GeoPackageTest`, `GmlTest`, `SafetyTest` and the criteria above
 
 ## Measured Limits
-- ✅ AC-29 (limit 60 s with 256 MiB of heap): median **2.0 s for GeoPackage** (1.95, 1.96, 1.83) and **2.4 s for GML** (2.44, 2.36, 2.53). Volume: 100,000 objects with 10 elements, a code, a composed identifier and a linked value on every object. Method: `SizeTest` generates the data and starts a Java process with `-Xmx256m` for each of 3 runs; time around the reading, in the factory container. The same test measures and enforces the limit on the CI runner.
-- ✅ AC-31 (limit 5 s): at most 0.13 s in six interruptions, at the start and after 50 and 300 ms, with the same data. On Linux the test also looks for open files: none.
+- ✅ AC-29 (limit 60 s with 256 MiB of heap): median **1.8 s for GeoPackage** (1.73, 1.83, 1.88) and **2.7 s for GML** (2.74, 2.66, 2.75). Volume: 100,000 objects with 10 elements, a code, a composed identifier and a linked value on every object. Method: `SizeTest` generates the data and starts a Java process with `-Xmx256m` for each of 3 runs; time around the reading, in the factory container. The same test measures and enforces the limit on the CI runner.
+- ✅ AC-31 (limit 5 s): at most 0.14 s in six interruptions, at the start and after 50 and 300 ms, with the same data. On Linux the test also looks for open files: none.
 - ✅ AC-27, AC-30: exactly at each limit is read, one more gives an error that names the limit
 
 ## Bugs
 - **B-1 (Medium, fixed):** a table with columns named `rowid`, `_rowid_` and `oid` gave a value of a column as the address of an object, which could have reached the evidence. Now an error.
 - **B-2 (Low, fixed):** a table without row numbers was reported as a damaged file. Now the message names the cause.
 - **B-3 (Low, fixed):** a GeoPackage could not be read under a system language with other digits.
+- **B-4 (Medium, fixed; found in the acceptance, F-1):** a GML link also found an object with the same `gml:id` in another file, which then got a value that was not its own. Now an id counts only within its file, also for identifiers.
+- **B-5 (Low, fixed; found in the acceptance, F-2):** the text keys `1` and `1.0` of a GeoPackage were the same key. Now only numbers are compared by value.
 
 ## Security
 - SQLite is read-only and immutable, without extensions, `ATTACH` and trusted schema. Names from the data are quoted or passed as parameters.

@@ -29,6 +29,12 @@ final class GmlType extends TypeReading {
     this.namespaces = namespaces;
   }
 
+  /** An id is only unique within its file. */
+  @Override
+  boolean canLinkTo(TypeReading target) {
+    return file().equals(target.file());
+  }
+
   GmlNode root() {
     return root;
   }
