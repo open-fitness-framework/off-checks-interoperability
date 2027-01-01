@@ -46,9 +46,9 @@ public final class GeoPackages {
   }
 
   /**
-   * A GeoPackage with one table whose columns have no type.
+   * A GeoPackage with one table whose columns have no type. Called again, it adds a table.
    *
-   * @param file the file to create
+   * @param file the file to create or to add to
    * @param table the name of the table
    * @param columns the names of the columns
    * @param rows the cells of every row
@@ -59,7 +59,8 @@ public final class GeoPackages {
         Statement statement = connection.createStatement()) {
       connection.setAutoCommit(false);
       statement.execute("PRAGMA application_id = 0x47504B47");
-      statement.execute("CREATE TABLE gpkg_contents (table_name TEXT PRIMARY KEY, data_type TEXT)");
+      statement.execute(
+          "CREATE TABLE IF NOT EXISTS gpkg_contents (table_name TEXT PRIMARY KEY, data_type TEXT)");
       statement.execute("INSERT INTO gpkg_contents VALUES ('" + table + "', 'attributes')");
       statement.execute("CREATE TABLE " + table + " (" + String.join(", ", columns) + ")");
       String places = String.join(", ", Collections.nCopies(columns.size(), "?"));

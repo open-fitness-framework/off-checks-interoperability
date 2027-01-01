@@ -128,10 +128,32 @@ final class CommandLine {
    */
   Assessed assess(Path data, @Nullable Path evidence, List<ArtifactRef> definitions)
       throws IOException {
+    return assess(data, evidence, definitions, "{}", null);
+  }
+
+  /**
+   * Assesses a file or a folder with pinned files.
+   *
+   * @param data the file or folder
+   * @param evidence the folder the evidence is stored in, or {@code null} for none
+   * @param definitions what is assessed
+   * @param parameters the parameters of every definition as JSON
+   * @param artifacts a folder with pinned files and {@code artifacts.json}, or {@code null}
+   * @return the finished run
+   * @throws IOException if the order cannot be written or the report cannot be read
+   */
+  Assessed assess(
+      Path data,
+      @Nullable Path evidence,
+      List<ArtifactRef> definitions,
+      String parameters,
+      @Nullable Path artifacts)
+      throws IOException {
     int n = ++run;
     Path order = work.resolve("order-" + n + ".json");
     Path report = work.resolve("report-" + n + ".jws");
-    Files.writeString(order, order("path", data.toAbsolutePath().toString(), definitions), UTF_8);
+    Files.writeString(
+        order, order("path", data.toAbsolutePath().toString(), definitions, parameters), UTF_8);
     List<String> args =
         new ArrayList<>(
             List.of(
@@ -146,6 +168,9 @@ final class CommandLine {
                 plugins.toString(),
                 "--out",
                 report.toString()));
+    if (artifacts != null) {
+      args.addAll(List.of("--artifact-dir", artifacts.toString()));
+    }
     if (evidence != null) {
       args.addAll(
           List.of(
@@ -166,10 +191,11 @@ final class CommandLine {
    * @return the order as JSON
    */
   static String order(String kind, String location) {
-    return order(kind, location, Reports.sampleDefinitions());
+    return order(kind, location, Reports.sampleDefinitions(), "{}");
   }
 
-  private static String order(String kind, String location, List<ArtifactRef> definitions) {
+  private static String order(
+      String kind, String location, List<ArtifactRef> definitions, String parameters) {
     String statements =
         IntStream.range(0, definitions.size())
             .mapToObj(i ->
@@ -177,7 +203,9 @@ final class CommandLine {
                     + i
                     + "\",\"definition\":"
                     + new String(Jcs.write(definitions.get(i).toJson()).value(), UTF_8)
-                    + ",\"parameters\":{}}")
+                    + ",\"parameters\":"
+                    + parameters
+                    + "}")
             .collect(Collectors.joining(","));
     return "{\"format\":\"https://open-fitness-framework.org/ofe/order/v1\",\"snapshot\":"
         + jsonObject(
