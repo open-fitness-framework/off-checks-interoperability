@@ -1,0 +1,56 @@
+{
+  "format": "https://open-fitness-framework.org/ofe/plugin-manifest/v1",
+  "checks": [
+    {
+      "id": "https://open-fitness-framework.org/ofe/checks/code-documentation",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/code-documentation/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "317c92d5ee530e2a8c7ba6cd2597bda8f159286be14f185d5341d50463d4a350"
+            }
+          },
+          "path": "definitions/code-documentation-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
+      "id": "https://open-fitness-framework.org/ofe/checks/element-documentation",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/element-documentation/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "f8ab79c770497e9d6296cf25bc4645c874f4b02ccfa0b573c7efc1656ddb6f94"
+            }
+          },
+          "path": "definitions/element-documentation-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
+      "id": "https://open-fitness-framework.org/ofe/checks/key-element-documentation",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/key-element-documentation/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "fd2a12570d112315798f6d4ce7eed1b371e9787fb731959a1a8998aa8f14e4de"
+            }
+          },
+          "path": "definitions/key-element-documentation-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    }
+  ]
+}
