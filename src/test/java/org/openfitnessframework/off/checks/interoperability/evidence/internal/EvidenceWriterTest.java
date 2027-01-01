@@ -520,6 +520,50 @@ class EvidenceWriterTest {
     assertThat(evidence.counts().total()).isZero();
   }
 
+  private enum Shared implements FindingKind {
+    FIRST_RULE("The first rule is expected, as at {pointer}."),
+    SECOND_RULE("The second rule is expected.");
+
+    private final String message;
+
+    Shared(String message) {
+      this.message = message;
+    }
+
+    @Override
+    public String code() {
+      return "RULE_BROKEN";
+    }
+
+    @Override
+    public String message() {
+      return message;
+    }
+  }
+
+  @Test
+  void aPlaceInADescriptionIsAPointerOrAPosition() {
+    Place file = Place.file("dataset-description.json");
+    String pointer = "/a~1b/" + "x".repeat(5000);
+    EvidenceWriter evidence = new EvidenceWriter(DEFAULTS);
+    evidence.gap(Finding.of(Shared.FIRST_RULE, file.pointer("/a/0"), Part.pointer("/b")));
+    evidence.gap(Finding.of(Shared.SECOND_RULE, file.position(3, 14)));
+    evidence.gap(Finding.of(Shared.SECOND_RULE, file.pointer(pointer)));
+
+    JsonObject json = read(write(evidence));
+
+    assertThat(text(json, "gaps", 0, "code")).isEqualTo("RULE_BROKEN");
+    assertThat(text(json, "gaps", 0, "message")).isEqualTo("The first rule is expected, as at /b.");
+    assertThat(text(json, "gaps", 0, "occurrences", 0, "place", "pointer")).isEqualTo("/a/0");
+    assertThat(text(json, "gaps", 1, "code")).isEqualTo("RULE_BROKEN");
+    assertThat(number(json, "gaps", 1, "occurrences", 0, "place", "line")).isEqualTo(3);
+    assertThat(number(json, "gaps", 1, "occurrences", 0, "place", "column")).isEqualTo(14);
+    assertThat(text(json, "gaps", 1, "occurrences", 1, "place", "pointer"))
+        .hasSize(Part.MAX_POINTER_LENGTH)
+        .startsWith("/a~1b/x")
+        .endsWith("…");
+  }
+
   @Test
   void aFileIsACleanRelativePath() {
     for (String path : List.of("", "/a", "a//b", "a/", "./a", "a/../b", "..")) {

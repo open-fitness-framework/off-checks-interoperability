@@ -12,6 +12,9 @@ public sealed interface Part {
   /** The longest text, in characters. A longer one is cut to this length and ends with "…". */
   int MAX_LENGTH = 256;
 
+  /** The longest JSON Pointer, in characters; cut like any other text. */
+  int MAX_POINTER_LENGTH = 4096;
+
   /** The most digits of a number, before and after the decimal point together. */
   int MAX_DIGITS = 40;
 
@@ -64,6 +67,17 @@ public sealed interface Part {
    */
   static Address id(String id) {
     return new Id(id);
+  }
+
+  /**
+   * A place in a dataset description or a model file. It may contain a code that the provider wrote
+   * there as a member name, the only exception to the rule above.
+   *
+   * @param pointer the JSON Pointer (RFC 6901), empty for the whole document
+   * @return the part
+   */
+  static Pointer pointer(String pointer) {
+    return new Pointer(pointer);
   }
 
   /**
@@ -131,9 +145,25 @@ public sealed interface Part {
     }
   }
 
+  /**
+   * A JSON Pointer.
+   *
+   * @param text the pointer, cut to {@link #MAX_POINTER_LENGTH}
+   */
+  record Pointer(String text) implements Part {
+    /** Cuts the pointer. */
+    public Pointer {
+      text = cut(text, MAX_POINTER_LENGTH);
+    }
+  }
+
   private static String cut(String text) {
-    return text.codePointCount(0, text.length()) <= MAX_LENGTH
+    return cut(text, MAX_LENGTH);
+  }
+
+  private static String cut(String text, int length) {
+    return text.codePointCount(0, text.length()) <= length
         ? text
-        : text.substring(0, text.offsetByCodePoints(0, MAX_LENGTH - 1)) + "…";
+        : text.substring(0, text.offsetByCodePoints(0, length - 1)) + "…";
   }
 }

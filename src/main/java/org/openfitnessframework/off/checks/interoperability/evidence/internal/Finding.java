@@ -51,15 +51,27 @@ public final class Finding {
         kind, place, parts, java.util.Arrays.stream(numbers).map(Part::number).toList());
   }
 
-  String code() {
-    if (!CODE.matcher(kind.name()).matches()) {
+  /**
+   * The code of the kind.
+   *
+   * @return the code
+   * @throws IllegalArgumentException if it is not in {@code UPPER_SNAKE_CASE}
+   */
+  public String code() {
+    String code = kind.code();
+    if (!CODE.matcher(code).matches()) {
       throw new IllegalArgumentException("the code of a finding is UPPER_SNAKE_CASE");
     }
-    return kind.name();
+    return code;
   }
 
-  /** The message with its places filled. */
-  String message() {
+  /**
+   * The message with its places filled.
+   *
+   * @return the English sentence
+   * @throws IllegalArgumentException if the parts do not fit the places
+   */
+  public String message() {
     StringBuilder text = new StringBuilder();
     Matcher matcher = PLACE_FOR.matcher(kind.message());
     int used = 0;
@@ -82,6 +94,7 @@ public final class Finding {
       case Part.Name n -> "name";
       case Part.Amount n -> "number";
       case Part.Address a -> "address";
+      case Part.Pointer p -> "pointer";
     };
   }
 

@@ -4,7 +4,8 @@ import java.util.Arrays;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where a gap or a hint is: at least one of file, object type, property and object. Immutable.
+ * Where a gap or a hint is: at least one of file, object type, property and object. In a dataset
+ * description or a model file it is the file with a JSON Pointer or a position. Immutable.
  *
  * <pre>{@code
  * Place.file("data/a.gpkg").type("t").property("p").object(Part.row(7))
@@ -12,22 +13,32 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Place {
 
-  private static final Place NOWHERE = new Place(null, null, null, null);
+  private static final Place NOWHERE = new Place(null, null, null, null, null);
 
   private final Part.@Nullable Name file;
   private final Part.@Nullable Name type;
   private final Part.@Nullable Name property;
   private final Part.@Nullable Address object;
+  private final @Nullable Spot spot;
+
+  /** A place inside a JSON file. */
+  private sealed interface Spot {}
+
+  private record At(Part.Pointer pointer) implements Spot {}
+
+  private record Position(int line, int column) implements Spot {}
 
   private Place(
       Part.@Nullable Name file,
       Part.@Nullable Name type,
       Part.@Nullable Name property,
-      Part.@Nullable Address object) {
+      Part.@Nullable Address object,
+      @Nullable Spot spot) {
     this.file = file;
     this.type = type;
     this.property = property;
     this.object = object;
+    this.spot = spot;
   }
 
   /**
@@ -43,7 +54,7 @@ public final class Place {
         .anyMatch(s -> s.isEmpty() || s.equals(".") || s.equals(".."))) {
       throw new IllegalArgumentException("a file is a clean path relative to the snapshot");
     }
-    return new Place(Part.name(path), null, null, null);
+    return new Place(Part.name(path), null, null, null, null);
   }
 
   /**
@@ -83,7 +94,7 @@ public final class Place {
    * @return the new place
    */
   public Place type(String name) {
-    return new Place(file, Part.name(name), property, object);
+    return new Place(file, Part.name(name), property, object, spot);
   }
 
   /**
@@ -93,7 +104,7 @@ public final class Place {
    * @return the new place
    */
   public Place property(String name) {
-    return new Place(file, type, Part.name(name), object);
+    return new Place(file, type, Part.name(name), object, spot);
   }
 
   /**
@@ -103,7 +114,28 @@ public final class Place {
    * @return the new place
    */
   public Place object(Part.Address address) {
-    return new Place(file, type, property, address);
+    return new Place(file, type, property, address, spot);
+  }
+
+  /**
+   * The same place with a JSON Pointer into the file.
+   *
+   * @param pointer the JSON Pointer (RFC 6901), empty for the whole document
+   * @return the new place
+   */
+  public Place pointer(String pointer) {
+    return new Place(file, type, property, object, new At(Part.pointer(pointer)));
+  }
+
+  /**
+   * The same place with a position in the text of the file.
+   *
+   * @param line the line, from 1
+   * @param column the column in characters, from 1
+   * @return the new place
+   */
+  public Place position(int line, int column) {
+    return new Place(file, type, property, object, new Position(line, column));
   }
 
   void write(JsonOut out) throws java.io.IOException {
@@ -121,6 +153,11 @@ public final class Place {
       case null -> {}
       case Part.Row row -> out.member("object", row.row());
       case Part.Id id -> out.member("object", id.text());
+    }
+    switch (spot) {
+      case null -> {}
+      case At at -> out.member("pointer", at.pointer().text());
+      case Position p -> out.member("line", p.line()).member("column", p.column());
     }
     out.endObject();
   }
