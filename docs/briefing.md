@@ -12,7 +12,7 @@ The INSPIRE Directive is being simplified. The compromise text of 14 December 20
 
 Recital 8a adds that simplification should not reduce comparability, consistency or interoperability, and asks for a minimum level of interoperability. The text does not say how anyone would show that this level is reached. The Commission is to publish good practices.
 
-This repository offers a first, testable answer: a small set of checks that work for any data model, and fitness profiles that use them: the **INSPIRE Seamless Use – Minimum Interoperability Profile** for one dataset, and a cross-border profile that tests whether two countries' networks really connect. Data providers can see how much is already done and which gaps remain, so that they can focus their effort. Others can argue about the criteria with something concrete in hand.
+This repository offers a first, testable answer: a small set of checks that work for any data model, and fitness profiles that use them: the **INSPIRE Seamless Use – Roads – Minimum Interoperability Profile** for one dataset, and a cross-border profile that tests whether two countries' networks really connect. Data providers can see how much is already done and which gaps remain, so that they can focus their effort. Others can argue about the criteria with something concrete in hand.
 
 **What it is not:** the text was endorsed by the Member States' representatives on 11 December 2026, but Parliament and Council have not adopted it, and it may still change. The profile is a community proposal. Its thresholds are ours, not the legislator's. A decision of FIT does not mean that a dataset complies with the Directive.
 
@@ -27,7 +27,7 @@ This repository offers a first, testable answer: a small set of checks that work
 
 ### 3.1 The main idea
 
-**The profile says nothing about the data model.** A road network in the INSPIRE model and one in a national model are measured with the same checks and the same profile. What makes this possible is a small **core model** that is independent of the format, in the open standard [OGC Schemas](https://docs.ogc.org/is/23-058r2/23-058r2.html), and a description that comes with the data. For roads, the core model is derived from the INSPIRE specification: links, nodes, identifiers, geometry, connections and the road class.
+**The profile asks for no particular data model.** A road network in the INSPIRE model and one in a national model are measured with the same checks and the same profile. What makes this possible is a small **core model** that is independent of the format, in the open standard [OGC Schemas](https://docs.ogc.org/is/23-058r2/23-058r2.html), and a description that comes with the data. For roads, the core model is derived from the INSPIRE specification: links, nodes, identifiers, geometry, connections and the road class. The profile names the core model with its digest, so nobody passes with a smaller one. Another theme gets the same profile with a core of its own.
 
 - A dataset version consists of the data file and a **dataset description**: a small, documented JSON file. It names the coordinate reference system, says where each element of the core model is in the data, which national code stands for which shared one, and explains everything the core model does not cover.
 - The checks read the description and compare it **with the data**. They never take its word for it: a property or code that occurs in the data but not in the description counts as undocumented.
@@ -45,7 +45,7 @@ Each check has its own generic definition without any mention of INSPIRE. The id
 | Identifier uniqueness (ID-02) | share of identifiers that occur once | all | (b) |
 | Spatial reference (CRS-01, CRS-02) | the reference system is named in the description, and the data uses the same one | yes | (a) |
 | Documented key elements (SEM-02) | share of key elements in the data that have a definition; numbers also need a unit or the statement that they have none. The share of all elements is measured too and shown in the same result | all key elements | (c) |
-| Mandatory elements (new) | share of the mandatory elements of the core model that the data has, with values | all | combined use |
+| Mandatory elements (new) | share of the mandatory values of the core model that the data has; the profile names the core model | all | combined use |
 | Documented codes (SEM-03) | share of distinct codes in the data whose meaning is documented | all | (c) |
 
 **Key elements** are object types and properties that are identifiers, geometry, relations between objects, codes or measured numbers. What the description does not mention counts as key too. Text and dates are never key. So a provider cannot make the task smaller by leaving something out.
@@ -82,7 +82,7 @@ Two datasets can each be in good order and still not fit together at the border.
 
 ### 3.6 Profiles
 
-- **INSPIRE Seamless Use – Minimum Interoperability Profile (proposal):** the six requirements of 3.2, for one dataset, each with the article it stands for.
+- **INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal):** the six requirements of 3.2, for one road dataset, each with the article it stands for.
 - **Seamless Use – Cross-Border Roads:** the four requirements of 3.3, for two road networks and their agreed crossings.
 - **Cross-Border Overview Map:** the same four measurements with more tolerant limits (at least 90 % of the crossings). It shows that one report can serve several purposes, and that data with gaps is already good enough for some of them.
 - Every requirement has a source: the article, a good practice, or "proposed by this project". A public page explains the reasoning.
@@ -143,7 +143,7 @@ For the tests there is one more dataset per check that breaks exactly one requir
 
 ## 7 Decisions of the `/init` interview (1 January 2027)
 
-- **Name and place:** `off-checks-interoperability`, because the checks are generic. The profile for one dataset is called *INSPIRE Seamless Use – Minimum Interoperability Profile (proposal)*.
+- **Name and place:** `off-checks-interoperability`, because the checks are generic. The profile for one dataset is called *INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)*; it applies to roads, because it names the road core model.
 - **Built like** `off-checks-inspire-tn`: a Java plug-in, not a service.
 - **Releases** go to GitHub Releases and Maven Central.
 - **Which elements count:** key elements are required, all elements are measured (3.2).

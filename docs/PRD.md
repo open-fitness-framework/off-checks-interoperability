@@ -6,7 +6,7 @@
 
 `off-checks-interoperability` is a check plug-in for the OFF Engine (OFE) that measures how well spatial data can be understood and combined, whatever its data model. It gives the goals of the revised INSPIRE Directive (Article 7 of the compromise text of 14 December 2026) a form that can be tested, and shows data providers how much is already done and which gaps remain.
 
-It comes with fitness profiles that use the checks. The first is the *INSPIRE Seamless Use – Minimum Interoperability Profile (proposal)*. The plug-in itself produces evidence and never decides fitness.
+It comes with fitness profiles that use the checks. The first is the *INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)*. The plug-in itself produces evidence and never decides fitness.
 
 ## Target group
 

@@ -14,7 +14,7 @@ Next free ID: PROJ-24
 | PROJ-6 | Identifier completeness and uniqueness, prefix for identifiers in the description | Product | Planned | [PROJ-6-identifiers](PROJ-6-identifiers/) |
 | PROJ-7 | Spatial reference: share of geometries in the stated reference system | Product | Planned | [PROJ-7-spatial-reference](PROJ-7-spatial-reference/) |
 | PROJ-8 | Documentation of key elements, all elements and codes | Product | Planned | [PROJ-8-documentation](PROJ-8-documentation/) |
-| PROJ-9 | Example data of both countries (version 1 and 2), the profile for one dataset, tests from data to decision, README for data providers | Product | Roadmap | – |
+| PROJ-9 | Example data of both countries (version 1 and 2), the profile for one road dataset, tests from data to decision, README for data providers | Product | Roadmap | – |
 | PROJ-10 | Release as a check pack on GitHub Releases and Maven Central; **release 0.1** | Product | Roadmap | – |
 | PROJ-11 | Two datasets in one assessment: reading both, start and end of lines, common reference system (ETRS89 in degrees, UTM 31 to 33), no clashing identifiers | Product | Roadmap | – |
 | PROJ-12 | Connected crossings: pinned list of crossings, tolerance, connection to the rest of each network | Product | Roadmap | – |
@@ -28,7 +28,7 @@ Next free ID: PROJ-24
 | PROJ-20 | Comparison of two versions: was interoperability lost? | Product | Roadmap | – |
 | PROJ-21 | More formats: GeoJSON, GeoParquet; existing descriptions such as GeoDCAT-AP | Product | Roadmap | – |
 | PROJ-22 | Access: find, download, view (needs a concept, checks have no network) | Product | Roadmap | – |
-| PROJ-23 | Road core model derived from the INSPIRE specification for transport networks, description of the INSPIRE road model, and a check that the mandatory elements of a core model are present | Product | Roadmap | – |
+| PROJ-23 | Road core model derived from the INSPIRE specification, ready-made descriptions for INSPIRE road data (GML 4.0 and 5.0), and a check that the mandatory values of a core model are present | Product | Planned | [PROJ-23-road-core-model](PROJ-23-road-core-model/) |
 
 **Build order:**
 ```
@@ -47,6 +47,5 @@ Questions left to each feature's `/write-spec`:
 - PROJ-9: names of the two invented countries; size of the networks.
 - PROJ-12: road ends near a crossing that belong to another road; crossings with several roads.
 - PROJ-13: how far classes may differ at a crossing (proposal: not at all).
-- PROJ-23: which elements are in the core and which are mandatory (proposal: identifier, geometry, start and end node of a link, road class; identifier and geometry of a node); whether the core is named by the profile, so that providers cannot make it smaller (proposal: yes). The codes of the road class are the addresses of the INSPIRE registry entries; titles and explanations are copied from a pinned export by a script, and a test compares them.
 
 **Status:** Roadmap (no spec yet) → Planned (spec written) → Done (merged; the factory sets it on the default branch). The progress in between is shown on the board.
