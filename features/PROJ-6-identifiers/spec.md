@@ -7,7 +7,7 @@ Two measurements: how many objects have an identifier, and how many identifiers 
 
 ## Dependencies
 - PROJ-3 (Plug-in wiring): evidence, harness, definition pins
-- PROJ-4 (Dataset description): the property with the role `id`, composed values. This feature adds the member `prefix` to the format.
+- PROJ-4 (Dataset description): the property with the role `id`, composed values. This feature adds the member `prefix` to the format and allows several additions with the role `id` (AC-1, AC-2).
 - PROJ-5 (Reading datasets): all values of an identifier with the address of each object
 
 ## User Stories
@@ -25,8 +25,8 @@ Two measurements: how many objects have an identifier, and how many identifiers 
 ## Acceptance Criteria
 
 **What counts as an identifier**
-- [ ] AC-1: Given a described object type, then its **main identifier** is the property with the role `id`: that of the model if it is used in `properties`, otherwise that of an addition with this role. **Further identifiers** are all other additions with the role `id`.
-- [ ] AC-2: Given an identifier in the description, then it may have a `prefix` (text of 1 to 200 characters): next to `from` in `properties`, or as a member of the addition. The value of the identifier is then the prefix followed by the value from the data. `prefix` on a property without the role `id` gives `PREFIX_NOT_ALLOWED`. The published JSON Schema and the guide for data providers explain it with an example.
+- [ ] AC-1: Given a described object type, then its **main identifier** is the property with the role `id`: that of the model if it is used in `properties`, otherwise the first addition with this role in the order of the file. **Further identifiers** are all other additions with the role `id`. So several additions of an object type may have this role, with or without a model. This feature changes the reader of PROJ-4 accordingly, which refuses a second one with `MODEL_INVALID`. In a model file the rule of OGC Schemas stays: at most one (PROJ-4 AC-14). The type of every identifier is still a string or an integer.
+- [ ] AC-2: Given an identifier in the description, then it may have a `prefix` (text of 1 to 200 characters): next to `from` in `properties`, or as a member of the addition. The value of the identifier is then the prefix followed by the value from the data. `prefix` on a property without the role `id` gives `PREFIX_NOT_ALLOWED`. The published JSON Schema and the guide for data providers explain both, `prefix` and further identifiers, with an example.
 
 **Completeness** (`identifier-completeness`, version 0.1)
 - [ ] AC-3: Given a dataset, then the objects that count are those of every described object type that has a geometry or an identifier. Tables with neither do not count.
@@ -54,6 +54,8 @@ Two measurements: how many objects have an identifier, and how many identifiers 
 - EC-4: A composed identifier with one empty field → empty, as in PROJ-5 AC-17; it counts for completeness and not for uniqueness.
 - EC-5: The same value as main identifier of one object and further identifier of another → no conflict.
 - EC-6: The prefixes `a` and `a/` with the values `/1` and `1` → the same identifier, so not unique.
+- EC-7: A model with an identifier that `properties` does not locate, and two additions with the role `id` → the first addition is the main identifier, the second a further one.
+- EC-8: A model file with two properties of the role `id` → still `MODEL_INVALID`.
 
 ## Load and limits
 - **Expected load:** up to 100,000 objects, as PROJ-5.
@@ -69,6 +71,8 @@ Two measurements: how many objects have an identifier, and how many identifiers 
 - **One main identifier unique in the whole dataset, further ones within their type** (2027-01-01).
   - Rejected: everything within its object type only, because at least one identifier should name an object without doubt.
   - Rejected: everything in the whole dataset, because internal numbers of a table need not be.
+- **Several identifiers through additions** (2027-01-01, after the review of PROJ-4): national data often has a number and a worldwide identifier side by side. Additions explain data and are no model of their own, so the rule of the standard for a model does not bind them.
+  - Rejected: only one identifier per object type, because further ones could then not be measured, and describing them would make the whole description invalid.
 - **A prefix in the description** (2027-01-01): like the namespace of INSPIRE identifiers. One line instead of a change of the data, and identifiers become unambiguous beyond the dataset.
   - Rejected: only what is in the data counts, because national databases would have to add a column for this check.
 - **Objects with a geometry or an identifier count** (2027-01-01): Article 7 speaks of spatial objects. A code table without identifiers should not lower the result.
