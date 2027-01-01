@@ -19,7 +19,7 @@
 
   | Profile | Id ends with |
   |---|---|
-  | INSPIRE Seamless Use – Minimum Interoperability Profile (proposal) | `inspire-seamless-use-proposal/0.1` |
+  | INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal) | `inspire-seamless-use-roads-proposal/0.1` |
   | Seamless Use – Cross-Border Roads (proposal) | `seamless-use-cross-border-roads-proposal/0.1` |
   | Cross-Border Overview Map (proposal) | `cross-border-overview-map-proposal/0.1` |
 
