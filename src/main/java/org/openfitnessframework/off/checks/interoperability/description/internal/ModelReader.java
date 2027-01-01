@@ -123,7 +123,8 @@ final class ModelReader {
             Optional.ofNullable(
                 source.language(
                     schema, "x-off-language", root, Rule.MODEL_TEXT, Rule.MODEL_LANGUAGE)),
-            elements);
+            elements,
+            schema);
     return new Draft(model, reader, complete);
   }
 

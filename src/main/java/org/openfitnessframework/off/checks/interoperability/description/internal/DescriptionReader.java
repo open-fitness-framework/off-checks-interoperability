@@ -185,6 +185,11 @@ public final class DescriptionReader {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+    return parse(bytes, file, errors);
+  }
+
+  /** The content of a file as strict JSON, or {@code null} after an error. */
+  static @Nullable JsonValue parse(byte[] bytes, String file, Errors errors) {
     if (bytes.length > MAX_BYTES) {
       errors.add(Rule.LIMIT_BYTES, file, Node.ROOT);
       return null;

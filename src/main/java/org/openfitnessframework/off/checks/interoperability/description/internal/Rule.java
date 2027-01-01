@@ -43,6 +43,7 @@ enum Rule implements FindingKind {
       ErrorCode.VALUE_INVALID,
       "A prefix without spaces, colon or slash is expected as the name of this member."),
   FROM(ErrorCode.VALUE_INVALID, "One name or path, or a list of two to five, is expected here."),
+  VIA(ErrorCode.VALUE_INVALID, "One name or path, or a list of one to five, is expected here."),
   CODE(
       ErrorCode.VALUE_INVALID,
       "A code of the model is expected here, as a text or, if its codes are numbers, as a number."),

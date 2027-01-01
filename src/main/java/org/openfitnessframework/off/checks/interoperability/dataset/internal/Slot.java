@@ -28,6 +28,7 @@ abstract class Slot {
   private final List<Value> nullRules = new ArrayList<>();
   private boolean keepsText;
   private boolean keepsLinks;
+  private boolean keepsKeys;
   private boolean geometryExpected;
   private boolean countsValues;
   private boolean rowNumber;
@@ -37,6 +38,7 @@ abstract class Slot {
   private boolean reason;
   private final List<String> texts = new ArrayList<>();
   private final List<String> links = new ArrayList<>();
+  private final List<String> keys = new ArrayList<>();
   private final Set<GeometryType> geometries = EnumSet.noneOf(GeometryType.class);
   private final Set<Fingerprint> current = new HashSet<>();
   private final Map<Set<Integer>, Integer> systems = new LinkedHashMap<>();
@@ -89,9 +91,23 @@ abstract class Slot {
     return keepsLinks;
   }
 
+  /** References name objects by what they have here. */
+  void keepKeys() {
+    keepsKeys = true;
+  }
+
+  boolean keepsKeys() {
+    return keepsKeys;
+  }
+
+  /** Whether a text that is too long stops reading, because it cannot be left out. */
+  boolean needsWholeText() {
+    return keepsText || keepsLinks || keepsKeys;
+  }
+
   /** Whether a text is needed, if only to compare it. */
   boolean readsText() {
-    return keepsText || keepsLinks || countsValues;
+    return needsWholeText() || countsValues;
   }
 
   /** From now on it is only known that there are many different values. */
@@ -123,6 +139,7 @@ abstract class Slot {
     reason = false;
     texts.clear();
     links.clear();
+    keys.clear();
     geometries.clear();
     systems.clear();
     current.clear();
@@ -166,8 +183,13 @@ abstract class Slot {
     }
   }
 
+  /** A reference, by the key of the object it names; empty if it names nothing. */
   void addLink(String key) {
     links.add(key);
+  }
+
+  void addKey(String key) {
+    keys.add(key);
   }
 
   void addGeometry(GeometryType type, Set<Integer> inSystems) {
@@ -189,6 +211,10 @@ abstract class Slot {
 
   List<String> links() {
     return links;
+  }
+
+  List<String> keys() {
+    return keys;
   }
 
   /** What the object has here, without any rule of the model. */

@@ -305,7 +305,8 @@ class DescriptionReaderTest {
     assertThat(type.title()).contains("Tree");
     assertThat(at(type, "id").from()).containsExactly("A", "B");
     assertThat(at(type, "id").separator()).contains("/");
-    assertThat(at(type, "state").linked()).contains(new Location.Linked("a.gpkg", "visit", "TREE"));
+    assertThat(at(type, "state").linked())
+        .contains(new Location.Linked("a.gpkg", "visit", List.of("TREE"), Optional.empty()));
     assertThat(at(type, "state").codes())
         .containsExactly(Map.entry("good", Optional.of("1")), Map.entry("bad", Optional.of("2")));
     assertThat(at(type, "species").codes())

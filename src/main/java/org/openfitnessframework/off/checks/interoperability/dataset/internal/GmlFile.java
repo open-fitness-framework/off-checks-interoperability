@@ -126,6 +126,7 @@ final class GmlFile implements DataFile {
     private final GmlNode node;
     private @Nullable StringBuilder text;
     private boolean value;
+    private boolean reason;
     private @Nullable String reference;
 
     Content(GmlNode node) {
@@ -283,9 +284,12 @@ final class GmlFile implements DataFile {
           depth == objectDepth + 1
               && qname.getNamespaceURI().equals(Xml.GML_32)
               && qname.getLocalPart().equals("boundedBy");
-      if (node == null && parent != null && !isBounds) {
-        node = current.child(parent, qname);
-        node.markFound(text(reader.getPrefix()), qname.getLocalPart());
+      if (node == null && parent != null) {
+        // the bounds of an object only matter if the description names them
+        node = isBounds ? parent.child(qname) : current.child(parent, qname);
+        if (node != null) {
+          node.markFound(text(reader.getPrefix()), qname.getLocalPart());
+        }
       }
       Content content = null;
       if (node != null && geometry != null) {
@@ -308,6 +312,10 @@ final class GmlFile implements DataFile {
         if (isSystem(reader, i)) {
           system = Epsg.code(value);
         } else if (value.isEmpty()) {
+          if (attribute != null && attribute.keepsLinks()) {
+            current.touch(attribute);
+            attribute.addLink("");
+          }
           continue;
         } else if (namespace.equals(Xml.XLINK) && local.equals("href")) {
           refer(value, attribute != null);
@@ -315,6 +323,7 @@ final class GmlFile implements DataFile {
             && local.equals("nilReason")
             && content != null
             && content.node.isElement()) {
+          content.reason = true;
           current.reason(content.node);
         } else if (depth == objectDepth && namespace.equals(Xml.GML_32) && local.equals("id")) {
           id = value;
@@ -356,8 +365,12 @@ final class GmlFile implements DataFile {
         addLength(text.length(), current);
         node.addText(text);
       }
-      if (node.keepsLinks() && link.startsWith("#")) {
-        node.addLink(link.substring(1));
+      if (node.keepsKeys()) {
+        addLength(text.length(), current);
+        node.addKey(text);
+      }
+      if (node.keepsLinks()) {
+        node.addLink(References.name(link, name));
       }
     }
 
@@ -381,7 +394,7 @@ final class GmlFile implements DataFile {
         content.value |= !isBlank;
         if (content.text != null && (!isBlank || !content.text.isEmpty())) {
           if (content.text.length() + length > 2 * Limit.VALUE_LENGTH.value()) {
-            if (!content.node.keepsText() && !content.node.keepsLinks()) {
+            if (!content.node.needsWholeText()) {
               content.node.stopCounting();
               content.text = null;
               continue;
@@ -433,6 +446,9 @@ final class GmlFile implements DataFile {
 
     private void endContent(Content content, GmlType current) throws StopReading {
       if (!content.value) {
+        if (content.node.keepsLinks() && !content.reason) {
+          content.node.addLink("");
+        }
         return;
       }
       content.node.markValue();

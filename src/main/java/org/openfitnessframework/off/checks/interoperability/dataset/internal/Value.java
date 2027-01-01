@@ -69,6 +69,10 @@ final class Value {
   private long withValue;
   private long withReason;
   private long ambiguous;
+  private boolean keepsGaps;
+  private final List<Part.Address> empty = new ArrayList<>();
+  private final List<Part.Address> emptyWithReason = new ArrayList<>();
+  private final List<Part.Address> emptyAmbiguous = new ArrayList<>();
 
   /**
    * A value.
@@ -118,6 +122,11 @@ final class Value {
 
   @Nullable LinkedValues linked() {
     return linked;
+  }
+
+  /** The addresses of objects without a value are needed. */
+  void keepGaps() {
+    keepsGaps = true;
   }
 
   long ambiguous() {
@@ -186,18 +195,27 @@ final class Value {
   /** Counts the current object, an object of the type that the value belongs to. */
   void count(TypeReading type, Part.Address address, @Nullable String key) throws StopReading {
     Outcome outcome;
+    List<Part.Address> without = empty;
     if (linked == null) {
       outcome = read();
     } else {
-      outcome = linked.of(key);
-      if (linked.isAmbiguous(key)) {
+      LinkedValues.Match match = linked.match(key);
+      outcome = linked.outcome(match);
+      if (match.isAmbiguous()) {
         ambiguous++;
+        without = emptyAmbiguous;
       }
     }
     switch (outcome.presence()) {
       case WITH_VALUE -> withValue++;
-      case EMPTY_WITH_REASON -> withReason++;
+      case EMPTY_WITH_REASON -> {
+        withReason++;
+        without = emptyWithReason;
+      }
       case EMPTY -> {}
+    }
+    if (keepsGaps && outcome.presence() != Presence.WITH_VALUE) {
+      without.add(address);
     }
     if (element.kind() == Kind.CODE) {
       for (String text : outcome.texts()) {
@@ -242,6 +260,8 @@ final class Value {
                     e.getValue().objects,
                     e.getValue().first,
                     e.getValue().target))
-            .toList());
+            .toList(),
+        keepsGaps ? new Gaps(empty, emptyWithReason, emptyAmbiguous) : Gaps.UNKNOWN,
+        linked == null ? Optional.empty() : linked.lost());
   }
 }

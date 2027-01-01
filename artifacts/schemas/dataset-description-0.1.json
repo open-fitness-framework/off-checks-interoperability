@@ -179,7 +179,22 @@
               "minLength": 1
             },
             "via": {
-              "description": "The property of the other object that points to this one.",
+              "description": "The property of the other object that points to this one, or a list of up to five of them; then the references in all of them count. In GML a reference names an object by what comes after #, or without # by the parameter ID of a web address, or by its whole text.",
+              "type": [
+                "string",
+                "array"
+              ],
+              "minLength": 1,
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "description": "One property of the other object.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "to": {
+              "description": "The property of this object that the references name, if it is not its technical key. Without it they name the gml:id, or in a GeoPackage the key column.",
               "type": "string",
               "minLength": 1
             }
