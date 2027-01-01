@@ -1,0 +1,81 @@
+{
+  "format": "https://open-fitness-framework.org/formats/dataset-description/0.1",
+  "title": "Parks and trees of Northtown",
+  "language": "en",
+  "crs": "http://www.opengis.net/def/crs/EPSG/0/25832",
+  "namespaces": {
+    "pt": "https://example.org/parks-and-trees",
+    "gml": "http://www.opengis.net/gml/3.2",
+    "xlink": "http://www.w3.org/1999/xlink"
+  },
+  "objectTypes": [
+    {
+      "file": "parks-and-trees.gml",
+      "source": "pt:Park",
+      "model": "models/park.json",
+      "properties": {
+        "parkId": { "from": "pt:registerNumber" },
+        "name": { "from": "pt:name" },
+        "area": { "from": "pt:outline" },
+        "opened": { "from": "pt:openSince" },
+        "address/street": { "from": "pt:address/pt:Address/pt:street" },
+        "address/town": { "from": "pt:address/pt:Address/pt:town" }
+      }
+    },
+    {
+      "file": "parks-and-trees.gml",
+      "source": "pt:Tree",
+      "model": "models/tree.json",
+      "properties": {
+        "treeId": {
+          "from": ["pt:number/pt:TreeNumber/pt:district", "pt:number/pt:TreeNumber/pt:serial"],
+          "separator": "/"
+        },
+        "position": { "from": "pt:trunk" },
+        "park": { "from": "pt:standsIn/@xlink:href" },
+        "species": {
+          "from": "pt:species",
+          "codes": {
+            "Quercus": "oak",
+            "Fagus": "beech",
+            "Tilia": "lime",
+            "unknown": ""
+          }
+        },
+        "height": { "from": "pt:height" },
+        "condition": {
+          "from": "pt:state",
+          "linked": { "file": "parks-and-trees.gml", "source": "pt:Inspection", "via": "pt:tree" },
+          "codes": { "good": 1, "fair": 2, "poor": 3 }
+        }
+      },
+      "additions": {
+        "pt:sponsor": {
+          "title": "Sponsor",
+          "description": "The person or club that paid for the tree.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "file": "parks-and-trees.gml",
+      "source": "pt:Inspection",
+      "title": "Inspection",
+      "description": "The last visit of an expert to a tree.",
+      "additions": {
+        "pt:tree": {
+          "title": "Tree",
+          "description": "The tree that was inspected.",
+          "type": "string",
+          "x-ogc-role": "reference"
+        },
+        "pt:date": {
+          "title": "Date",
+          "description": "The day of the visit.",
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  ]
+}

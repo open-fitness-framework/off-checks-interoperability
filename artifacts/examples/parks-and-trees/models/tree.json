@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/models/tree",
+  "title": "Tree",
+  "description": "A single tree that the town has planted or looks after.",
+  "x-off-language": "en",
+  "type": "object",
+  "required": ["treeId", "position", "species"],
+  "properties": {
+    "treeId": {
+      "title": "Tree identifier",
+      "description": "District and number of the tree. Together they identify it in the whole town.",
+      "type": "string",
+      "x-ogc-role": "id"
+    },
+    "position": {
+      "title": "Position",
+      "description": "The middle of the trunk at the ground.",
+      "format": "geometry-point"
+    },
+    "park": {
+      "title": "Park",
+      "description": "The park in which the tree stands.",
+      "type": "string",
+      "x-ogc-role": "reference",
+      "x-ogc-collectionId": "park"
+    },
+    "species": {
+      "title": "Species",
+      "description": "The species of the tree, from the vocabulary of the town.",
+      "type": "string",
+      "x-ogc-codelistUri": "https://example.org/trees",
+      "oneOf": [
+        {
+          "const": "https://example.org/trees/oak",
+          "title": "Oak",
+          "description": "Any tree of the genus Quercus."
+        },
+        {
+          "const": "https://example.org/trees/beech",
+          "title": "Beech",
+          "description": "Any tree of the genus Fagus."
+        },
+        {
+          "const": "https://example.org/trees/lime",
+          "title": "Lime",
+          "description": "Any tree of the genus Tilia."
+        }
+      ]
+    },
+    "height": {
+      "title": "Height",
+      "description": "From the ground to the highest twig, measured at the last inspection.",
+      "type": "number",
+      "x-ogc-unit": "m",
+      "x-ogc-nullValues": [-1]
+    },
+    "condition": {
+      "title": "Condition",
+      "description": "How healthy the tree was at the last inspection.",
+      "type": "integer",
+      "oneOf": [
+        { "const": 1, "title": "Healthy", "description": "No damage, or only small one." },
+        { "const": 2, "title": "Damaged", "description": "Needs care within a year." },
+        { "const": 3, "title": "Dying", "description": "Has to be cut down." }
+      ]
+    }
+  }
+}

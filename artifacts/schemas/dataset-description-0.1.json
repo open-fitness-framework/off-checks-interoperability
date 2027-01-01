@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-fitness-framework.org/formats/dataset-description/0.1/schema.json",
+  "title": "Dataset description 0.1",
+  "description": "The file dataset-description.json next to the data. It says which reference system the data uses and where each element of a model is in the data, and explains what the model does not cover. What is not filled in counts as missing, not as a mistake. Some rules need the other files and are only checked when the description is read, for example whether a file exists or a model has a property.",
+  "type": "object",
+  "required": [
+    "format",
+    "title",
+    "language",
+    "objectTypes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "description": "The format and version of this file. Always this address.",
+      "const": "https://open-fitness-framework.org/formats/dataset-description/0.1"
+    },
+    "title": {
+      "description": "The name of the dataset for people.",
+      "$ref": "#/$defs/explanation"
+    },
+    "language": {
+      "description": "The language of the titles and descriptions in this file, as a tag of BCP 47, for example de or en-GB.",
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "crs": {
+      "description": "The coordinate reference system of the data, as an address of the EPSG register with its number at the end.",
+      "type": "string",
+      "pattern": "^http://www\\.opengis\\.net/def/crs/EPSG/0/[0-9]+$"
+    },
+    "namespaces": {
+      "description": "Only for XML: the prefixes used in the names of this file, each with the address of its namespace.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^\\s:/]+$"
+      },
+      "additionalProperties": {
+        "description": "The address of the namespace, exactly as in the data.",
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "objectTypes": {
+      "description": "The object types or tables of the dataset, at most 200. The same file and source may occur only once.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/objectType"
+      }
+    }
+  },
+  "$defs": {
+    "explanation": {
+      "type": "string",
+      "maxLength": 10000
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!\\.{1,2}(/|$))[^/\\\\]+(/(?!\\.{1,2}(/|$))[^/\\\\]+)*$"
+    },
+    "objectType": {
+      "description": "One object type or table.",
+      "type": "object",
+      "required": [
+        "file",
+        "source"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "properties": [
+          "model"
+        ]
+      },
+      "properties": {
+        "file": {
+          "description": "The data file, as a path from the folder of this description, with /.",
+          "$ref": "#/$defs/path"
+        },
+        "source": {
+          "description": "The name of the object type or table in the data file, exactly as written there.",
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "description": "The model file in OGC Schemas that explains this object type, as a path from the folder of this description.",
+          "$ref": "#/$defs/path"
+        },
+        "title": {
+          "description": "The name of the object type for people. Only needed if the model has none.",
+          "$ref": "#/$defs/explanation"
+        },
+        "description": {
+          "description": "What an object of this type is. Only needed if the model does not say it.",
+          "$ref": "#/$defs/explanation"
+        },
+        "properties": {
+          "description": "Where the properties of the model are in the data. Each member is the name of a property of the model; a nested property is named by its path, with / between the names.",
+          "type": "object",
+          "maxProperties": 1000,
+          "additionalProperties": {
+            "$ref": "#/$defs/property"
+          }
+        },
+        "additions": {
+          "description": "Elements of the data that the model does not cover. Each member is a name or path in the data, and its value explains it like a property in OGC Schemas.",
+          "type": "object",
+          "maxProperties": 1000,
+          "additionalProperties": {
+            "$ref": "#/$defs/addition"
+          }
+        }
+      }
+    },
+    "property": {
+      "description": "Where one property of the model is in the data.",
+      "type": "object",
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "from"
+        ],
+        "properties": {
+          "from": {
+            "type": "array"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "separator"
+        ]
+      },
+      "properties": {
+        "from": {
+          "description": "The name or path of the element in the data, or a list of two to five if the value consists of several fields.",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        },
+        "separator": {
+          "description": "The text between the values of several fields, for example /. It may be empty.",
+          "type": "string"
+        },
+        "linked": {
+          "description": "If the value is stored on another object: where that object is. The names in from are then properties of that object.",
+          "type": "object",
+          "required": [
+            "file",
+            "source",
+            "via"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "file": {
+              "description": "The data file of the other object.",
+              "$ref": "#/$defs/path"
+            },
+            "source": {
+              "description": "The name of the other object type or table in that file.",
+              "type": "string",
+              "minLength": 1
+            },
+            "via": {
+              "description": "The property of the other object that points to this one.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "codes": {
+          "description": "Which code of the model each code of the data stands for. Each member is a code of the data, its value the code of the model. If the model names its vocabulary, the part after the address of the vocabulary is enough. An empty value says that there is no such code in the model.",
+          "type": "object",
+          "maxProperties": 10000,
+          "additionalProperties": {
+            "description": "The code of the model, as a text or, if its codes are numbers, as a number.",
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        }
+      }
+    },
+    "addition": {
+      "description": "An element that the model does not cover, in the form of a property in OGC Schemas. Further members of JSON Schema are allowed and ignored.",
+      "type": "object",
+      "if": {
+        "required": [
+          "format"
+        ],
+        "properties": {
+          "format": {
+            "type": "string",
+            "pattern": "^geometry-"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "type"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "type"
+        ]
+      },
+      "properties": {
+        "title": {
+          "description": "The name of the element for people.",
+          "$ref": "#/$defs/explanation"
+        },
+        "description": {
+          "description": "What the element means.",
+          "$ref": "#/$defs/explanation"
+        },
+        "type": {
+          "description": "The type of the values: string, number, integer, boolean, object or array. Leave it out for a geometry.",
+          "$ref": "#/$defs/type"
+        },
+        "format": {
+          "description": "The form of the values, for example date, or geometry-point for a geometry.",
+          "type": "string"
+        },
+        "oneOf": {
+          "description": "The codes of a code list with their explanations.",
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "properties": {
+              "const": {
+                "description": "The code.",
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "title": {
+                "description": "The name of the code for people.",
+                "$ref": "#/$defs/explanation"
+              },
+              "description": {
+                "description": "What the code means.",
+                "$ref": "#/$defs/explanation"
+              }
+            }
+          }
+        },
+        "enum": {
+          "description": "The codes of a code list without explanations.",
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": {
+          "description": "For an object: the names of the nested elements it must have.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "properties": {
+          "description": "For an object: its nested elements.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/addition"
+          }
+        },
+        "items": {
+          "description": "For a list: what its entries are."
+        },
+        "x-ogc-role": {
+          "description": "The role of the element: id for the identifier, reference for a link to another object.",
+          "type": "string"
+        },
+        "x-ogc-unit": {
+          "description": "The unit of a number, for example m.",
+          "type": "string"
+        },
+        "x-ogc-unitLang": {
+          "description": "How the unit is written: UCUM (if left out) or QUDT.",
+          "type": "string"
+        },
+        "x-ogc-definition": {
+          "description": "The address of a definition. It is never opened.",
+          "$ref": "#/$defs/address"
+        },
+        "x-ogc-codelistUri": {
+          "description": "The address of the vocabulary the codes are from. It is never opened.",
+          "$ref": "#/$defs/address"
+        },
+        "x-ogc-nullValues": {
+          "description": "Values that stand for nothing, for example -999.",
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "x-ogc-collectionId": {
+          "description": "For a reference: the name of the collection the other object is in.",
+          "type": "string"
+        },
+        "$ref": {
+          "description": "Not allowed: everything has to be in this file.",
+          "not": {}
+        }
+      }
+    },
+    "type": {
+      "anyOf": [
+        {
+          "enum": [
+            "string",
+            "number",
+            "integer",
+            "boolean",
+            "object",
+            "array"
+          ]
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "string",
+              "number",
+              "integer",
+              "boolean",
+              "object",
+              "array",
+              "null"
+            ]
+          }
+        }
+      ]
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^(\\s*|[A-Za-z][A-Za-z0-9+.-]*:\\S+)$"
+    }
+  }
+}
