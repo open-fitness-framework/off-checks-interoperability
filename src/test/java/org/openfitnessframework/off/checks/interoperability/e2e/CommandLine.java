@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin;
 import org.openfitnessframework.off.core.canon.Jcs;
@@ -39,7 +40,7 @@ final class CommandLine {
    * @throws IOException if a folder cannot be created
    */
   CommandLine(Path work) throws IOException {
-    this(work, SamplePlugin.standard().build(Files.createDirectories(work.resolve("sample"))));
+    this(work, folder -> SamplePlugin.standard().build(folder));
   }
 
   /**
@@ -50,10 +51,26 @@ final class CommandLine {
    * @throws IOException if a folder cannot be created
    */
   CommandLine(Path work, Path plugin) throws IOException {
+    this(work, folder -> Files.copy(plugin, folder.resolve(plugin.getFileName())));
+  }
+
+  /** Puts a plug-in JAR into the plug-in directory. */
+  interface Install {
+    void into(Path folder) throws IOException;
+  }
+
+  /**
+   * Installs any plug-in and generates the key.
+   *
+   * @param work an empty working folder
+   * @param plugin installs the plug-in
+   * @throws IOException if a folder cannot be created
+   */
+  CommandLine(Path work, Install plugin) throws IOException {
     this.work = work.toAbsolutePath();
     ofe = new Ofe(this.work);
     plugins = Files.createDirectories(this.work.resolve("plugins"));
-    Files.copy(plugin, plugins.resolve(plugin.getFileName()));
+    plugin.into(plugins);
     key = Files.createDirectories(this.work.resolve("keys")).resolve("signing-key.jwk");
     ofe.run("keys", "generate", "--issuer", ISSUER, "--out", key.toString()).ok();
     Path jwks = this.work.resolve("jwks.json");
@@ -97,19 +114,15 @@ final class CommandLine {
    * @throws IOException if the order cannot be written or the report cannot be read
    */
   Assessed assess(Path data, @Nullable Path evidence) throws IOException {
-    return assess(data, evidence, sampleDefinitions());
-  }
-
-  private static List<ArtifactRef> sampleDefinitions() {
-    return Reports.DEFINITIONS.stream().map(SamplePlugin::definition).toList();
+    return assess(data, evidence, Reports.sampleDefinitions());
   }
 
   /**
-   * Assesses a file or a folder.
+   * Assesses a file or folder.
    *
    * @param data the file or folder
    * @param evidence the folder the evidence is stored in, or {@code null} for none
-   * @param definitions what is assessed, without parameters
+   * @param definitions one definition for each statement
    * @return the finished run
    * @throws IOException if the order cannot be written or the report cannot be read
    */
@@ -153,17 +166,17 @@ final class CommandLine {
    * @return the order as JSON
    */
   static String order(String kind, String location) {
-    return order(kind, location, sampleDefinitions());
+    return order(kind, location, Reports.sampleDefinitions());
   }
 
   private static String order(String kind, String location, List<ArtifactRef> definitions) {
     String statements =
-        definitions.stream()
-            .map(d ->
+        IntStream.range(0, definitions.size())
+            .mapToObj(i ->
                 "{\"id\":\"s"
-                    + definitions.indexOf(d)
+                    + i
                     + "\",\"definition\":"
-                    + new String(Jcs.write(d.toJson()).value(), UTF_8)
+                    + new String(Jcs.write(definitions.get(i).toJson()).value(), UTF_8)
                     + ",\"parameters\":{}}")
             .collect(Collectors.joining(","));
     return "{\"format\":\"https://open-fitness-framework.org/ofe/order/v1\",\"snapshot\":"

@@ -1,0 +1,31 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://open-fitness-framework.org/defs/identifier-completeness/0.1",
+  "version": "0.1",
+  "kind": "measurement",
+  "name": "Share of the objects that have an identifier",
+  "assessedProperty": "https://open-fitness-framework.org/properties/identifier-completeness",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "How many objects of a dataset can be named by an identifier. INPUT: a folder with one or several datasets. Each has a file dataset-description.json in the format https://open-fitness-framework.org/formats/dataset-description/0.1, which names the data files (GeoPackage or GML 3.2, recognised by their content) and their object types, and says which properties are identifiers. Only files that a description names are opened. IDENTIFIERS: an identifier is a property with the role id. The main identifier of an object type is that of its model if the description gives it a place in the data, otherwise the first addition with this role in the order of the description. All other additions with this role are further identifiers. The value of an identifier is the prefix of the description, if there is one, followed by the value in the data without the spaces around it. An identifier of several fields is their joined text. It is empty if one of its fields is empty, if the field is null, missing or has only spaces, if the model lists its value as standing for nothing, or if several linked objects give different values. WHAT COUNTS: the objects of every described object type that has an identifier or a geometry. An object type has a geometry if the data has one, even if it is empty in every object, or if the description explains a property in the data as one. Object types with neither, such as tables of codes, do not count, nor do object types that the description does not mention. An object is met if its main identifier has a value. Several datasets in the folder are measured together: each on its own, and the numbers are added up. VALUE: the number of objects whose main identifier has a value, divided by the number of objects that count, truncated to 12 decimal places, without trailing zeros, with the unit http://qudt.org/vocab/unit/UNITLESS. Both numbers are in the details. EVIDENCE: one JSON file (application/json, role LOG) with the definition, the parameters, the counts (total, met, notAssessable), the gaps and the hints. Gaps and hints are grouped by code and sentence, with the exact number and the first places. Codes of gaps: IDENTIFIER_NOT_DESCRIBED (the object type has no identifier in the description; one occurrence for the object type with its number of objects, all of which are in the counts), IDENTIFIER_EMPTY and IDENTIFIER_EMPTY_WITH_REASON (one occurrence per object, with object type, property and address; the second if the data or the model says why there is no value). Hints name what the description leaves out and never change the value: FILE_NOT_DESCRIBED, OBJECT_TYPE_NOT_DESCRIBED, PATH_NEVER_FOUND and LINK_AMBIGUOUS. The address of an object is its gml:id (or line and column without one) or its row number. No identifier and no other value from the data is in the evidence. The check configuration may set maxGroups and maxOccurrencesPerGroup (1 to 10,000, default 100); they change only what is listed. NOT SAID: whether identifiers are unique, have a certain form, stay the same between two versions of a dataset, or are used by references; whether further identifiers are complete; and no limit for a good value.",
+  "indeterminateCases": [
+    "NOTHING_TO_ASSESS: no object counts: inapplicable, no value. The details give all counts as \"0\", and the evidence is written.",
+    "DESCRIPTION_INVALID: a description or model file is missing or has a mistake, or names something that the data does not have: inconclusive, no value. The evidence lists the errors as gaps.",
+    "DATASET_UNREADABLE: a data file cannot be read, has an unknown format or exceeds a limit: inconclusive, no value. The evidence lists the errors as gaps.",
+    "CHECK_CONFIGURATION_INVALID: the check configuration has an unknown member or a value out of range: error, no value, no evidence."
+  ],
+  "valueType": "decimal",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0",
+    "maximum": "1"
+  },
+  "requiredDetails": {
+    "objects": "Number of objects that count (the denominator), as an integer string.",
+    "withIdentifier": "Number of these objects whose main identifier has a value (the numerator), as an integer string."
+  }
+}

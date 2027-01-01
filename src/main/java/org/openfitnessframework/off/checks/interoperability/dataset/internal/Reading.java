@@ -131,7 +131,8 @@ final class Reading implements AutoCloseable {
         DataErrors.Spot at = spot(order++, "objectTypes", number, "additions", addition.name());
         Slot slot = reading == null ? null : reading.find(addition.name(), errors, at);
         if (reading != null && slot != null) {
-          Value value = new Value(addition, true, List.of(slot), "", addition.prefix(), Map.of(), null);
+          Value value =
+              new Value(addition, true, List.of(slot), "", addition.prefix(), Map.of(), null);
           explain(reading, slot, value);
           slot.countValuesOf(value);
           values.add(value);

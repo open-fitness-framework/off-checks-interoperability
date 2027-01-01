@@ -23,6 +23,7 @@ import org.openfitnessframework.off.core.json.JsonObject;
 import org.openfitnessframework.off.core.json.JsonString;
 import org.openfitnessframework.off.core.json.JsonValue;
 import org.openfitnessframework.off.core.json.OffJson;
+import org.openfitnessframework.off.core.model.ArtifactRef;
 import org.openfitnessframework.off.core.model.AssertionRecord;
 import org.openfitnessframework.off.core.model.FitnessReport;
 
@@ -34,6 +35,11 @@ final class Reports {
 
   /** The definitions the released engine is asked for. */
   static final List<String> DEFINITIONS = List.of("row-count", "numbers-only");
+
+  /** The same as references. */
+  static List<ArtifactRef> sampleDefinitions() {
+    return DEFINITIONS.stream().map(SamplePlugin::definition).toList();
+  }
 
   private final String kid;
   private final P256PublicKey key;
@@ -102,11 +108,11 @@ final class Reports {
    * Verifies a report about other definitions.
    *
    * @param jws the report as issued
-   * @param supported the definitions
+   * @param entries the definitions with their documents
    * @return the verified report
    * @throws AssertionError with the violations if anything fails
    */
-  VerifiedReport verify(String jws, List<DefinitionEntry> supported) {
+  VerifiedReport verify(String jws, List<DefinitionEntry> entries) {
     Validation<VerifiedReport> verified =
         ReportVerifier.verify(
             jws.getBytes(UTF_8), InMemoryKeyLookup.of(CommandLine.ISSUER, kid, key));
@@ -114,7 +120,7 @@ final class Reports {
       throw new AssertionError("the report does not verify: " + verified.violations());
     }
     FitnessReport report = verified.value().credential().offReport();
-    Validation<SupportedDefinitions> definitions = SupportedDefinitions.build(supported);
+    Validation<SupportedDefinitions> definitions = SupportedDefinitions.build(entries);
     for (AssertionRecord record : report.assertions()) {
       if (definitions.value().checkRecord(record, ReportContext.of(report))
           instanceof RecordCheck.Excluded excluded) {
