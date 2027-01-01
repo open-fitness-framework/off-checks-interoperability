@@ -35,7 +35,7 @@
 - Every definition is pinned by its digest in a test. Once released, its bytes never change; a change is a new version.
 - Checks are thread-safe, keep no global state, respect the deadline and write only into their output directory.
 - Untrusted input: fixed limits for file size of the description, nesting, number and length of names and codes; SQLite is opened read-only, without extensions and without `ATTACH`.
-- No values from the data in evidence, messages or test output. Exception: errors in a dataset description may show a code written there (PROJ-4).
+- No values from the data in evidence, messages or test output. Two exceptions, both for codes: evidence shows a code in use that is not explained, with at most 50 characters (PROJ-8), and errors in a dataset description may show a code written there (PROJ-4).
 - **Code taken over from `off-checks-inspire-tn`** (GML reading, distances, evidence) is copied with its tests and named in `NOTICE`. A shared library is not made before both packs have been stable for some time.
 - Gaps in the check interface become issues in off-engine, ambiguities of OFF issues in the specification repository.
 

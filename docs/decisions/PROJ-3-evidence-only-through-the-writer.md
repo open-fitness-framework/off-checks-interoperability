@@ -1,6 +1,6 @@
 # Evidence only through the writer, without values from the data
 
-**Status:** in force
+**Status:** replaced by [PROJ-8-evidence-shows-only-codes.md](PROJ-8-evidence-shows-only-codes.md)
 **Date:** 2027-01-01
 **Source:** [PROJ-3](../../features/PROJ-3-plugin-wiring/design.md), AC-25 and AC-32
 

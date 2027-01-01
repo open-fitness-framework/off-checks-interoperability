@@ -9,7 +9,7 @@
 3. **Between, not at fault.** A gap at a crossing is described from both sides, in the same words for both. No text says that one dataset is wrong.
 4. **Any data model.** No definition mentions INSPIRE, a theme, or a property name. Where INSPIRE matters, it is in the profile.
 5. **Evidence, never verdicts.** Never "fit", "compliant", "valid", "official".
-6. **No values from the data.** A missing code is reported by property, number of objects and the place of one example, never by the code itself. One exception: an error in a dataset description may show a code of the data that the provider wrote there (PROJ-4).
+6. **No values from the data, except codes.** A code without explanation is shown itself, with its property, the number of objects and the place of one example, so that it is clear what to explain (PROJ-8). It has at most 50 characters. An error in a dataset description may also show a code that the provider wrote there (PROJ-4). Everything else stays out.
 
 ## Ids and versions
 
@@ -34,9 +34,9 @@
 ## Evidence
 
 - One JSON file, `evidence.json`, with these members in this order: `definition`, `parameters`, `counts` (`total`, `met`, `notAssessable`), `gaps`, `gapsOmitted`, `hints`, `hintsOmitted`, `truncated`. `total` is `met` plus `notAssessable` plus all gaps, also those not listed.
-- Gaps and hints are grouped: `code` (`UPPER_SNAKE_CASE`), `message` (an English sentence), `count` and `occurrences`. An occurrence has a `place` (`file`, `type`, `property`, `object`, at least one of them; for an error in a dataset description `file` with `pointer`, a JSON Pointer, or with `line` and `column`) and, if something was measured, `measured` with name, value and unit.
+- Gaps and hints are grouped: `code` (`UPPER_SNAKE_CASE`), `message` (an English sentence), `count` and `occurrences`. An occurrence has a `place` (`file`, `type`, `property`, `object`, at least one of them; for an error in a dataset description `file` with `pointer`, a JSON Pointer, or with `line` and `column`) and, if something was measured, `measured` with name, value and unit. A code in use stands between them as `codeInUse`. A code of more than 50 characters is cut at its end, an address at its beginning, with `…` at the cut.
 - The check configuration sets `maxGroups` and `maxOccurrencesPerGroup` (1 to 10,000, default 100). They change what is listed, never the counts. In total at most 10,000 occurrences and 16 MiB; gaps come first.
-- Each check has a fixed list of codes and sentences with places for names, numbers and addresses. There is no way to pass a value from the data. Names longer than 256 characters are cut and end with `…`.
+- Each check has a fixed list of codes and sentences with places for names, numbers and addresses. The only value from the data that it can pass is a code in use, and only for an element of the kind `code`. Names longer than 256 characters are cut and end with `…`.
 - An object is named by its technical address (`gml:id` or row number), never by its identifier from the data.
 - Added for crossings with PROJ-12: the id of the crossing, the agreed position, the position of the nearest road end of each side, both distances in metres, in ETRS89 and with a documented precision.
 - **Hints** are separate from gaps and never change a result, for example a property declared as free text that looks like codes.

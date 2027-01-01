@@ -36,6 +36,6 @@ This project runs through the **Software Factory**. off-checks-interoperability 
 - Checks measure and never decide fitness. They use no network and start no processes.
 - The dataset description is compared with the data, never trusted.
 - Show what is met before what is missing. A gap between two datasets names no side at fault.
-- No values from the data in evidence, messages or test output. Exception: errors in a dataset description may show a code written there.
+- No values from the data in evidence, messages or test output. Exceptions: evidence shows codes in use that are not explained, at most 50 characters, only through `ShownCode`; errors in a dataset description may show a code written there.
 - Published definitions, profiles and lists never change under their version.
 - Public wording: proposal, minimum; never official, compliant or standard.
