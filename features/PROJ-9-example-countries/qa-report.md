@@ -4,8 +4,8 @@
 **Tested on:** 2027-01-01 · **Engine:** off-engine 0.4.0, off-core 0.3.0, Java 21
 
 ## Result
-**Production-ready:** Yes
-- Acceptance criteria: 20 of 20 passed; for AC-16 the run with Docker is part of CI (see "Limitations")
+**Production-ready:** Yes, if the CI job `Check runner (Docker)` is green
+- Acceptance criteria: 19 of 20 passed; AC-16 is open until the CI job has run it with Docker (see "Limitations")
 - Bugs: Critical 0 · High 0 · Medium 0 · Low 0
 
 ## Acceptance Criteria
@@ -22,8 +22,8 @@
 - ✅ AC-13: signed reports verified and evaluated: Auria 1 and 2 FIT, Borea 1 NOT_FIT with 0.8 (4 of 5), Borea 2 FIT (`DataToDecisionIT`)
 - ✅ AC-14: exactly one gap, code `99`, 24 sections
 - ✅ AC-15: six variants, each misses exactly its requirement
-- ✅ AC-16: same records as on the command line (`CheckRunnerIT`); locally with `ofe serve` and `ofe runner` as plain processes, not in containers
-- ✅ AC-17: see "Measured Limits"
+- ⏳ AC-16: not yet seen in the real check runner, because there is no Docker here. With `ofe serve` and `ofe runner` as plain processes, the records are the same as on the command line (`CheckRunnerIT`, 2 of 2)
+- ✅ AC-17: measured in the build container, not on the CI runner, far below the limit; see "Measured Limits"
 - ✅ AC-18, AC-19: credits, terms, changes and the map (`DocumentsTest`); map looked at in the browser
 - ✅ AC-20: README with 138 lines, limit 150; its commands run in a test with Borea 1 (`ReadmeIT`)
 
