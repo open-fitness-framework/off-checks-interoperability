@@ -15,6 +15,13 @@
         "opened": { "from": "OPEN_DATE" },
         "address/street": { "from": "STREET" },
         "address/town": { "from": "TOWN" }
+      },
+      "additions": {
+        "fid": {
+          "title": "Technical key",
+          "description": "Tells the objects of this file apart. It may change with every delivery.",
+          "type": "string"
+        }
       }
     },
     {
@@ -46,6 +53,11 @@
           "title": "Sponsor",
           "description": "The person or club that paid for the tree.",
           "type": "string"
+        },
+        "fid": {
+          "title": "Technical key",
+          "description": "Tells the objects of this file apart. It may change with every delivery.",
+          "type": "string"
         }
       }
     },
@@ -66,6 +78,11 @@
           "description": "The day of the visit.",
           "type": "string",
           "format": "date"
+        },
+        "fid": {
+          "title": "Technical key",
+          "description": "Tells the objects of this file apart. It may change with every delivery.",
+          "type": "string"
         }
       }
     }

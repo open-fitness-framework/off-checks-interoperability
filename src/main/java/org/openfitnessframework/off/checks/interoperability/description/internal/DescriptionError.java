@@ -93,8 +93,12 @@ public final class DescriptionError {
     return finding.message();
   }
 
-  /** The error for the evidence. */
-  Finding finding() {
+  /**
+   * The error for the evidence.
+   *
+   * @return the finding
+   */
+  public Finding finding() {
     return finding;
   }
 

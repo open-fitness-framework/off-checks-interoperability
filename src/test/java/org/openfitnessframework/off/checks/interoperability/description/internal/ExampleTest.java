@@ -62,8 +62,8 @@ class ExampleTest {
         .doesNotContainAnyElementsOf(at(1, "treeId").from());
     assertThat(at(0, "condition").linked()).isPresent();
     assertThat(at(1, "condition").linked()).isPresent();
-    assertThat(tree(0).additions()).hasSize(1);
-    assertThat(tree(1).additions()).hasSize(1);
+    assertThat(tree(0).additions()).hasSize(2);
+    assertThat(tree(1).additions()).hasSize(2);
   }
 
   @Test

@@ -1,0 +1,201 @@
+package org.openfitnessframework.off.checks.interoperability.dataset.internal;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import org.jspecify.annotations.Nullable;
+import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
+
+/**
+ * An element of the data while objects are read. The reader of a format fills in what the current
+ * object has here; the counters are the same for all formats.
+ */
+class Slot {
+
+  /** Stands for a reference system that is not recognised. Sorts after all codes. */
+  static final int UNKNOWN_SYSTEM = Integer.MAX_VALUE;
+
+  // what the description needs from it
+  private final List<Element> explanations = new ArrayList<>();
+  private final List<Value> nullRules = new ArrayList<>();
+  private boolean keepsText;
+  private boolean keepsLinks;
+  private boolean geometryExpected;
+
+  // what the current object has
+  private boolean value;
+  private boolean reason;
+  private final List<String> texts = new ArrayList<>();
+  private final List<String> links = new ArrayList<>();
+  private final Set<GeometryType> geometries = EnumSet.noneOf(GeometryType.class);
+  private final Set<Integer> systems = new TreeSet<>();
+
+  // all objects so far
+  private boolean found;
+  private long withValue;
+  private long withReason;
+  private final Map<GeometryType, Long> byGeometry = new EnumMap<>(GeometryType.class);
+  private final Map<Integer, Long> bySystem = new TreeMap<>();
+
+  void explain(Element element) {
+    if (!explanations.contains(element)) {
+      explanations.add(element);
+    }
+  }
+
+  List<Element> explanations() {
+    return explanations;
+  }
+
+  /** The element is the whole of a value that the description defines. */
+  void isWholeOf(Value whole) {
+    if (!whole.element().nullValues().isEmpty()) {
+      nullRules.add(whole);
+    }
+  }
+
+  void keepText() {
+    keepsText = true;
+  }
+
+  boolean keepsText() {
+    return keepsText;
+  }
+
+  void keepLinks() {
+    keepsLinks = true;
+  }
+
+  boolean keepsLinks() {
+    return keepsLinks;
+  }
+
+  void expectGeometry() {
+    geometryExpected = true;
+  }
+
+  boolean geometryExpected() {
+    return geometryExpected;
+  }
+
+  /** Forgets the last object. */
+  void clear() {
+    value = false;
+    reason = false;
+    texts.clear();
+    links.clear();
+    geometries.clear();
+    systems.clear();
+  }
+
+  void markFound() {
+    found = true;
+  }
+
+  boolean isFound() {
+    return found;
+  }
+
+  void markValue() {
+    value = true;
+  }
+
+  void markReason() {
+    reason = true;
+  }
+
+  void addText(String text) {
+    if (!texts.contains(text)) {
+      texts.add(text);
+    }
+  }
+
+  void addLink(String key) {
+    links.add(key);
+  }
+
+  void addGeometry(GeometryType type, Set<Integer> inSystems) {
+    geometries.add(type);
+    systems.addAll(inSystems);
+  }
+
+  List<String> texts() {
+    return texts;
+  }
+
+  List<String> links() {
+    return links;
+  }
+
+  /** What the object has here, without any rule of the model. */
+  Presence rawPresence() {
+    return value ? Presence.WITH_VALUE : withoutValue();
+  }
+
+  private Presence withoutValue() {
+    return reason ? Presence.EMPTY_WITH_REASON : Presence.EMPTY;
+  }
+
+  /** What the object has here if the values that a model lists as nothing are empty. */
+  Presence presence(List<Value> rules) {
+    if (!value || rules.isEmpty() || texts.isEmpty()) {
+      return rawPresence();
+    }
+    Presence result = withoutValue();
+    for (String text : texts) {
+      Presence one = Presence.WITH_VALUE;
+      for (Value rule : rules) {
+        one = weaker(one, rule.presenceOf(text));
+      }
+      if (one == Presence.WITH_VALUE) {
+        return one;
+      }
+      if (one == Presence.EMPTY_WITH_REASON) {
+        result = one;
+      }
+    }
+    return result;
+  }
+
+  private static Presence weaker(Presence a, Presence b) {
+    if (a == Presence.WITH_VALUE) {
+      return b;
+    }
+    return b == Presence.EMPTY_WITH_REASON ? b : a;
+  }
+
+  /** Counts the current object. */
+  void count() {
+    switch (presence(nullRules)) {
+      case WITH_VALUE -> withValue++;
+      case EMPTY_WITH_REASON -> withReason++;
+      case EMPTY -> {}
+    }
+    geometries.forEach(type -> byGeometry.merge(type, 1L, Long::sum));
+    systems.forEach(system -> bySystem.merge(system, 1L, Long::sum));
+  }
+
+  ElementView view(String name, @Nullable String container, long objects, List<String> nested) {
+    return new ElementView(
+        name,
+        Optional.ofNullable(container),
+        found,
+        explanations,
+        new Counts(withValue, withReason, objects - withValue - withReason),
+        byGeometry,
+        bySystem.entrySet().stream()
+            .map(e ->
+                new SystemCount(
+                    e.getKey() == UNKNOWN_SYSTEM ? OptionalInt.empty() : OptionalInt.of(e.getKey()),
+                    e.getValue()))
+            .toList(),
+        nested);
+  }
+}

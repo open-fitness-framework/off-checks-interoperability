@@ -43,4 +43,38 @@ public record CodeList(List<Code> codes, Optional<String> vocabulary) {
   public boolean onlyReferred() {
     return codes.isEmpty() && vocabulary.isPresent();
   }
+
+  /**
+   * The code that a value of the data is without any mapping: exactly a listed code, or, if the
+   * codes are only referred to, an address in the vocabulary.
+   *
+   * @param value the value
+   * @return the code, empty if the value is none
+   */
+  public Optional<String> find(String value) {
+    boolean known =
+        onlyReferred()
+            ? value.startsWith(base()) && value.length() > base().length()
+            : codes.stream().anyMatch(c -> c.value().equals(value));
+    return known ? Optional.of(value) : Optional.empty();
+  }
+
+  /**
+   * Whether the model explains a code.
+   *
+   * @param value the code, or the part after the address of the vocabulary
+   * @return {@code true} if it has a title or an explanation
+   */
+  public boolean explains(String value) {
+    return codes.stream()
+        .anyMatch(c ->
+            c.explained()
+                && (c.value().equals(value)
+                    || (vocabulary.isPresent() && c.value().equals(base() + value))));
+  }
+
+  private String base() {
+    String address = vocabulary.orElse("");
+    return address.endsWith("/") ? address : address + "/";
+  }
 }

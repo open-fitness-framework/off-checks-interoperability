@@ -1,0 +1,449 @@
+package org.openfitnessframework.off.checks.interoperability.dataset.internal;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+import org.openfitnessframework.off.checks.interoperability.description.internal.Dataset;
+import org.openfitnessframework.off.checks.interoperability.description.internal.DescriptionReader;
+import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
+import org.openfitnessframework.off.checks.interoperability.description.internal.Kind;
+import org.openfitnessframework.off.checks.interoperability.description.internal.Location;
+import org.openfitnessframework.off.checks.interoperability.description.internal.ObjectType;
+import org.openfitnessframework.off.checks.interoperability.evidence.internal.Part;
+import org.openfitnessframework.off.core.json.JsonPointer;
+
+/**
+ * Reads one dataset: ties its description to the data, collects linked values, counts. For one run
+ * and one thread. A file that fails is left out from then on, so that the errors of all others are
+ * still found.
+ */
+final class Reading implements AutoCloseable {
+
+  /** The most described objects of a dataset. */
+  static final int MAX_OBJECTS = 100_000;
+
+  /** Room for the places inside one property of the description. */
+  private static final int SPOTS = 10;
+
+  /** An object type of the description with its values. */
+  private record Described(
+      ObjectType description, @Nullable TypeReading reading, List<Value> values) {}
+
+  /** A place in the description that names an object type of a file. */
+  private record Named(String file, TypeReading type, DataErrors.Spot spot) {}
+
+  private final Path snapshot;
+  private final Dataset dataset;
+  private final DataErrors errors;
+  private final String descriptionFile;
+  private final Map<String, Optional<DataFile>> files = new LinkedHashMap<>();
+  private final List<Described> described = new ArrayList<>();
+  private final List<Named> named = new ArrayList<>();
+  private final List<Links> links = new ArrayList<>();
+  private int order;
+  private boolean tooMany;
+
+  Reading(Path snapshot, Dataset dataset, DataErrors errors) {
+    this.snapshot = snapshot;
+    this.dataset = dataset;
+    this.errors = errors;
+    this.descriptionFile = in(DescriptionReader.FILE_NAME);
+  }
+
+  private String in(String name) {
+    return dataset.path().equals(".") ? name : dataset.path() + "/" + name;
+  }
+
+  /** What is done with one file. */
+  private interface Step<T> {
+    @Nullable T run(DataFile file) throws StopReading, InterruptedException;
+  }
+
+  /** Works with a file; after an error the file is closed and left out. */
+  private <T> @Nullable T with(String name, Step<T> step) throws InterruptedException {
+    Optional<DataFile> file = files.get(name);
+    if (file == null) {
+      file = open(name);
+      files.put(name, file);
+    }
+    if (file.isEmpty()) {
+      return null;
+    }
+    try {
+      return step.run(file.get());
+    } catch (StopReading e) {
+      tooMany |= e.rule() == DataRule.TOO_MANY;
+      errors.add(name, e);
+      file.get().close();
+      files.put(name, Optional.empty());
+      return null;
+    }
+  }
+
+  private Optional<DataFile> open(String name) throws InterruptedException {
+    try {
+      return Optional.of(Formats.open(snapshot.resolve(name), name, dataset.namespaces()));
+    } catch (StopReading e) {
+      errors.add(name, e);
+      return Optional.empty();
+    }
+  }
+
+  private DataErrors.Spot spot(int number, String... tokens) {
+    StringBuilder pointer = new StringBuilder();
+    for (String token : tokens) {
+      pointer.append('/').append(JsonPointer.escape(token));
+    }
+    return new DataErrors.Spot(descriptionFile, number, pointer.toString());
+  }
+
+  /** Ties every name and path of the description to the data. */
+  void bind() throws InterruptedException {
+    for (int i = 0; i < dataset.objectTypes().size(); i++) {
+      ObjectType type = dataset.objectTypes().get(i);
+      String number = Integer.toString(i);
+      TypeReading reading =
+          type(type.file(), type.source(), spot(order++, "objectTypes", number, "source"));
+      List<Value> values = new ArrayList<>();
+      described.add(new Described(type, reading, values));
+      Map<List<String>, Element> elements = new HashMap<>();
+      type.model().ifPresent(m -> index(m.elements(), elements));
+      for (Map.Entry<List<String>, Location> e : type.locations().entrySet()) {
+        Element element = Objects.requireNonNull(elements.get(e.getKey()));
+        Value value = located(number, reading, element, e.getValue());
+        if (value != null) {
+          values.add(value);
+        }
+      }
+      for (Element addition : type.additions()) {
+        DataErrors.Spot at = spot(order++, "objectTypes", number, "additions", addition.name());
+        Slot slot = reading == null ? null : reading.find(addition.name(), errors, at);
+        if (reading != null && slot != null) {
+          explain(reading, slot, addition);
+          values.add(new Value(addition, true, List.of(slot), "", Map.of(), null));
+        }
+      }
+    }
+  }
+
+  private static void index(List<Element> elements, Map<List<String>, Element> all) {
+    for (Element element : elements) {
+      all.put(element.path(), element);
+      index(element.parts(), all);
+    }
+  }
+
+  private @Nullable TypeReading type(String file, String source, DataErrors.Spot spot)
+      throws InterruptedException {
+    TypeReading type = with(file, f -> f.type(source, errors, spot));
+    if (type != null) {
+      named.add(new Named(file, type, spot));
+    }
+    return type;
+  }
+
+  private static void explain(TypeReading type, Slot slot, Element element) {
+    slot.explain(element);
+    Slot container = type.containerOf(slot);
+    if (container != null) {
+      container.explain(element);
+    }
+  }
+
+  /** A property of the model with its place; {@code null} if it has none or after an error. */
+  private @Nullable Value located(
+      String number, @Nullable TypeReading owner, Element element, Location location)
+      throws InterruptedException {
+    String[] at = {"objectTypes", number, "properties", String.join("/", element.path())};
+    int first = order;
+    order += SPOTS;
+    TypeReading holder = owner;
+    LinkedValues linked = null;
+    if (location.linked().isPresent()) {
+      Location.Linked link = location.linked().get();
+      holder =
+          type(link.file(), link.source(), spot(first + SPOTS - 2, with(at, "linked", "source")));
+      if (holder != null) {
+        DataErrors.Spot via = spot(first + SPOTS - 1, with(at, "linked", "via"));
+        Slot slot = holder.find(link.via(), errors, via);
+        if (slot != null) {
+          explain(holder, slot, element);
+          linked = new LinkedValues(links(holder, slot), element.kind() == Kind.CODE);
+        }
+      }
+    }
+    if (holder == null) {
+      return null;
+    }
+    List<Slot> parts = new ArrayList<>();
+    for (int i = 0; i < location.from().size(); i++) {
+      String[] from =
+          location.from().size() == 1 ? with(at, "from") : with(at, "from", Integer.toString(i));
+      Slot slot = holder.find(location.from().get(i), errors, spot(first + i, from));
+      if (slot != null) {
+        explain(holder, slot, element);
+        parts.add(slot);
+      }
+    }
+    if (parts.isEmpty()
+        || parts.size() < location.from().size()
+        || (location.linked().isPresent() && linked == null)) {
+      return null;
+    }
+    Value value =
+        new Value(element, false, parts, location.separator().orElse(""), location.codes(), linked);
+    if (linked != null) {
+      linked.links().add(value);
+    }
+    return value;
+  }
+
+  private static String[] with(String[] tokens, String... more) {
+    String[] all = Arrays.copyOf(tokens, tokens.length + more.length);
+    System.arraycopy(more, 0, all, tokens.length, more.length);
+    return all;
+  }
+
+  private Links links(TypeReading holder, Slot via) {
+    for (Links known : links) {
+      if (known.isThrough(holder, via)) {
+        return known;
+      }
+    }
+    Links added = new Links(holder, via);
+    links.add(added);
+    return added;
+  }
+
+  /** Reads the objects of some types, file by file, until there are too many. */
+  private void scan(
+      Collection<String> names, Collection<TypeReading> types, DataFile.Objects objects)
+      throws InterruptedException {
+    Map<String, Set<TypeReading>> byFile = new LinkedHashMap<>();
+    names.forEach(name -> byFile.put(name, new LinkedHashSet<>()));
+    for (TypeReading type : types) {
+      byFile.computeIfAbsent(type.file(), f -> new LinkedHashSet<>()).add(type);
+    }
+    for (Map.Entry<String, Set<TypeReading>> e : byFile.entrySet()) {
+      if (tooMany) {
+        return;
+      }
+      with(
+          e.getKey(),
+          file -> {
+            file.scan(e.getValue(), objects);
+            return file;
+          });
+    }
+  }
+
+  /** Stops at the first object too many, whatever its file and type. */
+  private static final class Limited implements DataFile.Objects {
+    private final DataFile.Objects objects;
+    private int count;
+
+    Limited(DataFile.Objects objects) {
+      this.objects = objects;
+    }
+
+    @Override
+    public void object(TypeReading type, Part.Address address, @Nullable String key)
+        throws StopReading {
+      if (++count > MAX_OBJECTS) {
+        throw new StopReading(DataRule.TOO_MANY, 0, 0);
+      }
+      objects.object(type, address, key);
+    }
+  }
+
+  /** Collects what linked objects hold. */
+  void link() throws InterruptedException {
+    Map<TypeReading, List<Links>> byHolder = new LinkedHashMap<>();
+    for (Links link : links) {
+      byHolder.computeIfAbsent(link.holder(), h -> new ArrayList<>()).add(link);
+    }
+    scan(
+        List.of(),
+        byHolder.keySet(),
+        new Limited((type, address, key) -> {
+          for (Links link : byHolder.getOrDefault(type, List.of())) {
+            link.read();
+          }
+        }));
+  }
+
+  /** Counts objects and values. */
+  void count() throws InterruptedException {
+    Map<TypeReading, List<Value>> values = new LinkedHashMap<>();
+    for (Described d : described) {
+      if (d.reading() != null) {
+        values.put(d.reading(), d.values());
+      }
+    }
+    for (Named name : named) {
+      values.putIfAbsent(name.type(), List.of());
+    }
+    // also files without a known object type, so that their errors are found
+    scan(
+        List.copyOf(files.keySet()),
+        values.keySet(),
+        new Limited((type, address, key) -> {
+          type.countObject();
+          for (Slot slot : type.current()) {
+            slot.count();
+          }
+          for (Value value : values.getOrDefault(type, List.of())) {
+            value.count(type, address, key);
+          }
+        }));
+    if (tooMany) {
+      return;
+    }
+    for (Named name : named) {
+      DataRule rule = with(name.file(), f -> f.missing(name.type()));
+      if (rule != null) {
+        errors.add(rule, name.spot(), Part.name(name.type().source()));
+      }
+    }
+  }
+
+  /** The view after counting without errors. */
+  DatasetView view(List<String> snapshotFiles) throws InterruptedException {
+    List<Hint> hints = new ArrayList<>();
+    Optional<String> none = Optional.empty();
+    OptionalLong unknown = OptionalLong.empty();
+    for (String file : notDescribed(snapshotFiles)) {
+      hints.add(new Hint(Hint.Code.FILE_NOT_DESCRIBED, file, none, none, unknown));
+    }
+    for (String file : List.copyOf(files.keySet())) {
+      List<DataFile.Undescribed> types = with(file, DataFile::undescribed);
+      for (DataFile.Undescribed type : types == null ? List.<DataFile.Undescribed>of() : types) {
+        hints.add(
+            new Hint(
+                Hint.Code.OBJECT_TYPE_NOT_DESCRIBED,
+                file,
+                Optional.of(type.name()),
+                none,
+                type.objects()));
+      }
+    }
+    Set<TypeReading> seen = new HashSet<>();
+    for (Named name : named) {
+      if (seen.add(name.type())) {
+        for (String path : name.type().neverFound()) {
+          hints.add(
+              new Hint(
+                  Hint.Code.PATH_NEVER_FOUND,
+                  name.file(),
+                  Optional.of(name.type().source()),
+                  Optional.of(path),
+                  unknown));
+        }
+      }
+    }
+    List<ObjectTypeView> types = new ArrayList<>();
+    for (Described d : described) {
+      TypeReading reading = Objects.requireNonNull(d.reading());
+      for (Value value : d.values()) {
+        if (value.ambiguous() > 0) {
+          hints.add(
+              new Hint(
+                  Hint.Code.LINK_AMBIGUOUS,
+                  reading.file(),
+                  Optional.of(reading.source()),
+                  Optional.of(value.name()),
+                  OptionalLong.of(value.ambiguous())));
+        }
+      }
+      types.add(
+          new ObjectTypeView(
+              d.description(),
+              reading.objects(),
+              reading.elements(),
+              d.values().stream().map(v -> v.view(reading.objects())).toList()));
+    }
+    return new DatasetView(dataset, types, hints, snapshot);
+  }
+
+  private List<String> notDescribed(List<String> snapshotFiles) {
+    Set<String> known = new HashSet<>(files.keySet());
+    known.add(descriptionFile);
+    dataset.objectTypes().forEach(t -> t.modelFile().ifPresent(known::add));
+    String folder = in("");
+    return snapshotFiles.stream()
+        .filter(f -> f.startsWith(folder) && !known.contains(f))
+        .sorted()
+        .toList();
+  }
+
+  /** Hands over the identifier of every object of a type. */
+  void identifiers(int typeNumber, int valueNumber, IdentifierVisitor visitor)
+      throws InterruptedException, IOException {
+    Described owner = described.get(typeNumber);
+    TypeReading type = owner.reading();
+    if (type == null || valueNumber >= owner.values().size()) {
+      return;
+    }
+    Value value = owner.values().get(valueNumber);
+    LinkedValues linked = value.linked();
+    if (linked == null) {
+      scan(
+          List.of(),
+          List.of(type),
+          (t, address, key) -> {
+            Value.Outcome outcome = value.read();
+            visitor.identifier(address, outcome.presence(), outcome.texts());
+          });
+      return;
+    }
+    link();
+    // an object without a value is known now; the values come with the linked objects, which are
+    // read again, so that no list of them is kept
+    Map<Integer, List<Part.Address>> waiting = new HashMap<>();
+    scan(
+        List.of(),
+        List.of(type),
+        (t, address, key) -> {
+          Value.Outcome outcome = linked.of(key);
+          if (outcome.presence() == Presence.WITH_VALUE) {
+            waiting.computeIfAbsent(linked.links().find(key), n -> new ArrayList<>(1)).add(address);
+          } else {
+            visitor.identifier(address, outcome.presence(), List.of());
+          }
+        });
+    scan(
+        List.of(),
+        List.of(linked.links().holder()),
+        (t, address, key) -> {
+          Value.Outcome outcome = value.read();
+          if (outcome.presence() == Presence.WITH_VALUE) {
+            for (String target : linked.links().keys()) {
+              List<Part.Address> targets = waiting.remove(linked.links().find(target));
+              if (targets != null) {
+                for (Part.Address a : targets) {
+                  visitor.identifier(a, outcome.presence(), outcome.texts());
+                }
+              }
+            }
+          }
+        });
+  }
+
+  @Override
+  public void close() {
+    files.values().forEach(f -> f.ifPresent(DataFile::close));
+  }
+}
