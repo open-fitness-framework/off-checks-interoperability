@@ -67,6 +67,8 @@ For GML, declare the prefixes and write paths with `/`, starting at the object:
 "street": { "from": "pt:address/pt:Address/pt:street" }
 ```
 
+An attribute comes last and has an `@`, for example `@gml:id`. The prefixes in your data may differ; only the addresses they stand for must be the same.
+
 The full example describes parks and trees once in GML and once as a GeoPackage, with the same two models: [`artifacts/examples/parks-and-trees`](../artifacts/examples/parks-and-trees). Copy its folder `models` next to each description to use it. An editor that knows JSON Schema can help you while writing, with [`dataset-description-0.1.json`](../artifacts/schemas/dataset-description-0.1.json).
 
 ## Write a model
@@ -88,6 +90,8 @@ Everything has to be in the file: `$ref` is not allowed. Other members of JSON S
 ## Limits
 
 1 MiB per file, 200 object types in a dataset, 1,000 properties in an object type (with nested ones and additions), 10 levels of nested properties, 10,000 codes in a property, 10,000 characters in a title or description.
+
+The data may be a GeoPackage or GML 3.2, recognised by its content. In version 0.1 a dataset has at most 100,000 described objects, including linked ones, 1,000 elements in an object type and 10,000 different codes in an element.
 
 ## When something is wrong
 
@@ -117,3 +121,20 @@ A check then gives no value but `DESCRIPTION_INVALID`, and its evidence lists up
 | `MODEL_INVALID` | Correct the model file or the addition as the message says. |
 | `REFERENCE_NOT_ALLOWED` | Copy what `$ref` points to into the file. |
 | `LIMIT_EXCEEDED` | Stay within the limit that the message names, for example with two datasets instead of one. |
+| `SOURCE_NOT_FOUND` | Use the name of a table, or of the object's element in GML, exactly as in the data. A table must be listed in `gpkg_contents`. |
+| `SOURCE_IS_VIEW` | Name the table itself, not a view of it. |
+| `COLUMN_NOT_FOUND` | Use the name of a column, including upper and lower case. |
+| `PATH_INVALID` | Write a path as in the example for GML, with a prefix on every name. |
+| `PREFIX_UNKNOWN` | Declare the prefix in `namespaces`. |
+
+If a data file itself cannot be used, the answer is `DATASET_UNREADABLE` instead, with all errors of data and description:
+
+| Code | What to do |
+|---|---|
+| `FORMAT_NOT_SUPPORTED` | Hand over a GeoPackage or GML 3.2. |
+| `FILE_UNREADABLE` | Export the file again; it is damaged, incomplete, or XML with an error or a document type declaration. |
+| `TOO_MANY_OBJECTS` | Hand over a smaller part of your data. |
+
+## Hints
+
+Hints change no result. `FILE_NOT_DESCRIBED` and `OBJECT_TYPE_NOT_DESCRIBED` name what the description leaves out. `PATH_NEVER_FOUND` names a GML path that no object has: correct it if it is a typing error. `LINK_AMBIGUOUS` counts objects to which several linked objects give different values; these count as empty.

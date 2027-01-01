@@ -86,3 +86,10 @@ At the load from the spec (100,000 objects with 10 elements):
 - **Decision:** read GML twice if there are linked values | **Simpler alternative:** one pass that keeps all objects | **Why not enough:** memory (AC-29) (2027-01-01)
 - **Decision:** limits of our own where AC-27 has none: 1,000 other nested names per object type, 1,000 undescribed object types per GML file, 1,000,000 links, 16 MiB of needed text per object; codes above 1,000 characters are shortened in the view but told apart | **Simpler alternative:** no limit | **Why not enough:** a hostile file could fill the memory (AC-25 to AC-27) (2027-01-01)
 - **Decision:** text of only spaces is empty in both formats | **Simpler alternative:** only the empty text in a column | **Why not enough:** the same data would give other numbers in GML (AC-14, AC-22) (2027-01-01)
+
+## Implementation
+Built as planned. Notes:
+- A `nilReason` on a GML property also explains why the nested elements in it are empty.
+- After `TOO_MANY_OBJECTS`, the remaining files are not read, so their errors are not listed.
+- A table that `gpkg_contents` does not list gives `SOURCE_NOT_FOUND`; a virtual table gives `SOURCE_IS_VIEW`.
+- A GML path that no object has is an element with the number 0 and a hint, not an error.

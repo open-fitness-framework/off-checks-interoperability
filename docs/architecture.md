@@ -29,7 +29,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  identifier["identifier (planned)"] --> dataset["dataset (planned)"]
+  identifier["identifier (planned)"] --> dataset["dataset"]
   reference["reference (planned)"] --> dataset
   documentation["documentation (planned)"] --> dataset
   crossing["crossing (planned)"] --> dataset
@@ -38,6 +38,7 @@ flowchart TD
   reference --> evidence
   documentation --> evidence
   crossing --> evidence
+  dataset --> evidence
   description --> evidence
 ```
 
@@ -46,12 +47,12 @@ An arrow means "may depend on". A dependency that is not drawn is not allowed; c
 | Building block | Path below `src/main/java/…/checks/interoperability/` | Responsible for | Public part |
 |---|---|---|---|
 | description | `description/internal/` | finding, reading and checking dataset descriptions and model files; the view of them; the result of a check when one is invalid | none outside the plug-in |
-| dataset (planned) | `dataset/` | one view of objects, properties, reference system and line ends, whatever the format | none outside the plug-in |
+| dataset | `dataset/internal/` | one view of object types, elements, values, codes and reference systems, whatever the format; the result of a check when a dataset cannot be read. Planned: line ends (PROJ-11) | none outside the plug-in |
 | identifier, reference, documentation, crossing (planned) | one folder each | the checks | the `Check` classes |
 | evidence | `evidence/internal/` | the evidence file of a check, with groups, limits and places; the limits in the check configuration | none outside the plug-in |
 
 **Rules:**
-- Only `dataset` knows formats. No other block mentions GeoPackage, SQLite or GML.
+- Only `dataset` opens data files and knows formats. No other block mentions GeoPackage, SQLite or GML ([record](decisions/PROJ-5-data-only-through-one-view.md)).
 - No block contains a name from a data model (`docs/stack.md`).
 - Only `description` reads dataset descriptions and model files ([record](decisions/PROJ-4-descriptions-only-through-the-reader.md)).
 - Only `evidence` writes evidence, and it accepts no values from the data ([record](decisions/PROJ-3-evidence-only-through-the-writer.md)).
@@ -67,7 +68,7 @@ No state. Input and output belong to the job of the OFE.
 | What | Where | Owner (writes) | Read by |
 |---|---|---|---|
 | dataset descriptions and model files | snapshot of the job, read-only | data provider | `description` |
-| data files (planned) | snapshot of the job, read-only | data provider | `dataset` |
+| data files | snapshot of the job, read-only | data provider | `dataset` |
 | pinned artifacts: list of crossings, shared classes (planned) | `artifacts/` here, artifact directory of the OFE | this repository | `crossing` |
 | evidence (`evidence.json`) | output directory of the check | `evidence` | OFE |
 
@@ -89,12 +90,13 @@ No state. Input and output belong to the job of the OFE.
 |---|---|---|---|
 | `off-engine-spi` | library, provided by the OFE | every check | the contract of a check |
 | `off-core` | library, provided by the OFE | every block | data model, strict JSON, digests |
-| `sqlite-jdbc` (planned) | library, provided by the OFE, not promised by its interface | `dataset` | reading GeoPackage |
+| `sqlite-jdbc` | library, provided by the OFE, not promised by its interface | `dataset` | reading GeoPackage |
 
 ## 6. Cross-cutting
 
 - **Errors:** a check that cannot measure gives no value and a fixed code as limitation; never a stack trace or a value from the data.
 - **Invalid descriptions:** every check gives no value, `DESCRIPTION_INVALID` and the list of errors in its evidence.
+- **Unreadable datasets:** every check gives no value, `DATASET_UNREADABLE` and the errors. If only names in the description do not match the data, it is `DESCRIPTION_INVALID`.
 - **Logging:** none; checks report through results and evidence.
 - **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
 - **Configuration:** only limits of the evidence (`maxGroups`, `maxOccurrencesPerGroup`), through the OFE's check configuration. Anything else in it gives no value and `CHECK_CONFIGURATION_INVALID`.
@@ -107,6 +109,7 @@ Not a service. See [operations.md](operations.md).
 
 ## 8. Decisions
 
+- [PROJ-5: data only through one view](decisions/PROJ-5-data-only-through-one-view.md)
 - [PROJ-4: dataset descriptions only through the reader, with one answer to an invalid one](decisions/PROJ-4-descriptions-only-through-the-reader.md)
 - [PROJ-3: evidence only through the writer](decisions/PROJ-3-evidence-only-through-the-writer.md)
 
@@ -116,4 +119,4 @@ Stack choices: [stack.md](stack.md). Operations choices: [operations.md](operati
 
 | Debt or risk | Where | Why accepted | Since |
 |---|---|---|---|
-| sqlite-jdbc comes from the OFE without a promise in its interface | `dataset` (planned) | bundling it does not work; `CommandLineIT` and `CheckRunnerIT` notice a change (`docs/stack.md`) | 2027-01-01 |
+| sqlite-jdbc comes from the OFE without a promise in its interface | `dataset` | bundling it does not work; `CommandLineIT` and `CheckRunnerIT` notice a change (`docs/stack.md`) | 2027-01-01 |

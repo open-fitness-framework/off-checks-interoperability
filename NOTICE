@@ -16,6 +16,10 @@ Changes:   adapted to this project; names, packages and rules were changed
 In the plug-in JAR, from the package org.openfitnessframework.off.checks.inspire.tn.evidence:
   org.openfitnessframework.off.checks.interoperability.evidence.internal
 
+In the plug-in JAR, from the package org.openfitnessframework.off.checks.inspire.tn.gml, the
+encoding, the guarded stream, the limits and the settings of the XML parser:
+  org.openfitnessframework.off.checks.interoperability.dataset.internal
+
 Only in the sources, from the packages org.openfitnessframework.off.checks.inspire.tn.plugin,
 org.openfitnessframework.off.checks.inspire.tn.e2e and org.example.ofe.sample:
   org.openfitnessframework.off.checks.interoperability.plugin
