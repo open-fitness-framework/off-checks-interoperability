@@ -10,6 +10,16 @@ The checks come with proposed fitness profiles for the goals of the revised INSP
 
 The checks compare your data with a small file next to it. [docs/dataset-description.md](docs/dataset-description.md) explains it, with an example.
 
+## Files from strangers
+
+Data and descriptions are treated as untrusted. The plug-in opens only the files that a description names, uses no network and starts no processes.
+
+- **GeoPackage** is opened read-only, without extensions, attached databases or trusted schema. Images and coordinates are not loaded.
+- **GML** is read as a stream. A document type declaration is refused, and no address in the file is opened.
+- **Limits:** 100,000 described objects per dataset; 1,000 elements per object type, and in GML 1,000 more nested names; 10,000 different codes per element; 1,000,000 links; 1,000 object types without description in a GML file; 16 MiB per text and for the needed texts of an object; in GML 100 levels, 100 attributes per element and 1,000 characters per name.
+
+Above a limit, a check gives no value and names the limit. Messages never contain values from the data.
+
 ## Build
 
 Java 21 or later:
