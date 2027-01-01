@@ -8,7 +8,7 @@ The checks come with proposed fitness profiles for the goals of the revised INSP
 
 ## Describe your data
 
-The checks compare your data with a small file next to it. [docs/dataset-description.md](docs/dataset-description.md) explains it, with an example.
+The checks compare your data with a small file next to it. [docs/dataset-description.md](docs/dataset-description.md) explains it, with an example. For roads there is a small common model with finished descriptions for INSPIRE data: [docs/road-core-model.md](docs/road-core-model.md).
 
 ## Files from strangers
 

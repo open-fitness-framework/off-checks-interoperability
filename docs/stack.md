@@ -24,7 +24,7 @@
 
 **Names**
 - Coordinates `org.open-fitness-framework:off-checks-interoperability`, base package `org.openfitnessframework.off.checks.interoperability`.
-- One subpackage per concern: `…description` (dataset description), `…dataset` (reading GeoPackage and GML behind one interface), `…identifier`, `…reference`, `…documentation`, `…crossing`, `…evidence`. Only the `Check` classes are public; the rest is in `.internal` packages.
+- One subpackage per concern: `…description` (dataset description), `…dataset` (reading GeoPackage and GML behind one interface), `…identifier`, `…reference`, `…documentation`, `…completeness`, `…crossing`, `…evidence`. Only the `Check` classes are public; the rest is in `.internal` packages.
 
 **Rules**
 - **Checks know no data model.** No name of a feature type, property, code or theme appears in main code or in a definition. Everything dataset-specific comes from the dataset description, everything purpose-specific from parameters and pinned artifacts.
