@@ -2,6 +2,7 @@ package org.openfitnessframework.off.checks.interoperability.plugin;
 
 import java.util.Set;
 import org.openfitnessframework.off.core.model.ArtifactRef;
+import org.openfitnessframework.off.core.model.Digest;
 
 /**
  * The definition {@code ArtifactRef}s of this plug-in, pinned (PROJ-3 AC-13). A feature that adds a
@@ -14,5 +15,33 @@ public final class PinnedDefinitions {
   private PinnedDefinitions() {}
 
   /** The pinned definitions of the main JAR. */
-  public static final Set<ArtifactRef> MAIN = Set.of();
+  public static final Set<ArtifactRef> MAIN =
+      Set.of(
+          pin(
+              "code-documentation/0.1",
+              "317c92d5ee530e2a8c7ba6cd2597bda8f159286be14f185d5341d50463d4a350"),
+          pin(
+              "element-documentation/0.1",
+              "f8ab79c770497e9d6296cf25bc4645c874f4b02ccfa0b573c7efc1656ddb6f94"),
+          pin(
+              "key-element-documentation/0.1",
+              "fd2a12570d112315798f6d4ce7eed1b371e9787fb731959a1a8998aa8f14e4de"));
+
+  /**
+   * A pinned definition.
+   *
+   * @param name its name without version
+   * @return the reference
+   */
+  public static ArtifactRef named(String name) {
+    return MAIN.stream()
+        .filter(r -> r.id().startsWith("https://open-fitness-framework.org/defs/" + name + "/"))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  private static ArtifactRef pin(String name, String sha256) {
+    return new ArtifactRef(
+        "https://open-fitness-framework.org/defs/" + name, new Digest("sha-256", sha256));
+  }
 }

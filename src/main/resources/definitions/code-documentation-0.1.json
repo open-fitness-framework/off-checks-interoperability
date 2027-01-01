@@ -1,0 +1,33 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://open-fitness-framework.org/defs/code-documentation/0.1",
+  "version": "0.1",
+  "kind": "measurement",
+  "name": "Documentation of codes in use",
+  "assessedProperty": "https://open-fitness-framework.org/properties/code-documentation",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "Share of the different codes in use that the dataset description explains. INPUT: a folder with one or more datasets. Each has a file dataset-description.json in the format https://open-fitness-framework.org/formats/dataset-description/0.1 and, if it names them, models in OGC Schemas 1.0. Only the data files that a description names are opened, as GeoPackage or GML 3.2, recognised by their content. No address is opened. All datasets are counted together. WHAT COUNTS: every different code that the objects have in an element with a list of codes (oneOf with const, enum or x-ogc-codelistUri), counted per object type and element, whether the list is in a model or in the additions. Codes are compared exactly, without spaces around them. A value that the model lists as standing for nothing (x-ogc-nullValues) is no code in use. A code that the list has but the data does not use does not count. EXPLAINED: a code is explained if it stands for a listed code, by itself or through codes in the description, and the title or the description of the listed code says more than the code. Texts are compared without case and without characters other than letters and digits. A text says nothing if no letter or digit is left, or if it equals the code in the data, the listed code or, for a description, the title. If only the address of a list is given, its codes are not explained, because nothing is fetched. VALUE: explainedCodes divided by codes, cut after 12 decimal places, without trailing zeros. 1 means all, 0 none. EVIDENCE: one JSON file with the counts, the gaps and the hints, grouped and with their number. Every code without explanation is a gap CODE_NOT_EXPLAINED with file, object type, element, the address of the first object that uses it, the number of objects, and the code itself as codeInUse. The sentence names the cause: no listed code is named for it, or the listed code has no explanation. A code on a linked object is reported at the object type it belongs to, with the name of the property in the model. A code has at most 50 characters: a longer one is cut at its end, an address (http:, https: or urn:) at its beginning, with … at the cut. Two codes that look the same after cutting stay two gaps. No other value from the data is written. Hints change no number: FILE_NOT_DESCRIBED, OBJECT_TYPE_NOT_DESCRIBED, PATH_NEVER_FOUND and LINK_AMBIGUOUS from reading. The check configuration may set maxGroups and maxOccurrencesPerGroup, which change only how much is listed. NOT SAID: whether an explanation is good, correct or understandable, in which language it is, whether an object has the right code, and whether the data is fit for a purpose.",
+  "indeterminateCases": [
+    "DESCRIPTION_INVALID: a description or a model is missing or not valid, or names something that the data does not have: inconclusive, no value. The evidence lists the errors.",
+    "DATASET_UNREADABLE: a data file cannot be read, has another format or exceeds a limit: inconclusive, no value. The evidence lists the errors.",
+    "NOTHING_TO_ASSESS: there is no code in use: inconclusive, no value; all details are \"0\".",
+    "CHECK_CONFIGURATION_INVALID: the check configuration has another member or a limit that is not a whole number from 1 to 10000: error, no value, no evidence."
+  ],
+  "valueType": "decimal",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0",
+    "maximum": "1"
+  },
+  "requiredDetails": {
+    "explainedCodes": "Number of different codes in use that are explained, counted per element, as an integer string.",
+    "codes": "Number of different codes in use, counted per element, as an integer string.",
+    "objectsWithExplainedCode": "Number of objects with an explained code, added up over the codes, as an integer string. An object with two codes counts twice.",
+    "objectsWithoutExplainedCode": "Number of objects with a code that is not explained, added up in the same way, as an integer string."
+  }
+}

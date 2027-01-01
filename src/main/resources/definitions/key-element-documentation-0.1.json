@@ -1,0 +1,33 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://open-fitness-framework.org/defs/key-element-documentation/0.1",
+  "version": "0.1",
+  "kind": "measurement",
+  "name": "Documentation of key elements",
+  "assessedProperty": "https://open-fitness-framework.org/properties/key-element-documentation",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "Share of the key elements of the datasets that the dataset description explains. INPUT: a folder with one or more datasets. Each has a file dataset-description.json in the format https://open-fitness-framework.org/formats/dataset-description/0.1 and, if it names them, models in OGC Schemas 1.0. Only the data files that a description names are opened, as GeoPackage or GML 3.2, recognised by their content. No address is opened. All datasets are counted together. WHAT COUNTS: every object type that the description names, every column or direct property of these object types that occurs in the data, and every place inside a property that the description names, also if no object has a value there. If the description names places inside a property, only these count and not the property around them. An object type that the description does not mention does not count. A property of a model that the data does not have does not count either. KEY ELEMENTS: object types; elements that the description does not mention; and elements that it uses for an identifier, a geometry, a relation to another object, a code, a number, a list or an object. Text, yes or no, dates and times are never key. An element that serves several purposes counts once, and is key if one of them is. EXPLAINED: an element is explained if the title or the description of its property in the model, or of its entry in the additions, says more than its name. All texts are compared without case and without characters other than letters and digits. A text says nothing if no letter or digit is left, or if it equals the name in the data (with or without path and prefix), the name in the model or, for a description, the title. A number that is no identifier, relation or code also needs a unit (x-ogc-unit); the unit 1 states that it has none. The fields of a value made of several fields, and the property that links a value on another object, are explained if the value is. Of several explanations the most complete one counts. VALUE: explainedKeyElements divided by keyElements; the details also have the numbers for all elements, cut after 12 decimal places, without trailing zeros. 1 means all, 0 none. EVIDENCE: one JSON file with the counts, the gaps and the hints, grouped and with their number. Every key element without explanation is exactly one gap with file, object type and element, with the first reason that applies: NOT_DESCRIBED (the description does not mention it), NO_EXPLANATION (no title or description), REPEATS_NAME (they only repeat a name), UNIT_MISSING. The sentence of a gap says whether the element is key. Hints change no number: LOOKS_LIKE_CODES for a text with at most 20 different values in at least 100 objects with a value, with the number of different values; PARTS_NOT_DESCRIBED for every innermost part with a value that the description leaves out although it names other parts of the same property, with the number of objects; FILE_NOT_DESCRIBED, OBJECT_TYPE_NOT_DESCRIBED, PATH_NEVER_FOUND and LINK_AMBIGUOUS from reading. No value from the data is written. The check configuration may set maxGroups and maxOccurrencesPerGroup, which change only how much is listed. NOT SAID: whether an explanation is good, correct or understandable, in which language it is, whether elements that a model requires are present, and whether the data is fit for a purpose.",
+  "indeterminateCases": [
+    "DESCRIPTION_INVALID: a description or a model is missing or not valid, or names something that the data does not have: inconclusive, no value. The evidence lists the errors.",
+    "DATASET_UNREADABLE: a data file cannot be read, has another format or exceeds a limit: inconclusive, no value. The evidence lists the errors.",
+    "NOTHING_TO_ASSESS: there is no key element: inconclusive, no value; all details are \"0\".",
+    "CHECK_CONFIGURATION_INVALID: the check configuration has another member or a limit that is not a whole number from 1 to 10000: error, no value, no evidence."
+  ],
+  "valueType": "decimal",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0",
+    "maximum": "1"
+  },
+  "requiredDetails": {
+    "explainedKeyElements": "Number of key elements that are explained, as an integer string.",
+    "keyElements": "Number of key elements, as an integer string.",
+    "explainedElements": "Number of all elements that are explained, as an integer string.",
+    "elements": "Number of all elements, as an integer string."
+  }
+}
