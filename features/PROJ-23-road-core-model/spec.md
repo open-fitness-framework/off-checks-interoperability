@@ -12,7 +12,7 @@ Three things that belong together:
 ## Dependencies
 - PROJ-3 (Plug-in wiring): evidence, harness with pinned artifacts, definition pins
 - PROJ-4 (Dataset description): model files, `properties`, composed and linked values, codes
-- PROJ-5 (Reading datasets): numbers of values per element (AC-13 there), linked values (AC-18). This feature adds two things to the view: the addresses of objects without a value, and `via` with several references in one object.
+- PROJ-5 (Reading datasets): numbers of values per element (AC-13 there), linked values (AC-18). This feature adds to the view the addresses of objects without a value, and to linked values the forms of references found in real data (AC-10, AC-22 to AC-25). It extends `linked` of the dataset description by `to` and by a list in `via`.
 
 ## User Stories
 - As someone who combines road data of two countries, I want both to have the same few elements with the same meaning, so that I can use them together without studying two models.
@@ -59,6 +59,11 @@ Three things that belong together:
 - [ ] AC-8: Given codes in the data, then the description maps them to the core: the plain values of 4.0 (`mainRoad`), and the addresses of 4.0 and 5.0, with `http` and with `https`.
 - [ ] AC-9: Given a small test dataset for each version with 5 road links and 4 road nodes, in which every property of AC-1 has a value for every object, when it is assessed with the description, then all properties are found and the check has the value 1. Both files are valid against the published INSPIRE schemas; the QA report shows the result.
 - [ ] AC-10: Given an object of a dataset that refers to several others with the property named in `via`, for example a road with many links, then each reference counts (PROJ-5 AC-18).
+- [ ] AC-22: Given a reference in GML (`xlink:href`), then the name it refers to is the text after the last `#`. Without `#` it is the value of the parameter `ID` if the reference is a web address that has one (in any case, decoded), and otherwise the whole text. So `#RoadLink_1`, `https://example.org/wfs?…&ID=RoadLink_1#RoadLink_1`, `https://example.org/wfs?…&ID=RoadLink_1` and `RoadLink_1` all name `RoadLink_1`. Nothing is opened. Objects are still looked for only in the file of the reference (PROJ-5); a reference whose part before `#` is the relative name of another file finds nothing.
+- [ ] AC-23: Given `linked`, then it may have `to`: the property of this object that the references name, as one name or path. Without `to` it is the `gml:id`, or for a GeoPackage the key column, as before. A name or path that does not exist is treated as in PROJ-5 AC-12.
+- [ ] AC-24: Given `linked`, then `via` may be a list of one to five names or paths. The references in all of them count; the same object found twice counts once. The descriptions of AC-6 name `net:NetworkReference` and `net:LinkReference` this way.
+- [ ] AC-25: Given references of a linked value that name no object of this object type, then the evidence of the check has the hint `REFERENCE_NOT_FOUND` with object type, property, their number and the address of the first object that has one. So a provider sees that the class is there but not connected. The value does not change.
+- [ ] AC-26: Given the test data of AC-9 for GML 4.0 in three more forms, made in the test, then all properties are found and the check has the value 1: references as full web addresses with `#`, with `net:LinkReference`; the same without `#`; and references that are only the local id of the INSPIRE identifier while the `gml:id` is another, with `to` in the description. The published JSON Schema and the guide of PROJ-4 explain `to` and the list in `via`.
 
 **The check** (`mandatory-element-completeness`, version 0.1)
 - [ ] AC-11: Given the definition, then its only parameter is `models`: a list of 1 to 20 model files, each as `{"id": "<its $id>", "digest": {"algorithm": "sha-256", "value": "…"}}`, no `id` twice. The engine hands them to the check as pinned artifacts. An artifact that is not a valid model file gives no value and the limitation `MODEL_UNUSABLE`.
@@ -82,12 +87,14 @@ Three things that belong together:
 - EC-1: Two tables with road links, both described with the road link model → both count.
 - EC-2: An object type with another model or only additions → ignored here.
 - EC-3: A road link with two road classes for different parts → `VALUE_AMBIGUOUS`.
-- EC-4: INSPIRE data that refers to links with another element than `NetworkReference`, for example `SimpleLinearReference` → the provider changes `via` in the description; the guide says how.
+- EC-4: INSPIRE data that refers to links with another element than `NetworkReference` or `LinkReference`, for example `SimpleLinearReference` → the provider changes `via` in the description; the guide says how.
 - EC-5: A road link that belongs to two roads with different numbers → no clear number; it is optional, so nothing changes.
 - EC-6: The same data column for start and end node → allowed (PROJ-4 EC-5), both have values.
 - EC-7: A provider removes a property from their copy of the model → it still counts as mandatory and is `ELEMENT_NOT_LOCATED`, with the hint `MODEL_DIFFERS`.
 - EC-8: The provider's copy of the model differs only in line ends → the same content, no hint.
 - EC-9: A named model without mandatory properties → contributes nothing. If this holds for all named models, `NOTHING_TO_ASSESS`.
+- EC-10: Two objects have the same value in the property named by `to` → both get the linked value.
+- EC-11: A reference that ends with `#` or is empty → names nothing and counts for the hint of AC-25.
 
 ## Load and limits
 - **Expected load:** up to 100,000 objects, as PROJ-5; two models with 7 mandatory elements.
@@ -114,8 +121,12 @@ Three things that belong together:
 - **A missing object type counts like the largest one** (2027-01-01): without it, a network without any nodes would reach 100 %.
 - **INSPIRE GML 4.0 and 5.0** (2027-01-01): every provider of harmonised data can start at once.
   - Rejected: only 4.0, because others would have to adapt the file themselves.
+- **References as they occur in real data** (2027-01-01): the Austrian road data refers with full web addresses and `LinkReference`, the Czech data with the local id alone. With `#` only, as in PROJ-5, neither would find a single road class, and harmonised data would look incomplete. The rule was tried on 7,624 and 1,000 real references and found all of them.
+  - Rejected: guess the property a reference names, because a wrong match is worse than none; `to` says it openly.
+  - Rejected: change PROJ-5, because it is finished and this feature extends links anyway.
 - **`fictitious` is not in the core** (2027-01-01), although it is mandatory in INSPIRE: it says how a line was drawn, which national models rarely record. The INSPIRE descriptions explain it as an addition.
 
 ## Accepted cost drivers
+- AC-22 to AC-26, references as in real data (notable): kept, because providers will try their own data after the webinar (2027-01-01).
 - AC-6 to AC-9, descriptions for two versions of INSPIRE GML (notable): kept, because harmonised data should have the easiest start (2027-01-01).
 - AC-3 and AC-4, codes from the registry with a comparison (notable): kept, because a wrong copy would change the meaning of the data (2027-01-01).
