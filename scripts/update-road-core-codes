@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Fetches the code lists of the road core model from the INSPIRE registry.
+
+Writes three things: the exports as they come (artifacts/codelists/inspire), the list with address,
+date and SHA-256 next to them, and the codes into the model files that are named below. Everything
+else in the model files stays as it is. Codes that are there already keep their order, new ones
+come last. Only for people: neither the build nor a check runs this.
+
+A published model never changes. If the registry has changed, give the models a new version first
+and name its folder in MODELS.
+
+Usage: scripts/update-road-core-codes
+"""
+
+import datetime
+import hashlib
+import json
+import pathlib
+import urllib.request
+
+ARTIFACTS = pathlib.Path(__file__).resolve().parent.parent / "artifacts"
+MODELS = ARTIFACTS / "models" / "road-core" / "0.1"
+EXPORTS = ARTIFACTS / "codelists" / "inspire"
+
+# code list: the model file and the property with its codes
+CODE_LISTS = {
+    "FunctionalRoadClassValue": ("road-link.json", "functionalRoadClass"),
+    "FormOfWayValue": ("road-link.json", "formOfWay"),
+    "FormOfRoadNodeValue": ("road-node.json", "formOfRoadNode"),
+}
+
+
+def fetch(address):
+    request = urllib.request.Request(address, headers={"User-Agent": "code-list-update/1.0"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return response.read()
+
+
+def codes(export):
+    """The entries of an export as codes of OGC Schemas."""
+    result = []
+    for item in json.loads(export)["codelist"]["containeditems"]:
+        entry = item["value"]
+        result.append(
+            {
+                "const": entry["id"],
+                "title": entry["label"]["text"],
+                "description": entry["definition"]["text"],
+            }
+        )
+    return result
+
+
+def in_order(new, old):
+    places = {code["const"]: place for place, code in enumerate(old)}
+    return sorted(new, key=lambda code: places.get(code["const"], len(places)))
+
+
+def write(file, value):
+    text = json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+    file.write_text(text, encoding="utf-8", newline="\n")
+
+
+def main():
+    # everything is fetched and read before the first file changes
+    fetched = {}
+    for name in CODE_LISTS:
+        address = f"https://inspire.ec.europa.eu/codelist/{name}/{name}.en.json"
+        export = fetch(address)
+        fetched[name] = (address, export, codes(export))
+
+    sources = json.loads((EXPORTS / "sources.json").read_text(encoding="utf-8"))
+    sources["exports"] = []
+    for name, (model, element) in CODE_LISTS.items():
+        address, export, new = fetched[name]
+        (EXPORTS / f"{name}.en.json").write_bytes(export)
+        sources["exports"].append(
+            {
+                "file": f"{name}.en.json",
+                "address": address,
+                "date": datetime.date.today().isoformat(),
+                "sha256": hashlib.sha256(export).hexdigest(),
+            }
+        )
+        file = MODELS / model
+        content = json.loads(file.read_text(encoding="utf-8"))
+        target = content["properties"][element]
+        target["oneOf"] = in_order(new, target.get("oneOf", []))
+        write(file, content)
+        print(f"{name}: {len(new)} codes")
+    write(EXPORTS / "sources.json", sources)
+
+
+if __name__ == "__main__":
+    main()
