@@ -44,11 +44,7 @@ Copy the model file into your folder, name it in `model`, and say where its prop
     }
   },
   "additions": {
-    "SPONSOR": {
-      "title": "Sponsor",
-      "description": "The person or club that paid for the tree.",
-      "type": "string"
-    }
+    "SPONSOR": { "title": "Sponsor", "description": "The person or club that paid for the tree.", "type": "string" }
   }
 }
 ```
@@ -75,7 +71,7 @@ The full example describes parks and trees once in GML and once as a GeoPackage,
 
 ## Write a model
 
-Model files use the open standard [OGC API – Features – Part 5 / Common – Part 3: Schemas 1.0](https://docs.ogc.org/is/23-058r2/23-058r2.html), which is JSON Schema with a few additions. One file explains one object type. See [`tree.json`](../artifacts/examples/parks-and-trees/models/tree.json). Required are `$schema`, `$id` (an address of your own; it is never opened), `"type": "object"`, and a `type` for every property except geometries. The checks also read:
+Model files use the open standard [OGC API – Features – Part 5 / Common – Part 3: Schemas 1.0](https://docs.ogc.org/is/23-058r2/23-058r2.html), which is JSON Schema with a few additions. One file explains one object type. See [`tree.json`](../artifacts/examples/parks-and-trees/models/tree.json). Required are `$schema`, `$id` (an address of your own; it is never opened), `"type": "object"`, and a `type` for every property except geometries. Everything has to be in the file: `$ref` is not allowed. The checks also read the members below and ignore others of JSON Schema:
 
 | Member | Says |
 |---|---|
@@ -86,8 +82,6 @@ Model files use the open standard [OGC API – Features – Part 5 / Common – 
 | `x-ogc-codelistUri`, `x-ogc-definition` | the address of a vocabulary or definition, never opened |
 | `x-ogc-nullValues` | values that stand for nothing, for example `-999` |
 | `x-off-language` | the language of the model (our own addition) |
-
-Everything has to be in the file: `$ref` is not allowed. Other members of JSON Schema are ignored.
 
 ## What counts as explained
 
@@ -107,13 +101,11 @@ Three checks measure how much is explained: `key-element-documentation` the key 
 
 ## Limits
 
-1 MiB per file, 200 object types in a dataset, 1,000 properties in an object type (with nested ones and additions), 10 levels of nested properties, 10,000 codes in a property, 10,000 characters in a title or description.
-
-The data may be a GeoPackage or GML 3.2, recognised by its content. In version 0.1 a dataset has at most 100,000 described objects, including linked ones, 1,000 elements in an object type and 10,000 different codes in an element.
+1 MiB per file, 200 object types in a dataset, 1,000 properties in an object type (with nested ones and additions), 10 levels of nested properties, 10,000 codes in a property, 10,000 characters in a title or description. The data may be a GeoPackage or GML 3.2, recognised by its content. In version 0.1 a dataset has at most 100,000 described objects, including linked ones, 1,000 elements in an object type and 10,000 different codes in an element.
 
 ## When something is wrong
 
-A check then gives no value but `DESCRIPTION_INVALID`, and its evidence lists up to 100 errors. Each has a code, the file and the place, for example `/objectTypes/0/properties/species/codes/10`. Positions in lists start at 0. In a file that is not valid JSON, the place is a line and a column.
+A check then gives no value but `DESCRIPTION_INVALID`, and its evidence lists up to 100 errors. Each has a code, the file and the place, for example `/objectTypes/0/properties/species/codes/10`. Positions in lists start at 0. In a file that is not valid JSON, the place is a line and a column. If a data file itself cannot be used (the last three codes), the answer is `DATASET_UNREADABLE` instead, with all errors of data and description.
 
 | Code | What to do |
 |---|---|
@@ -145,11 +137,6 @@ A check then gives no value but `DESCRIPTION_INVALID`, and its evidence lists up
 | `COLUMN_NOT_FOUND` | Use the name of a column, including upper and lower case. |
 | `PATH_INVALID` | Write a path as in the example for GML, with a prefix on every name. |
 | `PREFIX_UNKNOWN` | Declare the prefix in `namespaces`. |
-
-If a data file itself cannot be used, the answer is `DATASET_UNREADABLE` instead, with all errors of data and description:
-
-| Code | What to do |
-|---|---|
 | `FORMAT_NOT_SUPPORTED` | Hand over a GeoPackage or GML 3.2. |
 | `FILE_UNREADABLE` | Export the file again; it is damaged, incomplete, XML with an error or a document type declaration, or has a table without row numbers. |
 | `TOO_MANY_OBJECTS` | Hand over a smaller part of your data. |
