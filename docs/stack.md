@@ -49,4 +49,4 @@
 
 ## Commands
 
-Defined in `.factory/setup.json`: `install` and the checks `format`, `verify` and `workflows`. CI (`.github/workflows/ci.yml`) runs the same checks on Java 21 and 25 through factory-pipelines. There is no preview, because there is no service.
+Defined in `.factory/setup.json`: `install` and the checks `format`, `verify`, `workflows` and `reproducible` (builds the commit twice and compares the JARs). `install` only validates the POM and loads what that needs; the quality gates run in the checks, so that the summary of a CI run names the check that failed. CI (`.github/workflows/ci.yml`) runs the same checks on Java 21 and 25 through factory-pipelines. There is no preview, because there is no service.
