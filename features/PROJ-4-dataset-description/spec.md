@@ -45,7 +45,7 @@ Two kinds of files describe a dataset, both independent of its format:
 - [ ] AC-7: Given `properties`, then each member is the name of a property of the model file, and its value says where it is in the data: `from` (one name or path). A name that the model does not have gives `PROPERTY_UNKNOWN`; `properties` without `model` gives `MODEL_MISSING`.
 - [ ] AC-8: Given a property that consists of several fields, then `from` is a list of two to five names or paths, and `separator` the text between them (for example `/`, may be empty). A list without `separator` gives `SEPARATOR_MISSING`.
 - [ ] AC-9: Given a value that is stored on another object, then `linked` names that object type (`file`, `source`) and the property by which it points to this one (`via`), and `from` is a property of the linked object. `linked` inside `linked` gives `LINK_TOO_DEEP`.
-- [ ] AC-10: Given a property with codes, then `codes` may say which code of the model each code of the data stands for. A target that the model does not list gives `CODE_UNKNOWN` with the place; a code of the data without an entry is no error.
+- [ ] AC-10: Given a property with codes, then `codes` is an object that may say which code of the model each code of the data stands for: the member name is the code of the data, the value the code of the model. If the model names its vocabulary in `x-ogc-codelistUri`, then the value may be the full address of an entry or only the part after that address and `/` (for example `oak` for `https://example.org/trees/oak`). A value that the model does not list gives `CODE_UNKNOWN`, unless the model only refers to its codes. An empty value is a code without target, so a gap; a code of the data without an entry is no error.
 - [ ] AC-11: Given elements that the model does not cover, then `additions` explains them: each member is a name or path in the data, and its value is a property in the form of OGC Schemas. An entry of `objectTypes` may have only `additions` and no model, with `title` and `description` for the object type itself.
 - [ ] AC-12: Given the same element of the data in `properties` and in `additions`, then the result is `ELEMENT_DUPLICATE` with both places.
 
@@ -56,9 +56,11 @@ Two kinds of files describe a dataset, both independent of its format:
 - [ ] AC-16: Given a property of a model or an addition, then the reader derives its kind: `identifier` (role `id`), `geometry` (`format` `geometry-…`), `relation` (role `reference`), `code` (`oneOf` with `const`, `enum` or `x-ogc-codelistUri`), `measurement` (a number with `x-ogc-unit`), `time` (`format` `date` or `date-time`, or one of the roles `primary-instant`, `primary-interval-start` and `primary-interval-end`), `text` (any other string or a boolean). A number without unit that is not a code has the kind `unnamed`. The first matching kind in this order counts.
 - [ ] AC-17: Given codes that are only listed (`enum`) or only referred to (`x-ogc-codelistUri`), then the reader reports them as codes without explanation. The address is kept but never opened.
 
+- [ ] AC-27: Given a property of a model or an addition of `type` `object`, or `array` with objects as items, that has `properties` of its own, then the reader offers these as nested elements with the property that contains them, in any depth up to 10. Given a name in `additions` that is a path into a property, then it explains a nested element. Nested elements are optional: none of them is ever reported as missing.
+
 **Mistakes and gaps**
 - [ ] AC-18: Given a dataset description with a member this format does not know (`MEMBER_UNKNOWN`), a value of the wrong type (`VALUE_INVALID`), a member that occurs twice (`MEMBER_DUPLICATE`) or a syntax error (`SYNTAX_INVALID`), then the result is an error and never a guess. In model files only the last two apply besides AC-14 and AC-15. All errors of all files are reported in one run, up to 100, in the order of files and places.
-- [ ] AC-19: Given an error, then it has a fixed code, the file, the place as a JSON Pointer (for syntax errors the position) and one English sentence that says what is expected. It contains no code value and no explanation text from the files. Every code of this spec has a test with exactly one mistake.
+- [ ] AC-19: Given an error, then it has a fixed code, the file, the place as a JSON Pointer (for syntax errors the position) and one English sentence that says what is expected. It contains no explanation text from the files. The place may contain a code of the data, because that is a member name in `codes`. Every code of this spec has a test with exactly one mistake.
 - [ ] AC-20: Given something that is only not filled in (an explanation, a unit, a code without target, a property of the model without `from`, an object type without model), then there is no error, and the reader offers it to the checks as missing.
 - [ ] AC-21: Given an invalid description, when a check that needs it is run through the harness, then its record has no value (for a test: `earl:cantTell` with `INCONCLUSIVE`), the limitation `DESCRIPTION_INVALID`, and an evidence file that lists the errors. This is shared by all checks and shown with the sample check.
 
@@ -80,7 +82,7 @@ Two kinds of files describe a dataset, both independent of its format:
 - EC-6: Two codes of the data stand for the same code of the model → allowed.
 - EC-7: A table or column name contains `/`, spaces or characters outside ASCII → kept exactly. How a name is split into a path depends on the format and is decided by PROJ-5.
 - EC-8: An explanation is empty or has only spaces → it counts as missing, not as an error.
-- EC-9: Numbers as codes: `1` in the model and `"1"` in `codes`, which JSON needs as a member name → they match if the model's property is an integer.
+- EC-9: Numbers as codes: the member name `"1"` in `codes` stands for the number 1 in the data. If the model's property is an integer, the value may be written `1` or `"1"`.
 - EC-10: `language` of the description and of a model differ → allowed. The standard has no member for the language of a model, so a model may state it with the addition `x-off-language`; without it, the language counts as not stated.
 - EC-11: A model file is named but never used by an object type → ignored.
 
@@ -107,6 +109,12 @@ Two kinds of files describe a dataset, both independent of its format:
 - **Missing is a gap, wrong is an error** (2027-01-01): providers can start small, and a typing error never looks like a gap in the data.
   - Rejected: an incomplete description is refused, because providers would see nothing until all is filled in.
   - Rejected: mistakes are only hints, because results would then rest on guesses.
+- **Codes of the data first, and shown in errors** (2027-01-01, issue #14): `codes` is the short form `{"<code of the data>": "<code of the model>"}`, and an error may show the code of the data in its place.
+  - Rejected: the place ends at `codes` and the sentence gives the number of the entry, because providers would have to count.
+  - Rejected: a list of pairs, because it is more to write for every code.
+- **Models refer to the real vocabulary** (2027-01-01, issue #14): a model uses the addresses of the vocabulary's entries as its codes and names the vocabulary in `x-ogc-codelistUri`. Their titles and explanations are copied into the model, because the checks have no network.
+  - Rejected: only the address of the vocabulary, without a copy, because the explanations could then not be read when a check runs.
+- **Nested elements can be described, but need not be** (2027-01-01, added with PROJ-5): JSON, GeoParquet and GML all have them. A property counts as one element unless the description names its parts.
 - **One language per file, named in the file** (2027-01-01): stays within the standard.
   - Rejected: several languages per text, because it needs an addition of our own that other tools ignore.
   - Rejected: English only, because national providers would have to translate first.

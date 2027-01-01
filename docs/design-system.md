@@ -9,7 +9,7 @@
 3. **Between, not at fault.** A gap at a crossing is described from both sides, in the same words for both. No text says that one dataset is wrong.
 4. **Any data model.** No definition mentions INSPIRE, a theme, or a property name. Where INSPIRE matters, it is in the profile.
 5. **Evidence, never verdicts.** Never "fit", "compliant", "valid", "official".
-6. **No values from the data.** A missing code is reported by property, number of objects and the place of one example, never by the code itself.
+6. **No values from the data.** A missing code is reported by property, number of objects and the place of one example, never by the code itself. One exception: an error in a dataset description may show a code of the data that the provider wrote there (PROJ-4).
 
 ## Ids and versions
 
