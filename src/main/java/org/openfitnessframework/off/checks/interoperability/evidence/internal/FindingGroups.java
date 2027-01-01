@@ -108,7 +108,7 @@ final class FindingGroups {
     return groups.values();
   }
 
-  /** The number of findings, listed or not. */
+  /** What all findings count as, listed or not. */
   long count() {
     return count;
   }

@@ -87,6 +87,23 @@
       ]
     },
     {
+      "id": "https://open-fitness-framework.org/ofe/checks/mandatory-element-completeness",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/mandatory-element-completeness/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "07d99e8ffcc2b6d600ca41a8509b2981ab4e05446ad8fe8932bd7554d9d30404"
+            }
+          },
+          "path": "definitions/mandatory-element-completeness-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
       "id": "https://open-fitness-framework.org/ofe/checks/spatial-reference-consistency",
       "version": "${project.version}",
       "definitions": [

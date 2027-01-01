@@ -1,0 +1,80 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://open-fitness-framework.org/defs/mandatory-element-completeness/0.1",
+  "version": "0.1",
+  "kind": "measurement",
+  "name": "Completeness of mandatory values",
+  "assessedProperty": "https://open-fitness-framework.org/properties/mandatory-element-completeness",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "models"
+    ],
+    "properties": {
+      "models": {
+        "description": "The models that say what is mandatory, each as a pinned file: its $id and its SHA-256. No id twice.",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "description": "The $id of the model.",
+              "type": "string",
+              "format": "uri",
+              "minLength": 1
+            },
+            "digest": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "algorithm",
+                "value"
+              ],
+              "properties": {
+                "algorithm": {
+                  "const": "sha-256"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "interpretation": "Share of the mandatory values of one or more models that the data has. INPUT: a folder with one or more datasets. Each has a file dataset-description.json in the format https://open-fitness-framework.org/formats/dataset-description/0.1 and, if it names them, models in OGC Schemas 1.0. Only the data files that a description names are opened, as GeoPackage or GML 3.2, recognised by their content. No address is opened. All datasets are counted together. PARAMETER: models names one to twenty model files in OGC Schemas 1.0 by their $id and SHA-256. The engine hands them over as pinned files. WHAT COUNTS: every object type whose model in the description has the $id of a named model, also several object types with the same model. Other object types do not count. Mandatory are the properties in required of the named model itself, never of the file next to the data, and not those inside a nested property. For each object type the number of mandatory values is the number of objects times the number of mandatory properties. A named model without mandatory properties adds nothing. MISSING OBJECT TYPE: a named model that no object type uses, or whose object types have no objects, counts as if it had as many objects as the largest single object type of the other named models, and all these values are missing. PRESENT: a value is there if the object has something at the place that the description names, with all its parts for a value of several fields, or through a link. A value that is empty, or empty with a reason, is not there. A value through links is not there if several linked objects have different values. A code is there even if the description does not explain it. Whether a value is right or has the type of the model is not looked at. VALUE: presentValues divided by mandatoryValues, cut after 12 decimal places, without trailing zeros. 1 means all, 0 none. EVIDENCE: one JSON file with the counts, the gaps and the hints, grouped and with their number. The counts are values; a gap about a whole property or object type is listed once and counts as all its values. Gaps: OBJECT_TYPE_MISSING with the model and the number of objects assumed; ELEMENT_NOT_LOCATED if the description does not say where a property is, and ELEMENT_NEVER_FILLED if no object has a value, each with file, object type, property and number of objects; VALUE_MISSING, VALUE_MISSING_WITH_REASON and VALUE_AMBIGUOUS with the address of each object. A property that is never clear because of several different values is listed by object, not as ELEMENT_NEVER_FILLED. No value from the data is written. Hints change no number: MODEL_DIFFERS if a model file next to the data has other content than the named model with the same $id, where line ends, spaces and the order of members do not matter; REFERENCE_NOT_FOUND if references of linked objects name no object of the object type they should belong to, with their number and the first object that has one; FILE_NOT_DESCRIBED, OBJECT_TYPE_NOT_DESCRIBED, PATH_NEVER_FOUND and LINK_AMBIGUOUS from reading. The check configuration may set maxGroups and maxOccurrencesPerGroup, which change only how much is listed. NOT SAID: whether values are correct, whether an object that is referred to exists, whether objects are missing from the data, and whether the data is fit for a purpose.",
+  "indeterminateCases": [
+    "MODEL_UNUSABLE: a named file is missing, is no valid model, or has another $id than the parameter says: inconclusive, no value. The evidence lists the models.",
+    "DESCRIPTION_INVALID: a description or a model is missing or not valid, or names something that the data does not have: inconclusive, no value. The evidence lists the errors.",
+    "DATASET_UNREADABLE: a data file cannot be read, has another format or exceeds a limit: inconclusive, no value. The evidence lists the errors.",
+    "NOTHING_TO_ASSESS: no named model has objects, or none has mandatory properties: inconclusive, no value; presentValues, mandatoryValues and completeElements are \"0\".",
+    "PARAMETERS_INVALID: the same id is named twice: error, no value, no evidence.",
+    "CHECK_CONFIGURATION_INVALID: the check configuration has another member or a limit that is not a whole number from 1 to 10000: error, no value, no evidence."
+  ],
+  "valueType": "decimal",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0",
+    "maximum": "1"
+  },
+  "requiredDetails": {
+    "presentValues": "Number of mandatory values that are there, as an integer string.",
+    "mandatoryValues": "Number of mandatory values, with those of missing object types, as an integer string.",
+    "completeElements": "Number of mandatory properties of the named models for which no value is missing in any object type, as an integer string.",
+    "mandatoryElements": "Number of mandatory properties of the named models, as an integer string. A property counts once, however many object types use its model."
+  }
+}

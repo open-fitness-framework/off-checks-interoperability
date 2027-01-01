@@ -8,7 +8,7 @@
   <packaging>jar</packaging>
 
   <name>OFF checks for interoperability</name>
-  <description>Check plug-in for the OFF Engine (OFE) that measures the interoperability of spatial data in any data model: identifiers, spatial reference, documentation, and whether two road networks connect at the border.</description>
+  <description>Check plug-in for the OFF Engine (OFE) that measures the interoperability of spatial data in any data model: identifiers, spatial reference, documentation, and whether two networks connect at the border.</description>
   <url>https://github.com/open-fitness-framework/off-checks-interoperability</url>
   <inceptionYear>2027</inceptionYear>
 
