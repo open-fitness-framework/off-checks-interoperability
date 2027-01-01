@@ -30,6 +30,7 @@ abstract class Slot {
   private boolean keepsLinks;
   private boolean geometryExpected;
   private boolean countsValues;
+  private boolean rowNumber;
 
   // what the current object has
   private boolean value;
@@ -98,12 +99,22 @@ abstract class Slot {
     countsValues = false;
   }
 
+  /** The element is made for geometries, whether or not an object has one. */
   void expectGeometry() {
     geometryExpected = true;
   }
 
   boolean geometryExpected() {
     return geometryExpected;
+  }
+
+  /** The element is the number that the format itself gives a row. */
+  void markRowNumber() {
+    rowNumber = true;
+  }
+
+  boolean isRowNumber() {
+    return rowNumber;
   }
 
   /** Forgets the last object. */
@@ -237,6 +248,7 @@ abstract class Slot {
         found,
         explanations.stream().map(v -> new Explanation(v.element(), v.names())).distinct().toList(),
         new Counts(withValue, withReason, objects - withValue - withReason),
+        geometryExpected || !byGeometry.isEmpty(),
         byGeometry,
         bySystem.entrySet().stream()
             .map(e ->

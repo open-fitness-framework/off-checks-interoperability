@@ -102,6 +102,7 @@ class ModelReaderTest {
                 Optional.of("QUDT"),
                 Optional.of("https://example.org/d"),
                 Optional.empty(),
+                Optional.empty(),
                 List.of("-999", "none", "1.5"),
                 Optional.of("c"),
                 List.of()));
@@ -225,6 +226,57 @@ class ModelReaderTest {
     assertThat(TestData.errors(TestData.full(dir, TestData.FULL, model)))
         .extracting(DescriptionError::pointer)
         .containsExactly(Optional.of("/properties/address/properties/street/x-ogc-role"));
+  }
+
+  private ObjectType withAdditions(String additions) {
+    String description =
+        TestData.replace(TestData.FULL, "\"SPONSOR\":", additions + ", \"SPONSOR\":");
+    return TestData.type(dir, description, TestData.MODEL);
+  }
+
+  /** PROJ-6 AC-1, AC-2. */
+  @Test
+  void severalAdditionsMayBeIdentifiersBesideThatOfTheModel() {
+    String longest = "\uD83C\uDF33".repeat(200);
+    ObjectType type =
+        withAdditions(
+            """
+            "N1": { "type": "string", "x-ogc-role": "id", "prefix": "%s" },
+            "N2": { "type": "integer", "x-ogc-role": "id", "prefix": " " },
+            "N3": { "type": "string", "x-ogc-role": "id" }
+            """
+                .formatted(longest));
+
+    assertThat(type.additions())
+        .filteredOn(a -> a.kind() == Kind.IDENTIFIER)
+        .extracting(Element::prefix)
+        .containsExactly(Optional.of(longest), Optional.of(" "), Optional.empty());
+  }
+
+  /** PROJ-6 AC-2. */
+  @Test
+  void theIdentifierOfTheModelHasItsPrefixBesideItsPlace() {
+    String description =
+        TestData.replace(
+            TestData.FULL, "\"separator\": \"/\"", "\"separator\": \"/\", \"prefix\": \"p-\"");
+    ObjectType type = TestData.type(dir, description, TestData.MODEL);
+
+    assertThat(type.locations().get(List.of("id")))
+        .extracting(Location::prefix)
+        .isEqualTo(Optional.of("p-"));
+    assertThat(type.locations().get(List.of("species")))
+        .extracting(Location::prefix)
+        .isEqualTo(Optional.empty());
+  }
+
+  /** PROJ-6 AC-2: a prefix has no meaning in a model file, like any other unknown member. */
+  @Test
+  void aPrefixInAModelIsIgnored() {
+    String model =
+        TestData.replace(
+            TestData.MODEL, "\"title\": \"Id\"", "\"title\": \"Id\", \"prefix\": \"p\"");
+
+    assertThat(TestData.errors(TestData.full(dir, TestData.FULL, model))).isEmpty();
   }
 
   @Test

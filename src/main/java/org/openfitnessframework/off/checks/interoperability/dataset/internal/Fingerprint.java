@@ -10,10 +10,19 @@ import java.util.List;
 /**
  * The first 128 bits of a SHA-256 digest: stands for a text where keeping all texts would fill the
  * memory. Nobody can build two texts on purpose that have the same one.
+ *
+ * @param high the first 64 bits
+ * @param low the next 64 bits
  */
-record Fingerprint(long high, long low) {
+public record Fingerprint(long high, long low) {
 
-  static Fingerprint of(String text) {
+  /**
+   * The fingerprint of a text.
+   *
+   * @param text the text
+   * @return its fingerprint
+   */
+  public static Fingerprint of(String text) {
     return of(List.of(text));
   }
 

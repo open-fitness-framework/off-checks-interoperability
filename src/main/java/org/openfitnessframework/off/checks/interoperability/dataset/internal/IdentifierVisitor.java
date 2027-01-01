@@ -10,10 +10,11 @@ public interface IdentifierVisitor {
   /**
    * The identifier of one object.
    *
+   * @param type the position of its object type in {@link DatasetView#objectTypes()}
    * @param object the address of the object
    * @param presence whether it has a value
-   * @param values the value without spaces around it; several only if a GML object repeats the
-   *     property; empty without a value
+   * @param values the value with its prefix, without spaces around it; several only if a GML object
+   *     repeats the property; empty without a value, and for a value that is no text or number
    */
-  void identifier(Part.Address object, Presence presence, List<String> values);
+  void identifier(int type, Part.Address object, Presence presence, List<String> values);
 }

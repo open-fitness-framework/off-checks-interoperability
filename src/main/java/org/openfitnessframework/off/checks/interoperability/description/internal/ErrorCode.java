@@ -34,6 +34,8 @@ public enum ErrorCode {
   PROPERTY_UNKNOWN,
   /** Several names have no separator. */
   SEPARATOR_MISSING,
+  /** Something that is no identifier has a prefix. */
+  PREFIX_NOT_ALLOWED,
   /** A linked value is linked again. */
   LINK_TOO_DEEP,
   /** The model does not list the code. */

@@ -18,6 +18,7 @@ import java.util.stream.Stream;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Part;
 import org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin;
 import org.openfitnessframework.off.core.json.JsonObject;
+import org.openfitnessframework.off.core.model.ArtifactRef;
 import org.openfitnessframework.off.core.model.AssertionDefinition;
 import org.openfitnessframework.off.engine.spi.CheckContext;
 
@@ -131,6 +132,16 @@ public final class Data {
   }
 
   public static CheckContext context(Path folder) {
+    return context(
+        folder,
+        SamplePlugin.definition("all-located"),
+        SamplePlugin.definitionBytes("all-located"),
+        folder);
+  }
+
+  /** The input of a check with any definition. */
+  public static CheckContext context(
+      Path folder, ArtifactRef definition, byte[] document, Path output) {
     try (Stream<Path> files = Files.walk(folder)) {
       List<String> names =
           files
@@ -141,10 +152,10 @@ public final class Data {
           folder,
           names,
           new JsonObject(Map.of()),
-          SamplePlugin.definition("all-located"),
-          AssertionDefinition.read(SamplePlugin.definitionBytes("all-located")).value(),
+          definition,
+          AssertionDefinition.read(document).value(),
           null,
-          folder,
+          output,
           Instant.EPOCH);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -191,10 +202,12 @@ public final class Data {
     List<String> result = new ArrayList<>();
     try {
       view.identifiers(
-          of,
-          value(of, name),
-          (object, presence, values) ->
-              result.add(((Part) object).text() + " " + presence + " " + values));
+          of.identifiers().indexOf(value(of, name)),
+          (number, object, presence, values) -> {
+            if (number == type) {
+              result.add(((Part) object).text() + " " + presence + " " + values);
+            }
+          });
     } catch (IOException | InterruptedException e) {
       throw new AssertionError(e);
     }

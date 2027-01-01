@@ -57,16 +57,17 @@ final class FindingGroups {
   /**
    * Counts a finding.
    *
+   * @param number how many have it
    * @return its group if the occurrence may still be listed, else {@code null}
    */
-  @Nullable Group count(Finding finding) {
+  @Nullable Group count(Finding finding, long number) {
     String code = finding.code();
     String message = finding.message();
     String key = code + '\0' + message;
     Group group = groups.get(key);
     if (group == null) {
       if (groups.size() == limits.maxGroups()) {
-        count++;
+        count += number;
         omitted.add(key);
         truncated = true;
         return null;
@@ -74,8 +75,8 @@ final class FindingGroups {
       group = new Group(code, message);
       groups.put(key, group);
     }
-    count++;
-    group.count++;
+    count += number;
+    group.count += number;
     if (group.occurrences.size() == limits.maxOccurrencesPerGroup()) {
       truncated = true;
       return null;

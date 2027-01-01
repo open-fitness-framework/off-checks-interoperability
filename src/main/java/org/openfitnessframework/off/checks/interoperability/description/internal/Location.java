@@ -12,6 +12,7 @@ import java.util.Optional;
  * @param from its name or path, or the names of its two to five parts, exactly as written; empty if
  *     not filled in
  * @param separator the text between the parts, only needed for more than one
+ * @param prefix the text before every value of an identifier
  * @param linked the object type that holds the value, if it is not this one
  * @param codes for codes of the data the code of the model they stand for; empty for a code without
  *     target. A code of the data that is not listed here has no entry
@@ -19,6 +20,7 @@ import java.util.Optional;
 public record Location(
     List<String> from,
     Optional<String> separator,
+    Optional<String> prefix,
     Optional<Linked> linked,
     Map<String, Optional<String>> codes) {
 

@@ -15,6 +15,12 @@ record Source(String file, Errors errors) {
   /** The longest title or description, in characters. */
   static final int MAX_TEXT = 10_000;
 
+  /** The member with the prefix of an identifier. */
+  static final String PREFIX = "prefix";
+
+  /** The longest prefix of an identifier, in characters. */
+  static final int MAX_PREFIX = 200;
+
   private static final Pattern LANGUAGE = Pattern.compile("[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*");
 
   void error(Rule rule, Node node, Part... parts) {
@@ -56,6 +62,16 @@ record Source(String file, Errors errors) {
       return Optional.empty();
     }
     return Optional.ofNullable(text).filter(t -> !isBlank(t));
+  }
+
+  /** The prefix of an identifier. */
+  Optional<String> prefix(JsonObject object, Node node) {
+    String text = text(object, PREFIX, node, Rule.ID_PREFIX);
+    if (text != null && (text.isEmpty() || text.codePointCount(0, text.length()) > MAX_PREFIX)) {
+      error(Rule.ID_PREFIX, node.member(object, PREFIX));
+      return Optional.empty();
+    }
+    return Optional.ofNullable(text);
   }
 
   /** A language tag. */

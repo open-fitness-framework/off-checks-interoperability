@@ -334,9 +334,7 @@ class SafetyTest {
     Data.gml(dir.resolve("a.gml"), "<t:T><t:a>1</t:a></t:T>");
     DatasetView view = Data.view(dir);
     Data.write(dir.resolve("a.gml"), "<c");
-    ObjectTypeView type = view.objectTypes().getFirst();
-    assertThatThrownBy(
-            () -> view.identifiers(type, type.values().getFirst(), (o, presence, values) -> {}))
+    assertThatThrownBy(() -> view.identifiers(0, (type, object, presence, values) -> {}))
         .isInstanceOf(IOException.class);
   }
 

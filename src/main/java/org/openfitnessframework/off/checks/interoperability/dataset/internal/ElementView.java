@@ -19,6 +19,7 @@ import java.util.OptionalInt;
  *     whose value it is, or is a part of, or that it links or contains. Empty if it is not
  *     described
  * @param counts how many objects have a value
+ * @param geometry whether it holds geometries, also if all of them are empty
  * @param geometries for each type of geometry the number of objects
  * @param systems the reference systems of the geometries, by code; not recognised ones come last
  * @param nested the names of the nested elements in it that are no elements of their own
@@ -33,6 +34,7 @@ public record ElementView(
     boolean found,
     List<Explanation> explanations,
     Counts counts,
+    boolean geometry,
     Map<GeometryType, Long> geometries,
     List<SystemCount> systems,
     List<String> nested,

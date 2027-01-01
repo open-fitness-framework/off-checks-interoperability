@@ -61,6 +61,7 @@ final class Value {
   private final boolean addition;
   private final List<Slot> parts;
   private final String separator;
+  private final Optional<String> prefix;
   private final Map<String, Optional<String>> mapping;
   private final List<Value> self = List.of(this);
   private final @Nullable LinkedValues linked;
@@ -73,6 +74,7 @@ final class Value {
    * A value.
    *
    * @param parts the elements of the data, one or several
+   * @param prefix the text before every value of an identifier
    * @param mapping for codes of the data the code of the model
    * @param linked the values of the linked objects, {@code null} if it is on the object itself
    */
@@ -81,12 +83,14 @@ final class Value {
       boolean addition,
       List<Slot> parts,
       String separator,
+      Optional<String> prefix,
       Map<String, Optional<String>> mapping,
       @Nullable LinkedValues linked) {
     this.element = element;
     this.addition = addition;
     this.parts = List.copyOf(parts);
     this.separator = separator;
+    this.prefix = prefix;
     this.mapping = mapping;
     this.linked = linked;
     for (Slot part : parts) {
@@ -172,6 +176,13 @@ final class Value {
         : Outcome.without(presence == Presence.EMPTY_WITH_REASON);
   }
 
+  /** The identifiers of an object as they are meant: with the prefix, without spaces around. */
+  List<String> identifiers(Outcome outcome) {
+    return prefix.isEmpty()
+        ? outcome.texts()
+        : outcome.texts().stream().map(t -> Xml.trim(prefix.get() + t)).toList();
+  }
+
   /** Counts the current object, an object of the type that the value belongs to. */
   void count(TypeReading type, Part.Address address, @Nullable String key) throws StopReading {
     Outcome outcome;
@@ -221,6 +232,8 @@ final class Value {
         linked == null && parts.size() == 1
             ? Optional.of(parts.getFirst().path())
             : Optional.empty(),
+        prefix,
+        parts.size() == 1 && linked == null && prefix.isEmpty() && parts.getFirst().isRowNumber(),
         new Counts(withValue, withReason, objects - withValue - withReason),
         codes.entrySet().stream()
             .map(e ->

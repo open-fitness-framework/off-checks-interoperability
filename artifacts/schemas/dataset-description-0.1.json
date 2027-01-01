@@ -155,6 +155,10 @@
           "description": "The text between the values of several fields, for example /. It may be empty.",
           "type": "string"
         },
+        "prefix": {
+          "description": "Only for the identifier: the text before every value, for example https://data.example.org/tree/. It makes the numbers of a table unambiguous without a change of the data.",
+          "$ref": "#/$defs/prefix"
+        },
         "linked": {
           "description": "If the value is stored on another object: where that object is. The names in from are then properties of that object.",
           "type": "object",
@@ -195,9 +199,27 @@
         }
       }
     },
+    "prefix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
     "addition": {
       "description": "An element that the model does not cover, in the form of a property in OGC Schemas. Further members of JSON Schema are allowed and ignored.",
       "type": "object",
+      "dependentSchemas": {
+        "prefix": {
+          "required": [
+            "x-ogc-role"
+          ],
+          "properties": {
+            "x-ogc-role": {
+              "description": "An element with a prefix is an identifier.",
+              "const": "id"
+            }
+          }
+        }
+      },
       "if": {
         "required": [
           "format"
@@ -296,8 +318,12 @@
           "description": "For a list: what its entries are."
         },
         "x-ogc-role": {
-          "description": "The role of the element: id for the identifier, reference for a link to another object.",
+          "description": "The role of the element: id for an identifier, reference for a link to another object. Several additions may be identifiers, also beside that of the model. The main identifier is that of the model, or without one the first addition with this role; the others are further ones.",
           "type": "string"
+        },
+        "prefix": {
+          "description": "Only with the role id: the text before every value, for example https://data.example.org/tree/. It is no member of OGC Schemas and has no meaning in a model file.",
+          "$ref": "#/$defs/prefix"
         },
         "x-ogc-unit": {
           "description": "The unit of a number, for example m.",

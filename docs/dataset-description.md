@@ -58,6 +58,8 @@ Copy the model file into your folder, name it in `model`, and say where its prop
 - **Codes**: on the left your code, on the right the code of the model. If the model names a vocabulary, the last part of the address is enough (`oak` for `https://example.org/trees/oak`). An empty text says that the model has no such code.
 - **`linked`**: the value is stored on another object. `via` is the property of that object that points to this one, and `from` is then a property of that object. In GML, `via` holds `#` and the `gml:id` of an object in the same file; in a GeoPackage it holds the key, where the numbers `1` and `1.0` are the same and the texts `1` and `1.0` are not.
 - **`additions`**: on the left the name in your data, on the right its explanation, written like a property in a model file. Every addition needs a `type` (`string`, `number`, `integer`, `boolean`, `object` or `array`); a geometry has `"format": "geometry-point"` (or another shape) instead.
+- **`prefix`**: if every table numbers its objects from 1, one line makes the numbers unambiguous: `"treeId": { "from": "TREE_NO", "prefix": "https://data.example.org/tree/" }` turns `7` into `https://data.example.org/tree/7`. Only an identifier has a prefix, of 1 to 200 characters.
+- **Further identifiers**: additions with the role `id`, as many as you need, each with a `prefix` if you like: `"OLD_NO": { "title": "Old number", "type": "string", "x-ogc-role": "id", "prefix": "old-" }`. The main identifier is that of the model, or without one the first such addition. It must be unique in the whole dataset, a further one within its object type.
 - **Without a model** you can explain the whole object type with `title`, `description` and `additions`.
 
 For GML, declare the prefixes and write paths with `/`, starting at the object:
@@ -131,6 +133,7 @@ A check then gives no value but `DESCRIPTION_INVALID`, and its evidence lists up
 | `MODEL_MISSING` | Name the model file in `model`, or use `additions` instead of `properties`. |
 | `PROPERTY_UNKNOWN` | Use a name from the model file; write a nested one as a path. |
 | `SEPARATOR_MISSING` | Add `separator` beside the list in `from`. |
+| `PREFIX_NOT_ALLOWED` | Remove `prefix`, or give the addition the role `id` if it is an identifier. |
 | `LINK_TOO_DEEP` | Link only once; a value over two links cannot be described. |
 | `CODE_UNKNOWN` | Use a code that the model lists, or an empty text if there is none. |
 | `ELEMENT_DUPLICATE` | Remove the element from `additions`; the model explains it already. |
@@ -153,4 +156,4 @@ If a data file itself cannot be used, the answer is `DATASET_UNREADABLE` instead
 
 ## Hints
 
-Hints change no result. `FILE_NOT_DESCRIBED` and `OBJECT_TYPE_NOT_DESCRIBED` name what the description leaves out. `PATH_NEVER_FOUND` names a GML path that no object has: correct it if it is a typing error. `LINK_AMBIGUOUS` counts objects to which several linked objects give different values; these count as empty. `LOOKS_LIKE_CODES` names a text with at most 20 different values in at least 100 objects: if they are codes, list and explain them. `PARTS_NOT_DESCRIBED` names a part of a GML property that you left out although you named others.
+Hints change no result. `FILE_NOT_DESCRIBED` and `OBJECT_TYPE_NOT_DESCRIBED` name what the description leaves out. `PATH_NEVER_FOUND` names a GML path that no object has: correct it if it is a typing error. `LINK_AMBIGUOUS` counts objects to which several linked objects give different values; these count as empty. `LOOKS_LIKE_CODES` names a text with at most 20 different values in at least 100 objects: if they are codes, list and explain them. `PARTS_NOT_DESCRIBED` names a part of a GML property that you left out although you named others. `IDENTIFIER_IS_ROW_NUMBER` names a table whose main identifier is only its key column: such numbers often change with every export, so use a lasting one if you have it.

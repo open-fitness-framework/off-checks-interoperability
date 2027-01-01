@@ -34,7 +34,7 @@ final class DatasetReader {
   private static final Set<String> OBJECT_TYPE_MEMBERS =
       Set.of("file", "source", "title", "description", "model", "properties", "additions");
   private static final Set<String> PROPERTY_MEMBERS =
-      Set.of("from", "separator", "linked", "codes");
+      Set.of("from", "separator", Source.PREFIX, "linked", "codes");
   private static final Set<String> LINKED_MEMBERS = Set.of("file", "source", "via");
 
   /** An element of the data: the name alone may occur in several object types. */
@@ -279,8 +279,7 @@ final class DatasetReader {
             explained.add(new Explained(new DataElement(file, name, element), place));
           }
         });
-    return new PropertyReader(
-            source, draft == null ? 0 : draft.count(), draft != null && draft.hasId())
+    return new PropertyReader(source, draft == null ? 0 : draft.count(), false)
         .all(additions, node, List.of(), Set.of());
   }
 
@@ -316,11 +315,18 @@ final class DatasetReader {
     }
     Element element = draft == null ? null : draft.find(property);
     boolean known = draft != null && element != null && !draft.isUnclear(element);
+    Optional<String> prefix = Optional.empty();
+    if (element == null || !known || element.kind() == Kind.IDENTIFIER) {
+      prefix = source.prefix(value, at);
+    } else if (value.members().containsKey(Source.PREFIX)) {
+      source.error(Rule.PREFIX_WITHOUT_ID, at.member(value, Source.PREFIX));
+    }
     Map<String, Optional<String>> codes = codes(value, at, known ? element : null);
     if (element != null) {
       locations.put(
           element.path(),
-          new Location(from, Optional.ofNullable(separator), Optional.ofNullable(linked), codes));
+          new Location(
+              from, Optional.ofNullable(separator), prefix, Optional.ofNullable(linked), codes));
     }
   }
 
