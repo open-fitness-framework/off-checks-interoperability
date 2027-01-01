@@ -33,7 +33,10 @@
 
 ## Evidence
 
-- The format is defined in PROJ-3: counts first, then `gaps` and, separately, `hints`, each grouped, with a place and with limits. Grouping and masking follow `off-checks-inspire-tn`.
+- One JSON file, `evidence.json`, with these members in this order: `definition`, `parameters`, `counts` (`total`, `met`, `notAssessable`), `gaps`, `gapsOmitted`, `hints`, `hintsOmitted`, `truncated`. `total` is `met` plus `notAssessable` plus all gaps, also those not listed.
+- Gaps and hints are grouped: `code` (`UPPER_SNAKE_CASE`), `message` (an English sentence), `count` and `occurrences`. An occurrence has a `place` (`file`, `type`, `property`, `object`, at least one of them) and, if something was measured, `measured` with name, value and unit.
+- The check configuration sets `maxGroups` and `maxOccurrencesPerGroup` (1 to 10,000, default 100). They change what is listed, never the counts. In total at most 10,000 occurrences and 16 MiB; gaps come first.
+- Each check has a fixed list of codes and sentences with places for names, numbers and addresses. There is no way to pass a value from the data. Names longer than 256 characters are cut and end with `…`.
 - An object is named by its technical address (`gml:id` or row number), never by its identifier from the data.
 - Added for crossings with PROJ-12: the id of the crossing, the agreed position, the position of the nearest road end of each side, both distances in metres, in ETRS89 and with a documented precision.
 - **Hints** are separate from gaps and never change a result, for example a property declared as free text that looks like codes.

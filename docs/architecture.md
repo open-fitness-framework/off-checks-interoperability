@@ -34,7 +34,7 @@ flowchart TD
   documentation["documentation (planned)"] --> dataset
   crossing["crossing (planned)"] --> dataset
   dataset --> description["description (planned)"]
-  identifier --> evidence["evidence (planned)"]
+  identifier --> evidence["evidence"]
   reference --> evidence
   documentation --> evidence
   crossing --> evidence
@@ -47,11 +47,12 @@ An arrow means "may depend on". A dependency that is not drawn is not allowed; c
 | description (planned) | `description/` | reading and validating the dataset description | none outside the plug-in |
 | dataset (planned) | `dataset/` | one view of objects, properties, reference system and line ends, whatever the format | none outside the plug-in |
 | identifier, reference, documentation, crossing (planned) | one folder each | the checks | the `Check` classes |
-| evidence (planned) | `evidence/` | evidence files with groups, limits and places | none outside the plug-in |
+| evidence | `evidence/internal/` | the evidence file of a check, with groups, limits and places; the limits in the check configuration | none outside the plug-in |
 
 **Rules:**
 - Only `dataset` knows formats. No other block mentions GeoPackage, SQLite or GML.
 - No block contains a name from a data model (`docs/stack.md`).
+- Only `evidence` writes evidence, and it accepts no values from the data ([record](decisions/PROJ-3-evidence-only-through-the-writer.md)).
 
 ## 3. Key flows
 
@@ -65,7 +66,7 @@ No state. Input and output belong to the job of the OFE.
 |---|---|---|---|
 | data files and dataset descriptions (planned) | snapshot of the job, read-only | data provider | `dataset`, `description` |
 | pinned artifacts: list of crossings, shared classes (planned) | `artifacts/` here, artifact directory of the OFE | this repository | `crossing` |
-| evidence (planned) | output directory of the check | `evidence` | OFE |
+| evidence (`evidence.json`) | output directory of the check | `evidence` | OFE |
 
 ## 5. Interfaces
 
@@ -91,8 +92,9 @@ No state. Input and output belong to the job of the OFE.
 - **Errors:** a check that cannot measure gives no value and a fixed code as limitation; never a stack trace or a value from the data.
 - **Logging:** none; checks report through results and evidence.
 - **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
-- **Configuration:** only limits of the evidence, through the OFE's check configuration.
-- **Testing:** unit, integration with the packaged JAR, end-to-end with the released OFE; CI runs the checks of `.factory/setup.json` on Java 21 and 25.
+- **Configuration:** only limits of the evidence (`maxGroups`, `maxOccurrencesPerGroup`), through the OFE's check configuration. Anything else in it gives no value and `CHECK_CONFIGURATION_INVALID`.
+- **Versions:** checks and plug-in manifest take their version from `pom.xml` at build time.
+- **Testing:** unit, integration with the packaged JAR through the engine's registry, end-to-end with the released OFE on the command line and, in a CI job with Docker, in the check runner. A sample plug-in built by the tests stands in for real checks. CI runs the checks of `.factory/setup.json` on Java 21 and 25.
 
 ## 7. Deployment
 
@@ -100,10 +102,12 @@ Not a service. See [operations.md](operations.md).
 
 ## 8. Decisions
 
-No records yet. Stack choices: [stack.md](stack.md). Operations choices: [operations.md](operations.md).
+- [PROJ-3: evidence only through the writer](decisions/PROJ-3-evidence-only-through-the-writer.md)
+
+Stack choices: [stack.md](stack.md). Operations choices: [operations.md](operations.md).
 
 ## 9. Known debt
 
 | Debt or risk | Where | Why accepted | Since |
 |---|---|---|---|
-| sqlite-jdbc comes from the OFE without a promise in its interface | `dataset` (planned) | bundling it does not work; the end-to-end tests notice a change | 2027-01-01 |
+| sqlite-jdbc comes from the OFE without a promise in its interface | `dataset` (planned) | bundling it does not work; `CommandLineIT` and `CheckRunnerIT` notice a change (`docs/stack.md`) | 2027-01-01 |

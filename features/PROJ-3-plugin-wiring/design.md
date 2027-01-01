@@ -25,7 +25,7 @@ Tests
 +-- definition pins              the list of definitions, empty for now
 +-- sample plug-in               built during the test, ids under https://example.org/
 |   +-- words                    a test with a parameter or a pinned list
-|   +-- misbehaving              too slow, throws, returns nothing
+|   +-- misbehaving              too slow, throws, returns nothing, cannot write its evidence
 |   +-- GeoPackage               counts rows; finds cells that are no numbers and writes evidence
 +-- engine harness               packaged JAR, real registry, signed and verified report
 +-- command line                 ofe assess of the released JAR as a process of its own
@@ -54,7 +54,7 @@ Limits: default 100 groups and 100 occurrences per group, for gaps and hints eac
 - **The counts cannot contradict each other** (AC-25): the writer adds them up itself; a check only says "met", "not assessable" or "gap".
 - **Checks take their version from `pom.xml`** (AC-10): the build fills it into one class and into the plug-in manifest.
 - **The sample opens SQLite as the engine's own check does** (AC-22): read-only, unchanging, no extensions, nothing attached. It tries each forbidden action and puts the outcome into its record, so the same proof works in the harness, on the command line and in the runner.
-- **Where the library comes from is part of the record too** (AC-23): version, and the name of the JAR its classes were loaded from.
+- **Where the library comes from is part of the record too** (AC-23): its version, and whether its classes belong to the engine or to the plug-in.
 - **The runner test uses the released image unchanged** (AC-21): the sample plug-in is mounted read-only, as operators do, with the settings the engine documents. Keys, tokens, certificates and the GeoPackage are made during the test.
 
 ## D) Dependencies
@@ -98,3 +98,9 @@ At the load from the spec (tests with a few kilobytes and a GeoPackage of 1,000 
 - **Decision:** the plug-in folder is mounted into the released image | **Simpler alternative:** none is simpler; the template builds an image of its own | **Why not enough:** the template's way needs a Dockerfile that nothing else uses (2027-01-01)
 - **Decision:** the version is filled in by the build | **Simpler alternative:** read it from the JAR's manifest at run time | **Why not enough:** it would be missing wherever classes are not loaded from the JAR, such as in unit tests (2027-01-01)
 - **Decision:** unknown members of the check configuration are refused like a limit out of range | **Simpler alternative:** ignore them | **Why not enough:** a misspelt limit would go unnoticed (2027-01-01)
+
+## Implementation
+Built as planned. Small differences:
+- The GeoPackage of the command line and runner tests carries a marker in every cell, so AC-20 and AC-32 are shown with the same run.
+- The sample has one more misbehaving definition, whose output folder is gone when it writes its evidence (EC-10).
+- The extra job needs no image of its own, and its cache is separate from that of the other checks.
