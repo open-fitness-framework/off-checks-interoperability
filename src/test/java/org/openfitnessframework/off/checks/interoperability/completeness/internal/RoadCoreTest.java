@@ -296,7 +296,7 @@ class RoadCoreTest {
     Files.writeString(data, changed, UTF_8);
     if (form.equals("local id")) {
       assertThat(run(folder).numbers()).isEqualTo("28/33 6/7");
-      assertThat(run(folder).groups()).contains("ELEMENT_NEVER_FILLED 1", "REFERENCE_NOT_FOUND 1");
+      assertThat(run(folder).groups()).contains("ELEMENT_NEVER_FILLED 5", "REFERENCE_NOT_FOUND 1");
       Path description = folder.resolve("dataset-description.json");
       Files.writeString(
           description,

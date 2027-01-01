@@ -99,3 +99,4 @@ Built as designed. In detail:
 - If nothing can be assessed, `mandatoryElements` still says how many there are; the other three details are `0`.
 - The ready-made descriptions cause the hint `PATH_NEVER_FOUND` for every property that INSPIRE allows and the data does not use. The guide says so.
 - `pom.xml` described the plug-in with "two road networks". Maven copies this text into the JAR, so it now says "two networks" (AC-20).
+- Since the rebase onto PROJ-6, the number of a group of gaps is that of the values it stands for, as in the checks of identifiers, so the groups add up to the counts. A gap about a whole property or object type is still listed once (AC-16).

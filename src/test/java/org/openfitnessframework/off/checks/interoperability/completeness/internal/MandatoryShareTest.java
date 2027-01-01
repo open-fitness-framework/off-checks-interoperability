@@ -134,7 +134,10 @@ class MandatoryShareTest {
 
     assertThat(run.value()).isEqualTo("0");
     assertThat(run.numbers()).isEqualTo("0/6 0/2");
-    assertThat(run.groups()).containsExactly("ELEMENT_NEVER_FILLED 1", "ELEMENT_NOT_LOCATED 1");
+    assertThat(run.groups()).containsExactly("ELEMENT_NEVER_FILLED 3", "ELEMENT_NOT_LOCATED 3");
+    assertThat(run.gaps())
+        .containsOnlyOnce("\"property\":\"a\"")
+        .containsOnlyOnce("\"property\":\"b\"");
     assertThat(run.evidence()).contains("\"counts\":{\"total\":6,\"met\":0,");
     assertThat(run.gaps())
         .contains("\"measured\":[{\"name\":\"objects\",\"value\":3,\"unit\":\"1\"}]");
@@ -206,10 +209,10 @@ class MandatoryShareTest {
 
     // 4 objects with two values, and 3 as in the largest table with one each
     assertThat(run.numbers()).isEqualTo("8/11 2/3");
-    assertThat(run.groups()).contains("OBJECT_TYPE_MISSING 1");
+    assertThat(run.groups()).contains("OBJECT_TYPE_MISSING 3");
     assertThat(run.evidence()).contains("\"counts\":{\"total\":11,\"met\":8,");
     assertThat(run.gaps())
-        .contains("\"place\":{\"type\":\"Model nodes\"}")
+        .containsOnlyOnce("\"place\":{\"type\":\"Model nodes\"}")
         .contains("\"measured\":[{\"name\":\"objects\",\"value\":3,\"unit\":\"1\"}]");
   }
 

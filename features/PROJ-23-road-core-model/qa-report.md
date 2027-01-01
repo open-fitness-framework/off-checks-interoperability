@@ -1,7 +1,7 @@
 # QA Report: PROJ-23 Road Core Model and Mandatory Elements (#27)
 
 **Spec:** [spec.md](spec.md) · **Design:** [design.md](design.md)
-**Tested on:** 2027-01-01 · **Commit:** `602379a`
+**Tested on:** 2027-01-01 · **Commit:** the branch rebased onto `main` with PROJ-6 (`de4703c`)
 
 ## Result
 **Production-ready:** Yes
@@ -34,7 +34,7 @@
 - ✅ AC-23: a property and a column as `to`; a missing column is an error with its place, a path that no object has is a hint
 - ✅ AC-24: one to five names; the same object through two of them counts once
 - ✅ AC-25: number, type, property and first object, also for references that name nothing; the value stays
-- ✅ AC-26: all three forms give 33 of 33; without `to`, the third one gives 28 of 33 and the hint
+- ✅ AC-26: all three forms give 33 of 33; without `to`, the third one gives 28 of 33 and the hint. The guide `docs/dataset-description.md` has 149 lines (limit of PROJ-4 AC-26: 150)
 
 ## Edge Cases
 - ✅ EC-1, EC-2: two tables with the same model count, another model and no model do not
@@ -58,14 +58,15 @@ Both `roads.gml` were validated on 2027-01-01 with the XML Schema validator of J
 
 ## Bugs
 - None open.
+- Fixed after the first acceptance: `docs/dataset-description.md` had 161 lines instead of at most 150 (F-1). It now has 149, still with `to`, the list in `via` and `REFERENCE_NOT_FOUND`.
 
 ## Security
 - No findings. References are only compared as text, never opened, and decoding cannot fail on broken input.
 - A marker in every value, code and reference of a dataset appears in neither evidence, report, output nor log of the released engine.
 
 ## Automated Tests
-- Unit: 554 passed, new `ReferencesTest`, `LinkTest`, `MandatoryShareTest`, `RoadCoreTest`, `RoadCoreWordingTest`
-- Integration and end-to-end: 49, of which 48 passed; new `CompletenessIT` (packaged JAR in the harness) and `CompletenessCommandLineIT` (released engine on the command line)
+- Unit: 595 passed, new `ReferencesTest`, `LinkTest`, `MandatoryShareTest`, `RoadCoreTest`, `RoadCoreWordingTest`
+- Integration and end-to-end: 53, of which 52 passed; new `CompletenessIT` (packaged JAR in the harness) and `CompletenessCommandLineIT` (released engine on the command line)
 - Skipped here: `CheckRunnerIT` needs Docker and runs in CI. It uses the sample plug-in, not the new check
 
 ## Screenshots
