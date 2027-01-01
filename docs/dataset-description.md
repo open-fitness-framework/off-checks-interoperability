@@ -132,7 +132,7 @@ If a data file itself cannot be used, the answer is `DATASET_UNREADABLE` instead
 | Code | What to do |
 |---|---|
 | `FORMAT_NOT_SUPPORTED` | Hand over a GeoPackage or GML 3.2. |
-| `FILE_UNREADABLE` | Export the file again; it is damaged, incomplete, or XML with an error or a document type declaration. |
+| `FILE_UNREADABLE` | Export the file again; it is damaged, incomplete, XML with an error or a document type declaration, or has a table without row numbers. |
 | `TOO_MANY_OBJECTS` | Hand over a smaller part of your data. |
 
 ## Hints

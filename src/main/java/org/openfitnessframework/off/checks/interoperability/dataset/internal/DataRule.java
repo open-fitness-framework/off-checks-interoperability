@@ -38,6 +38,9 @@ enum DataRule implements FindingKind {
   UNREADABLE(
       DataErrorCode.FILE_UNREADABLE,
       "A complete file without damage is expected; this one cannot be read to its end."),
+  NO_ROW_NUMBER(
+      DataErrorCode.FILE_UNREADABLE,
+      "A table whose rows have a number that SQLite gives is expected; this one offers none."),
   NOT_WELL_FORMED(
       DataErrorCode.FILE_UNREADABLE,
       "Well-formed XML is expected; from this position on it cannot be read."),
