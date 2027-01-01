@@ -33,18 +33,19 @@ flowchart TD
   reference["reference (planned)"] --> dataset
   documentation["documentation (planned)"] --> dataset
   crossing["crossing (planned)"] --> dataset
-  dataset --> description["description (planned)"]
+  dataset --> description["description"]
   identifier --> evidence["evidence"]
   reference --> evidence
   documentation --> evidence
   crossing --> evidence
+  description --> evidence
 ```
 
 An arrow means "may depend on". A dependency that is not drawn is not allowed; checks do not depend on each other. Every check may also read `description` directly.
 
 | Building block | Path below `src/main/java/…/checks/interoperability/` | Responsible for | Public part |
 |---|---|---|---|
-| description (planned) | `description/` | reading and validating the dataset description | none outside the plug-in |
+| description | `description/internal/` | finding, reading and checking dataset descriptions and model files; the view of them; the result of a check when one is invalid | none outside the plug-in |
 | dataset (planned) | `dataset/` | one view of objects, properties, reference system and line ends, whatever the format | none outside the plug-in |
 | identifier, reference, documentation, crossing (planned) | one folder each | the checks | the `Check` classes |
 | evidence | `evidence/internal/` | the evidence file of a check, with groups, limits and places; the limits in the check configuration | none outside the plug-in |
@@ -52,6 +53,7 @@ An arrow means "may depend on". A dependency that is not drawn is not allowed; c
 **Rules:**
 - Only `dataset` knows formats. No other block mentions GeoPackage, SQLite or GML.
 - No block contains a name from a data model (`docs/stack.md`).
+- Only `description` reads dataset descriptions and model files ([record](decisions/PROJ-4-descriptions-only-through-the-reader.md)).
 - Only `evidence` writes evidence, and it accepts no values from the data ([record](decisions/PROJ-3-evidence-only-through-the-writer.md)).
 
 ## 3. Key flows
@@ -64,7 +66,8 @@ No state. Input and output belong to the job of the OFE.
 
 | What | Where | Owner (writes) | Read by |
 |---|---|---|---|
-| data files and dataset descriptions (planned) | snapshot of the job, read-only | data provider | `dataset`, `description` |
+| dataset descriptions and model files | snapshot of the job, read-only | data provider | `description` |
+| data files (planned) | snapshot of the job, read-only | data provider | `dataset` |
 | pinned artifacts: list of crossings, shared classes (planned) | `artifacts/` here, artifact directory of the OFE | this repository | `crossing` |
 | evidence (`evidence.json`) | output directory of the check | `evidence` | OFE |
 
@@ -75,7 +78,8 @@ No state. Input and output belong to the job of the OFE.
 | Interface | Kind | For whom | Defined in |
 |---|---|---|---|
 | checks and their definitions (planned) | plug-in for the OFE, JSON documents | OFE, evaluators, profile authors | `src/main/resources/` |
-| dataset description (planned) | JSON format with schema | data providers | PROJ-4 |
+| dataset description | JSON format `dataset-description/0.1` with schema; models in OGC Schemas 1.0 | data providers | `artifacts/schemas/`, [guide](dataset-description.md) |
+| example of parks and trees | descriptions and models as JSON; the data is generated in the tests | data providers, tests | `artifacts/examples/` |
 | profiles, list of crossings, example data (planned) | JSON documents, data files | evaluators, demonstrations | `artifacts/` |
 | check pack (planned) | release files with descriptor | `off-deploy` | PROJ-10 |
 
@@ -90,6 +94,7 @@ No state. Input and output belong to the job of the OFE.
 ## 6. Cross-cutting
 
 - **Errors:** a check that cannot measure gives no value and a fixed code as limitation; never a stack trace or a value from the data.
+- **Invalid descriptions:** every check gives no value, `DESCRIPTION_INVALID` and the list of errors in its evidence.
 - **Logging:** none; checks report through results and evidence.
 - **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
 - **Configuration:** only limits of the evidence (`maxGroups`, `maxOccurrencesPerGroup`), through the OFE's check configuration. Anything else in it gives no value and `CHECK_CONFIGURATION_INVALID`.
@@ -102,6 +107,7 @@ Not a service. See [operations.md](operations.md).
 
 ## 8. Decisions
 
+- [PROJ-4: dataset descriptions only through the reader, with one answer to an invalid one](decisions/PROJ-4-descriptions-only-through-the-reader.md)
 - [PROJ-3: evidence only through the writer](decisions/PROJ-3-evidence-only-through-the-writer.md)
 
 Stack choices: [stack.md](stack.md). Operations choices: [operations.md](operations.md).
