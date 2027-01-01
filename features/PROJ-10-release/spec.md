@@ -13,8 +13,8 @@ One tag and one approval publish a version: a check pack that `off-deploy` insta
 - `off-deploy` 0.1.0: check pack format 1 (`docs/check-packs.md` there)
 
 ## Prerequisites (human)
-- [ ] GitHub environment `release` with the maintainer as required reviewer, restricted to tags `v*`, with the secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_TOKEN`, `GPG_PRIVATE_KEY` (the OFF release signing subkey only) and `GPG_PASSPHRASE`, as in `off-checks-inspire-tn`
-- [ ] Tag ruleset "Release tags": target `refs/tags/v*`, "Restrict updates" and "Restrict deletions", no bypass
+- [x] GitHub environment `release` with the maintainer as required reviewer, restricted to tags `v*`, with the secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_TOKEN`, `GPG_PRIVATE_KEY` (the OFF release signing subkey only) and `GPG_PASSPHRASE`, as in `off-checks-inspire-tn`
+- [x] Tag ruleset "Release tags": target `refs/tags/v*`, "Restrict updates" and "Restrict deletions", no bypass
 - [x] Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" (checked on 2027-01-01)
 
 Optional and not needed for the handover: the organisation's GitHub App for releases. Without it, the checks of the next-snapshot pull request start only after closing and reopening it.
