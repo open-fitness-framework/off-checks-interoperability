@@ -21,6 +21,7 @@ final class LinkedValues {
   private static final byte AMBIGUOUS = 4;
 
   private final Links links;
+  private final boolean reachable;
   private final boolean keepsTexts;
   private byte[] states = new byte[64];
   private long[] prints = new long[64];
@@ -29,8 +30,16 @@ final class LinkedValues {
   private final Map<List<String>, Integer> known = new HashMap<>();
   private long uncomparable;
 
-  LinkedValues(Links links, boolean keepsTexts) {
+  /**
+   * Linked values.
+   *
+   * @param owner the type of the objects that the values belong to
+   * @param links the links of the objects that hold them
+   * @param keepsTexts whether the texts are needed
+   */
+  LinkedValues(TypeReading owner, Links links, boolean keepsTexts) {
     this.links = links;
+    this.reachable = links.holder().canLinkTo(owner);
     this.keepsTexts = keepsTexts;
   }
 
@@ -77,13 +86,18 @@ final class LinkedValues {
     return number < 0 || number >= states.length ? NOTHING : states[number];
   }
 
+  /** The number of an object of the owner, or -1 if nothing points to it. */
+  private int find(@Nullable String key) {
+    return reachable ? links.find(key) : -1;
+  }
+
   boolean isAmbiguous(@Nullable String key) {
-    return state(links.find(key)) == AMBIGUOUS;
+    return state(find(key)) == AMBIGUOUS;
   }
 
   /** What an object has through its links. */
   Outcome of(@Nullable String key) {
-    int number = links.find(key);
+    int number = find(key);
     return switch (state(number)) {
       case VALUE ->
           new Outcome(Presence.WITH_VALUE, keepsTexts ? texts.get(textNumbers[number]) : List.of());

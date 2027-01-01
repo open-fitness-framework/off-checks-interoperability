@@ -43,6 +43,9 @@ abstract class TypeReading {
   /** The element around a nested one that counts as described with it. */
   abstract @Nullable Slot containerOf(Slot slot);
 
+  /** Whether an object of this type can point to objects of another one. */
+  abstract boolean canLinkTo(TypeReading target);
+
   /** The elements of which the current object may have something. */
   abstract Collection<? extends Slot> current();
 

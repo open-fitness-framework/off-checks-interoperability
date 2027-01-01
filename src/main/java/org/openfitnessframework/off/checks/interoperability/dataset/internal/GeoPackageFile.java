@@ -319,12 +319,6 @@ final class GeoPackageFile implements DataFile {
     }
   }
 
-  /** A key in the form in which links are compared: a whole number without decimals. */
-  private static String key(String text) {
-    String key = Xml.trim(text);
-    return key.matches("-?[0-9]+\\.0") ? key.substring(0, key.length() - 2) : key;
-  }
-
   /** A table. */
   private final class Table extends TypeReading {
 
@@ -422,6 +416,12 @@ final class GeoPackageFile implements DataFile {
       return null;
     }
 
+    /** Key columns exist only in a GeoPackage, also in another one. */
+    @Override
+    boolean canLinkTo(TypeReading target) {
+      return target instanceof Table;
+    }
+
     @Override
     Collection<Slot> current() {
       return slots;
@@ -478,15 +478,30 @@ final class GeoPackageFile implements DataFile {
           + (" WHEN " + column + " = 'text' THEN " + filled + " ELSE 1 END");
     }
 
+    /**
+     * A key in the form in which links are compared. A whole number has no decimals, so that the
+     * number 1.0 finds the key 1; a text stays as it is.
+     */
+    private static String key(String c) {
+      String whole = "CAST(" + c + " AS INTEGER)";
+      return ("CAST(CASE WHEN typeof(" + c + ") = 'real' AND " + c + " = " + whole)
+          + (" THEN " + whole + " ELSE " + c + " END AS TEXT)");
+    }
+
+    /** The row number, the key, one value per column, then one key per column that links. */
     private String query() {
-      StringBuilder outer = new StringBuilder("SELECT r, CAST(k AS TEXT)");
+      StringBuilder outer = new StringBuilder("SELECT r, ").append(key("k"));
+      StringBuilder links = new StringBuilder();
       StringBuilder inner = new StringBuilder("SELECT ");
       inner.append(rowNumber).append(" AS r, ").append(keyColumn).append(" AS k");
       for (int i = 0; i < columns.size(); i++) {
         outer.append(",\n").append(expression(columns.get(i).slot(), "c" + i));
         inner.append(", ").append(quote(columns.get(i).name())).append(" AS c").append(i);
+        if (columns.get(i).slot().keepsLinks()) {
+          links.append(",\n").append(key("c" + i));
+        }
       }
-      return outer + "\nFROM (" + inner + " FROM " + quote(source()) + ") ORDER BY r";
+      return outer.append(links) + "\nFROM (" + inner + " FROM " + quote(source()) + ") ORDER BY r";
     }
 
     void scan(Objects objects) throws SQLException, StopReading {
@@ -495,6 +510,7 @@ final class GeoPackageFile implements DataFile {
           null,
           row -> {
             long length = 0;
+            int link = columns.size() + 3;
             for (int i = 0; i < columns.size(); i++) {
               Slot slot = columns.get(i).slot();
               slot.clear();
@@ -508,12 +524,18 @@ final class GeoPackageFile implements DataFile {
               } else {
                 mark(row.getInt(i + 3), slot, columns.get(i).name());
               }
+              if (slot.keepsLinks()) {
+                if (!slot.texts().isEmpty()) {
+                  slot.addLink(Xml.trim(row.getString(link)));
+                }
+                link++;
+              }
             }
             if (length > Limit.VALUE_LENGTH.value()) {
               throw new StopReading(DataRule.LIMIT_OBJECT_TEXT, source(), null);
             }
             String key = row.getString(2);
-            objects.object(this, Part.row(row.getLong(1)), key == null ? null : key(key));
+            objects.object(this, Part.row(row.getLong(1)), key == null ? null : Xml.trim(key));
           });
     }
 
@@ -538,9 +560,6 @@ final class GeoPackageFile implements DataFile {
       }
       slot.markValue();
       slot.addText(text);
-      if (slot.keepsLinks()) {
-        slot.addLink(key(text));
-      }
       return text.length();
     }
 

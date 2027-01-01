@@ -56,7 +56,7 @@ Copy the model file into your folder, name it in `model`, and say where its prop
 - **`properties`**: on the left the name in the model, in `from` the name in your data, exactly as written there. A nested property of the model is named by its path: `"address/street": { "from": "STREET" }`.
 - **Several fields** form one value: list two to five names and give the `separator` between them. It may be empty (`""`).
 - **Codes**: on the left your code, on the right the code of the model. If the model names a vocabulary, the last part of the address is enough (`oak` for `https://example.org/trees/oak`). An empty text says that the model has no such code.
-- **`linked`**: the value is stored on another object. `via` is the property of that object that points to this one, and `from` is then a property of that object.
+- **`linked`**: the value is stored on another object. `via` is the property of that object that points to this one, and `from` is then a property of that object. In GML, `via` holds `#` and the `gml:id` of an object in the same file; in a GeoPackage it holds the key, where the numbers `1` and `1.0` are the same and the texts `1` and `1.0` are not.
 - **`additions`**: on the left the name in your data, on the right its explanation, written like a property in a model file. Every addition needs a `type` (`string`, `number`, `integer`, `boolean`, `object` or `array`); a geometry has `"format": "geometry-point"` (or another shape) instead.
 - **Without a model** you can explain the whole object type with `title`, `description` and `additions`.
 
