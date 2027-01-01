@@ -117,11 +117,14 @@ class ManifestConsistencyTest {
             SamplePlugin.definition("no-output"),
             SamplePlugin.definition("returns-null"),
             SamplePlugin.definition("slow"),
-            SamplePlugin.definition("throws"));
+            SamplePlugin.definition("throws"),
+            SamplePlugin.definition("all-located"),
+            SamplePlugin.definition("object-types"));
     assertThat(ManifestConsistency.declaredChecks(jar))
         .containsExactly(
             SamplePlugin.SAMPLE_CHECK,
             SamplePlugin.GEOPACKAGE_CHECK,
-            SamplePlugin.MISBEHAVING_CHECK);
+            SamplePlugin.MISBEHAVING_CHECK,
+            SamplePlugin.OBJECT_TYPES_CHECK);
   }
 }

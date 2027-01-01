@@ -369,6 +369,7 @@
           <systemPropertyVariables>
             <plugin.version>${project.version}</plugin.version>
             <sample.sources>${project.basedir}/src/test/sample</sample.sources>
+            <artifacts>${project.basedir}/artifacts</artifacts>
             <main.sources>${project.basedir}/src/main/java</main.sources>
           </systemPropertyVariables>
         </configuration>
@@ -386,6 +387,7 @@
           <systemPropertyVariables>
             <plugin.version>${project.version}</plugin.version>
             <sample.sources>${project.basedir}/src/test/sample</sample.sources>
+            <artifacts>${project.basedir}/artifacts</artifacts>
             <main.sources>${project.basedir}/src/main/java</main.sources>
             <plugin.jar>${project.build.directory}/${project.build.finalName}.jar</plugin.jar>
             <ofe.jar>${project.build.directory}/ofe/ofe.jar</ofe.jar>

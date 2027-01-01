@@ -37,9 +37,9 @@ import org.sqlite.SQLiteConfig;
  * src/test/sample} at test time: compiles the sample checks with the JDK compiler and writes a
  * reproducible JAR.
  *
- * <p>The sample writes its evidence with the evidence block of this plug-in. Its sources are
- * compiled into the sample's own package, so that they run inside the engine although the sample
- * JAR holds only its own classes.
+ * <p>The sample writes its evidence with the evidence block of this plug-in and reads dataset
+ * descriptions with its description block. Their sources are compiled into the sample's own
+ * package, so that they run inside the engine although the sample JAR holds only its own classes.
  *
  * <p>An instance is a mutable model of one sample JAR. {@link #standard()} is the good sample; a
  * broken variant changes exactly one thing of the model before {@link #build(Path)}. The sample
@@ -72,6 +72,10 @@ public final class SamplePlugin {
   public static final String MISBEHAVING_CHECK =
       "https://example.org/ofe/checks/sample-misbehaving";
 
+  /** Id of the sample check that reads dataset descriptions. */
+  public static final String OBJECT_TYPES_CHECK =
+      "https://example.org/ofe/checks/sample-object-types";
+
   /** Class name of the sample check. */
   public static final String SAMPLE_CLASS = BASE_PACKAGE + ".SampleCheck";
 
@@ -81,13 +85,16 @@ public final class SamplePlugin {
   /** Class name of the misbehaving sample check. */
   public static final String MISBEHAVING_CLASS = BASE_PACKAGE + ".MisbehavingCheck";
 
+  /** Class name of the sample check that reads dataset descriptions. */
+  public static final String OBJECT_TYPES_CLASS = BASE_PACKAGE + ".ObjectTypesCheck";
+
   private static final java.nio.charset.Charset UTF8 = StandardCharsets.UTF_8;
   private static final String DEFINITION_BASE = "https://example.org/defs/sample/";
   private static final LocalDateTime ENTRY_TIME = LocalDateTime.of(2027, 1, 1, 0, 0);
   private static final Map<String, Map<String, byte[]>> CATALOGS = new ConcurrentHashMap<>();
 
   /** The blocks of the main code that the sample uses, below the base package. */
-  private static final List<String> SHARED_BLOCKS = List.of("evidence");
+  private static final List<String> SHARED_BLOCKS = List.of("description", "evidence");
 
   private static final String MAIN_PACKAGE = "org.openfitnessframework.off.checks.interoperability";
 
@@ -129,6 +136,7 @@ public final class SamplePlugin {
     this.fileName = ARTIFACT_ID + "-" + version + ".jar";
     checks.add(new CheckRow(GEOPACKAGE_CLASS, GEOPACKAGE_CHECK, version));
     checks.add(new CheckRow(MISBEHAVING_CLASS, MISBEHAVING_CHECK, version));
+    checks.add(new CheckRow(OBJECT_TYPES_CLASS, OBJECT_TYPES_CHECK, version));
     checks.add(new CheckRow(SAMPLE_CLASS, SAMPLE_CHECK, version));
     addDefinition(SAMPLE_CLASS, "contains-listed-words", false);
     addDefinition(SAMPLE_CLASS, "contains-word", true);
@@ -138,8 +146,12 @@ public final class SamplePlugin {
     addDefinition(MISBEHAVING_CLASS, "returns-null", false);
     addDefinition(MISBEHAVING_CLASS, "slow", false);
     addDefinition(MISBEHAVING_CLASS, "throws", false);
+    addDefinition(OBJECT_TYPES_CLASS, "all-located", false);
+    addDefinition(OBJECT_TYPES_CLASS, "object-types", false);
     this.manifest = manifestFromRows();
-    this.serviceFile = GEOPACKAGE_CLASS + "\n" + MISBEHAVING_CLASS + "\n" + SAMPLE_CLASS + "\n";
+    this.serviceFile =
+        String.join(
+            "\n", GEOPACKAGE_CLASS, MISBEHAVING_CLASS, OBJECT_TYPES_CLASS, SAMPLE_CLASS, "");
     mainAttributes.put("Automatic-Module-Name", MODULE_NAME);
     mainAttributes.put("Implementation-Version", version);
     resources.put("META-INF/LICENSE", "Sample plug-in of the tests.\n".getBytes(UTF8));

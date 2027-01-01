@@ -1,0 +1,18 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://example.org/defs/sample/all-located/1.0",
+  "version": "1.0",
+  "kind": "test",
+  "name": "Sample: every property of the models has a place in the data",
+  "assessedProperty": "https://example.org/properties/sample/all-located",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "Test sample of the project off-checks-interoperability, not an OFF definition. Input: a folder with datasets and their descriptions. Passed when the descriptions say where every property of their models is, failed otherwise. Evidence: one JSON file with the counts and a gap for every other property.",
+  "indeterminateCases": [
+    "A description is not valid: earl:cantTell, INCONCLUSIVE, limitation DESCRIPTION_INVALID. Evidence: one JSON file that lists the errors."
+  ]
+}
