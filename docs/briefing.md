@@ -1,6 +1,6 @@
 # Briefing: OFF interoperability checks (`off-checks-interoperability`)
 
-**Status:** draft for `/init`, 2027-01-01 · **Scope:** the first version and where it leads; section 9 marks what has to be released by 8 January 2027 · **For:** [`off-engine`](https://github.com/open-fitness-framework/off-engine) (OFE) from 0.4.0, installed with [`off-deploy`](https://github.com/open-fitness-framework/off-deploy) · **Repository:** public under open-fitness-framework, Apache 2.0
+**Status:** draft for `/init`, 2027-01-01 · **Scope:** the first version and where it leads; section 9 marks what has to be released by 8 and 11 January 2027 · **For:** [`off-engine`](https://github.com/open-fitness-framework/off-engine) (OFE) from 0.4.0, installed with [`off-deploy`](https://github.com/open-fitness-framework/off-deploy) · **Repository:** public under open-fitness-framework, Apache 2.0
 
 ## 1 Context
 
@@ -12,7 +12,7 @@ The INSPIRE Directive is being simplified. The compromise text of 14 December 20
 
 Recital 8a adds that simplification should not reduce comparability, consistency or interoperability, and asks for a minimum level of interoperability. The text does not say how anyone would show that this level is reached. The Commission is to publish good practices.
 
-This repository offers a first, testable answer: a small set of checks that work for any data model, and a fitness profile that uses them, the **INSPIRE Seamless Use – Minimum Interoperability Profile**. Data providers can see where they stand, and others can argue about the criteria with something concrete in hand.
+This repository offers a first, testable answer: a small set of checks that work for any data model, and fitness profiles that use them: the **INSPIRE Seamless Use – Minimum Interoperability Profile** for one dataset, and a cross-border profile that tests whether two countries' networks really connect. Data providers can see how much is already done and which gaps remain, so that they can focus their effort. Others can argue about the criteria with something concrete in hand.
 
 **What it is not:** the text was endorsed by the Member States' representatives on 11 December 2026, but Parliament and Council have not adopted it, and it may still change. The profile is a community proposal. Its thresholds are ours, not the legislator's. A decision of FIT does not mean that a dataset complies with the Directive.
 
@@ -29,13 +29,13 @@ This repository offers a first, testable answer: a small set of checks that work
 
 **The profile says nothing about the data model.** A road network in the INSPIRE model and one in a national model are measured with the same checks and the same profile. What makes this possible is a description that comes with the data:
 
-- A dataset version consists of the data file and a **dataset description**: a small, documented JSON file. It names the coordinate reference system, the object types, their properties with definition, value type and unit, which property identifies the objects, and the meaning of every code.
+- A dataset version consists of the data file and a **dataset description**: a small, documented JSON file. It names the coordinate reference system, the object types, their properties with definition, value type and unit, which property identifies the objects and which one holds the road class, and the meaning of every code.
 - The checks read the description and compare it **with the data**. They never take its word for it: a property or code that occurs in the data but not in the description counts as undocumented.
 - So no check needs names of properties as parameters. This matters, because OFF only accepts a result for a requirement if definition and parameters are identical. A parameter such as `roadClass` would tie the profile to one data model.
 
 The description is an interim format. Where possible, later versions read existing ones instead: GeoDCAT-AP, feature catalogues, GML schemas, the tables a GeoPackage has for this.
 
-### 3.2 Checks of the first version
+### 3.2 Checks for one dataset (version 0.1)
 
 Each check has its own generic definition without any mention of INSPIRE. The ids in brackets are those of the concept (section 8).
 
@@ -47,39 +47,72 @@ Each check has its own generic definition without any mention of INSPIRE. The id
 | Documented elements (SEM-02) | share of object types and properties in the data that have a definition; numbers also need a unit or the statement that they have none | all | (c) |
 | Documented codes (SEM-03) | share of distinct codes in the data whose meaning is documented | all | (c) |
 
-- **Details with every result:** the counts behind it, for codes also how many objects are affected. So another profile can set another limit for the same result.
-- **Evidence:** a list of what is missing, without personal data and limited in size, as in `off-checks-inspire-tn`.
+### 3.3 Checks for two datasets together (version 0.2)
+
+Two datasets can each be in good order and still not fit together at the border. So the data of both countries is assessed together: one dataset version that consists of both data files and both descriptions. The engine supports this today.
+
+| Check | Measures | Requirement in the profile | Article 7(1) |
+|---|---|---|---|
+| Common reference system (CRS-03, COM-01) | share of geometries that can be brought into one common reference system | all | (a) |
+| No clashing identifiers (COM-04) | share of identifiers that stay unique when both datasets are combined | all | (b) |
+| Comparable classes (COM-03) | share of agreed border crossings where the road classes of both sides have the same meaning | all | (c) |
+| Connected crossings (COM-05, COM-06) | share of agreed border crossings where a road of each side ends within the tolerance of the other, and both are connected to the rest of their network | all, tolerance 5 m | combined and cross-border use |
+
+- **Agreed crossings:** a small published list of border points, named in the profile with its digest. So neither side decides alone what is counted.
+- **Same meaning:** each description says which shared class a national class corresponds to. The shared classes come from a public register, for roads the INSPIRE code list.
+- **No preference for a model:** the checks treat both sides alike. A difference at a crossing is reported as a gap *between* the two, with the distance and both road ends, not as the error of one side.
+- **Reference systems of version 0.2:** ETRS89 in degrees and ETRS89 / UTM zones 31 to 33. Others are reported as not assessable.
+
+### 3.4 What a result says
+
+- **What is there and what is missing:** every result gives the counts behind it, for example "9 of 10 crossings connected", and the evidence lists only the gaps: which object, which crossing, which code, how far off. So people see how much is done and where to put their effort.
+- **Other limits for other purposes:** because the result is a measurement, another profile can set another limit for it.
+- **Evidence** is free of personal data and limited in size, as in `off-checks-inspire-tn`. For crossings it includes the positions, so that they can be shown on a map.
 - **When a check cannot measure,** it says so and gives no value: an unreadable file, a missing description, no codes in the data. Each definition lists these cases.
 - **Codes:** the description marks which properties hold codes. A text or whole-number property with few distinct values that is not marked is reported as a hint, so that nobody gains by not marking it.
 
-### 3.3 Formats
+### 3.5 Formats
 
-- **First version:** GeoPackage for national data models and GML 3.2 for INSPIRE data. Two formats are needed to show that the profile does not depend on one.
-- The reader for GML can be taken over from `off-checks-inspire-tn` (same licence, same organisation).
+- GeoPackage for national data models and GML 3.2 for INSPIRE data. Two formats are needed to show that the profile does not depend on one.
+- The reader for GML and the measuring of distances can be taken over from `off-checks-inspire-tn` (same licence, same organisation).
 - **Later:** GeoJSON, GeoParquet.
 
-### 3.4 Profiles
+### 3.6 Profiles
 
-- **INSPIRE Seamless Use – Minimum Interoperability Profile, version 0.1:** the five requirements above, each with the article it stands for.
-- **Overview map, version 0.1:** a second, more tolerant profile for the same checks. It accepts a few undocumented codes (at least 75 % documented). It shows that one report can serve several purposes.
+- **INSPIRE Seamless Use – Minimum Interoperability Profile:** the five requirements of 3.2, for one dataset, each with the article it stands for.
+- **Seamless Use – Cross-Border Roads:** the four requirements of 3.3, for two road networks and their agreed crossings.
+- **Cross-Border Overview Map:** the same four measurements with more tolerant limits (at least 90 % of the crossings). It shows that one report can serve several purposes, and that data with gaps is already good enough for some of them.
 - Every requirement has a source: the article, a good practice, or "proposed by this project". A public page explains the reasoning.
 
-### 3.5 Example data
+### 3.7 Example data
 
-Two small synthetic road networks on either side of an invented border, made by a script in the repository and published as versioned files at public HTTPS addresses:
+Two small synthetic road networks on either side of an invented border with ten agreed crossings, made by a script in the repository and published as versioned files at public HTTPS addresses. The countries have invented names and resemble no real ones. **Both have done good work, and each has one small gap left:**
 
-| Dataset | Model and format | Expected |
+| Dataset | Strength | Gap |
 |---|---|---|
-| Country A | INSPIRE road network, GML | meets both profiles |
-| Country B, version 1 | national road model, GeoPackage; road class `99` has no documented meaning, so 4 of 5 codes are documented (0.8) | overview map: FIT; seamless use: NOT_FIT |
-| Country B, version 2 | the same data, the description now explains `99` | meets both profiles |
-| One more per check | breaks exactly one requirement | NOT_FIT for that reason |
+| Country A, version 1: INSPIRE road network, GML, ETRS89 in degrees | fully harmonised; meets all five requirements on its own | at one crossing its road ends 15 m before the agreed point; this only shows together with the neighbour |
+| Country B, version 1: national road model, GeoPackage, ETRS89 / UTM 32 | complete identifiers, every property documented, exact at all ten crossings; four of five requirements | the meaning of road class `99` is not documented, and a road of this class crosses the border once |
+| Country A, version 2 | the road end is corrected | – |
+| Country B, version 2 | the same data; the description explains class `99` | – |
+
+Expected results:
+
+| Assessed | Result | Decision |
+|---|---|---|
+| A, version 1 | 5 of 5 requirements met | FIT |
+| B, version 1 | 4 of 5 met; 4 of 5 codes documented | NOT_FIT, for one reason |
+| A and B, version 1, cross-border roads | common reference system and identifiers complete; 9 of 10 crossings connected, 9 of 10 comparable | NOT_FIT, for two reasons at two crossings |
+| the same report, overview map | every limit met | FIT |
+| A and B, version 2, cross-border roads | 10 of 10 connected, 10 of 10 comparable | FIT |
+
+For the tests there is one more dataset per check that breaks exactly one requirement.
 
 ## 4 Out of scope
 
 - Legal compliance with INSPIRE or any other law
 - Metadata search, downloads, services and licences (Articles 5, 11 and 11a): checks in the engine have no network access, so this needs a concept of its own
-- Combining two datasets in one assessment (section 9, 9)
+- Computing routes and comparing them with expected ones; connected crossings come first
+- Correcting data, or saying which side has to correct it
 - Judging whether a definition is *good*: the check sees that there is one
 - Raster data
 - Checks for one data model: those are in `off-checks-inspire-tn` and others
@@ -91,6 +124,7 @@ Two small synthetic road networks on either side of an invented border, made by 
 - **Published documents never change:** a definition or profile keeps its content under its id and version in every catalogue. Start with 0.1 and expect new versions.
 - **Patterns to follow:** `off-checks-inspire-tn` for structure, evidence, limits, tests against the released engine, and release.
 - **Untrusted input:** data and descriptions come from strangers. Limits for size, depth and number of values; no network access.
+- **Fair to everyone:** results show what is met before what is missing. No ranking of countries, data models or providers.
 - **Words:** neutral and careful in public: "proposal", "minimum", never "compliant" or "official". No Commission or INSPIRE logos.
 - **Operating mode for `/init`:** not a service.
 
@@ -98,7 +132,8 @@ Two small synthetic road networks on either side of an invented border, made by 
 
 - Every example dataset gets the expected results and decisions with the released engine and evaluator.
 - **The same profile, unchanged, works for both data models.**
-- The results of Country B, version 1 give FIT for one profile and NOT_FIT for the other, from one report.
+- The report on both countries, version 1, gives FIT for the overview map and NOT_FIT for cross-border roads.
+- From the evidence alone, someone can name the two crossings and what to correct there.
 - Someone outside the project can describe their own GeoPackage and get a result by following the README.
 - `off-deploy pack install` installs the release beside the check pack for INSPIRE roads.
 - A dataset of 1 million objects is checked within the engine's default limits (not needed for version 0.1).
@@ -106,6 +141,8 @@ Two small synthetic road networks on either side of an invented border, made by 
 ## 7 Open questions for `/init`
 
 - **Name and place:** *recommendation:* `off-checks-interoperability`, because the checks are generic; the INSPIRE profile is its first use.
+- **Tolerance at crossings:** *recommendation:* 5 m for version 0.2, marked as our proposal; experts from road authorities should set it later.
+- **Agreed crossings in reality:** who would publish such lists. *Recommendation:* leave it open and use the invented list; it is a good question to raise with coordination bodies.
 - **Codes that are not marked** in the description: hint or failure. *Recommendation:* hint in 0.1, because guessing codes from values is never exact.
 - **Which properties count:** all in the data, or only key ones. *Recommendation:* all in 0.1. It is simple, and providers cannot choose what is counted. Domain communities can define key elements later.
 - **Who signs off the content** of the profile before its first release. *Recommendation:* the maintainers of OFF and one person with INSPIRE experience.
@@ -117,27 +154,33 @@ The concept, with 27 requirements in three stages, was worked out with the help 
 
 | Stage | Question | Here |
 |---|---|---|
-| 1 Prerequisites | Can this dataset be understood and processed on its own? | five of twelve requirements in version 0.1 |
+| 1 Prerequisites | Can this dataset be understood and processed on its own? | five checks in version 0.1, one more in 0.2 |
 | 2 Access | Can someone else find and get it? | later |
-| 3 Combination | Do two datasets work together for a purpose? | later |
+| 3 Combination | Do two datasets work together for a purpose? | version 0.2, without routes |
 
 ## 9 Roadmap
 
 | Order | Feature | Milestone |
 |---|---|---|
-| 1 | Platform: conventions check, CI | **A** |
-| 2 | Dataset description: format, reader, limits | **A** |
-| 3 | Reading objects, properties and reference system from GeoPackage and GML | **A** |
-| 4 | Identifier completeness and uniqueness | **A** |
-| 5 | Spatial reference | **A** |
-| 6 | Documented elements and documented codes | **A** |
-| 7 | Example data, both profiles, test from data to decision | **A** |
-| 8 | Release as a check pack | **A** |
-| 9 | Two datasets together: a cross-border road network with crossing points, comparable classes and a route | B |
-| 10 | Transformation into a common reference system; readable schema; links to registers | B |
-| 11 | Public page with the reasoning, and a way to comment | B |
-| 12 | Comparison of two versions, to show whether interoperability was lost | C |
-| 13 | More formats and large datasets | C |
-| 14 | Access: find, download, view | C |
+| 1 | Platform: conventions check, CI | **0.1** |
+| 2 | Dataset description: format, reader, limits | **0.1** |
+| 3 | Reading objects, properties and reference system from GeoPackage and GML | **0.1** |
+| 4 | Identifier completeness and uniqueness | **0.1** |
+| 5 | Spatial reference | **0.1** |
+| 6 | Documented elements and documented codes | **0.1** |
+| 7 | Example data, profile for one dataset, test from data to decision | **0.1** |
+| 8 | Release as a check pack | **0.1** |
+| 9 | Two datasets in one assessment: reading both, common reference system, no clashing identifiers | **0.2** |
+| 10 | Connected crossings | **0.2** |
+| 11 | Comparable classes | **0.2** |
+| 12 | Cross-border profiles, both versions of the example, test from data to decision | **0.2** |
+| 13 | Readable schema; links to registers; more reference systems | B |
+| 14 | Public page with the reasoning, and a way to comment | B |
+| 15 | Routes across the border | B |
+| 16 | Comparison of two versions, to show whether interoperability was lost | C |
+| 17 | More formats and large datasets | C |
+| 18 | Access: find, download, view | C |
 
-**A:** released on Friday 8 January 2027. **B:** first exchange with coordination bodies. **C:** later. If time runs short, drop GML first and show Country A with the released INSPIRE checks instead.
+**0.1:** released on Friday 8 January 2027. **0.2:** released on Monday 11 January 2027. **B:** first exchange with coordination bodies. **C:** later.
+
+If time runs short, features drop in this order: 11, then the common reference system in 9 (both examples then use the same one). Connected crossings stay: they are the core of 0.2.
