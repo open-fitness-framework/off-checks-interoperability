@@ -2,8 +2,6 @@ package org.openfitnessframework.off.checks.interoperability.evidence.internal;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,9 +28,6 @@ public abstract class ShareCheck implements Check {
   private static final String ROOT = "https://open-fitness-framework.org/";
   private static final String VERSION = "0.1";
   private static final String UNIT = "http://qudt.org/vocab/unit/UNITLESS";
-
-  /** Decimal places of a share; more are cut off. */
-  private static final int PLACES = 12;
 
   private final String name;
   private final String version;
@@ -62,10 +57,7 @@ public abstract class ShareCheck implements Check {
   public record Share(long part, long all, Map<String, Long> details) {
 
     String value() {
-      return BigDecimal.valueOf(part)
-          .divide(BigDecimal.valueOf(all), PLACES, RoundingMode.DOWN)
-          .stripTrailingZeros()
-          .toPlainString();
+      return new EvidenceWriter.Counts(all, part, 0).share();
     }
 
     JsonObject json() {
