@@ -85,7 +85,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 ## 11. One-time steps (human)
 
 - [x] GitHub Actions allowed, including reusable workflows of `thorsten-reitz/factory-pipelines` (PROJ-2)
-- [ ] Dependabot alerts and security updates switched on (PROJ-2)
+- [x] Dependabot alerts and security updates switched on (PROJ-2)
 - [ ] "ci / Checks (Java 21)" and "ci / Checks (Java 25)" required for `main`, in a repository ruleset of its own (PROJ-2)
 - [ ] GitHub environment `release` with approval by the maintainer, tags `v*` only, with the secrets of section 6 (PROJ-10)
 - [ ] Private vulnerability reporting switched on (before release 0.1)

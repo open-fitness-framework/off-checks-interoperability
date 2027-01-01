@@ -9,7 +9,7 @@
 
 ## Prerequisites (human)
 - [x] GitHub Actions is allowed in the repo, including reusable workflows from `thorsten-reitz/factory-pipelines` (Settings → Actions → General)
-- [ ] Dependabot alerts and security updates are on (Settings → Code security)
+- [x] Dependabot alerts and security updates are on (Settings → Code security)
 
 ## User Stories
 - As the project owner I want every pull request to run all quality gates on Java 21 and 25 automatically so that I only merge tested changes.
