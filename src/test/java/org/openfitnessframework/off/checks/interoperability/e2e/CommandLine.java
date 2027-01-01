@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin;
 import org.openfitnessframework.off.core.canon.Jcs;
+import org.openfitnessframework.off.core.model.ArtifactRef;
 
 /**
  * {@code ofe assess} of the released engine with the sample plug-in: a working folder with the
@@ -38,10 +39,21 @@ final class CommandLine {
    * @throws IOException if a folder cannot be created
    */
   CommandLine(Path work) throws IOException {
+    this(work, SamplePlugin.standard().build(Files.createDirectories(work.resolve("sample"))));
+  }
+
+  /**
+   * Installs a plug-in and generates the key.
+   *
+   * @param work an empty working folder
+   * @param plugin the JAR
+   * @throws IOException if a folder cannot be created
+   */
+  CommandLine(Path work, Path plugin) throws IOException {
     this.work = work.toAbsolutePath();
     ofe = new Ofe(this.work);
     plugins = Files.createDirectories(this.work.resolve("plugins"));
-    SamplePlugin.standard().build(plugins);
+    Files.copy(plugin, plugins.resolve(plugin.getFileName()));
     key = Files.createDirectories(this.work.resolve("keys")).resolve("signing-key.jwk");
     ofe.run("keys", "generate", "--issuer", ISSUER, "--out", key.toString()).ok();
     Path jwks = this.work.resolve("jwks.json");
@@ -85,10 +97,28 @@ final class CommandLine {
    * @throws IOException if the order cannot be written or the report cannot be read
    */
   Assessed assess(Path data, @Nullable Path evidence) throws IOException {
+    return assess(data, evidence, sampleDefinitions());
+  }
+
+  private static List<ArtifactRef> sampleDefinitions() {
+    return Reports.DEFINITIONS.stream().map(SamplePlugin::definition).toList();
+  }
+
+  /**
+   * Assesses a file or a folder.
+   *
+   * @param data the file or folder
+   * @param evidence the folder the evidence is stored in, or {@code null} for none
+   * @param definitions what is assessed, without parameters
+   * @return the finished run
+   * @throws IOException if the order cannot be written or the report cannot be read
+   */
+  Assessed assess(Path data, @Nullable Path evidence, List<ArtifactRef> definitions)
+      throws IOException {
     int n = ++run;
     Path order = work.resolve("order-" + n + ".json");
     Path report = work.resolve("report-" + n + ".jws");
-    Files.writeString(order, order("path", data.toAbsolutePath().toString()), UTF_8);
+    Files.writeString(order, order("path", data.toAbsolutePath().toString(), definitions), UTF_8);
     List<String> args =
         new ArrayList<>(
             List.of(
@@ -123,13 +153,17 @@ final class CommandLine {
    * @return the order as JSON
    */
   static String order(String kind, String location) {
+    return order(kind, location, sampleDefinitions());
+  }
+
+  private static String order(String kind, String location, List<ArtifactRef> definitions) {
     String statements =
-        Reports.DEFINITIONS.stream()
+        definitions.stream()
             .map(d ->
-                "{\"id\":\""
-                    + d
+                "{\"id\":\"s"
+                    + definitions.indexOf(d)
                     + "\",\"definition\":"
-                    + new String(Jcs.write(SamplePlugin.definition(d).toJson()).value(), UTF_8)
+                    + new String(Jcs.write(d.toJson()).value(), UTF_8)
                     + ",\"parameters\":{}}")
             .collect(Collectors.joining(","));
     return "{\"format\":\"https://open-fitness-framework.org/ofe/order/v1\",\"snapshot\":"

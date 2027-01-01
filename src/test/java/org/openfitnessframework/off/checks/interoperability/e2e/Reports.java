@@ -89,6 +89,24 @@ final class Reports {
    * @throws AssertionError with the violations if anything fails
    */
   VerifiedReport verify(String jws) {
+    return verify(
+        jws,
+        DEFINITIONS.stream()
+            .map(d ->
+                DefinitionEntry.genericOnly(
+                    SamplePlugin.definition(d), SamplePlugin.definitionBytes(d)))
+            .toList());
+  }
+
+  /**
+   * Verifies a report about other definitions.
+   *
+   * @param jws the report as issued
+   * @param supported the definitions
+   * @return the verified report
+   * @throws AssertionError with the violations if anything fails
+   */
+  VerifiedReport verify(String jws, List<DefinitionEntry> supported) {
     Validation<VerifiedReport> verified =
         ReportVerifier.verify(
             jws.getBytes(UTF_8), InMemoryKeyLookup.of(CommandLine.ISSUER, kid, key));
@@ -96,13 +114,7 @@ final class Reports {
       throw new AssertionError("the report does not verify: " + verified.violations());
     }
     FitnessReport report = verified.value().credential().offReport();
-    Validation<SupportedDefinitions> definitions =
-        SupportedDefinitions.build(
-            DEFINITIONS.stream()
-                .map(d ->
-                    DefinitionEntry.genericOnly(
-                        SamplePlugin.definition(d), SamplePlugin.definitionBytes(d)))
-                .toList());
+    Validation<SupportedDefinitions> definitions = SupportedDefinitions.build(supported);
     for (AssertionRecord record : report.assertions()) {
       if (definitions.value().checkRecord(record, ReportContext.of(report))
           instanceof RecordCheck.Excluded excluded) {
