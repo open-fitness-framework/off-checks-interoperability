@@ -20,12 +20,13 @@ import org.openfitnessframework.off.core.model.ExecutionStatus;
 import org.openfitnessframework.off.core.model.Outcome;
 import org.openfitnessframework.off.core.model.ResultReason;
 
-/** Checks that need a dataset description, through the real engine (PROJ-4 AC-21). */
+/** Checks that need descriptions and data, through the real engine (PROJ-4 AC-21, PROJ-5 AC-24). */
 class DescriptionIT {
 
   private static final Statement ALL_LOCATED = Statement.of(SamplePlugin.definition("all-located"));
   private static final Statement OBJECT_TYPES =
       Statement.of(SamplePlugin.definition("object-types"));
+  private static final Statement OBJECTS = Statement.of(SamplePlugin.definition("objects"));
   private static final String GML = "gml/dataset-description.json";
 
   @TempDir static Path build;
@@ -127,5 +128,47 @@ class DescriptionIT {
 
     assertThat(record.limitations()).containsExactly("DESCRIPTION_INVALID");
     assertThat(evidence(record)).contains("\"code\":\"DESCRIPTION_MISSING\"");
+  }
+
+  private RecordResult objects() {
+    return harness
+        .assess(
+            Assessment.of(
+                Snapshot.directory(dir, ParksAndTrees.FILES.toArray(String[]::new)), OBJECTS))
+        .record(0);
+  }
+
+  @Test
+  void aCheckGetsTheSameDataFromBothFormats() {
+    ParksAndTrees.create(dir);
+
+    RecordResult record = objects();
+
+    assertThat(record.status()).isEqualTo(ExecutionStatus.COMPLETED);
+    // one park, three trees and three inspections, twice
+    assertThat(Objects.requireNonNull(record.value()).value()).isEqualTo("14");
+    assertThat(record.limitations()).isEmpty();
+    assertThat(evidence(record)).contains("\"hints\":[]");
+  }
+
+  @Test
+  void anUnreadableDatasetGivesNoValueAndListsTheErrorsOfAllFiles() throws Exception {
+    ParksAndTrees.create(dir);
+    Path gml = dir.resolve("gml/parks-and-trees.gml");
+    String text = Files.readString(gml);
+    Files.writeString(gml, text.substring(0, text.length() - 20));
+    Path description = dir.resolve("geopackage/dataset-description.json");
+    Files.writeString(
+        description, Files.readString(description).replace("\"GS_NAME\"", "\"gs_name\""));
+
+    RecordResult record = objects();
+
+    assertThat(record.status()).isEqualTo(ExecutionStatus.INCONCLUSIVE);
+    assertThat(record.value()).isNull();
+    assertThat(record.limitations()).containsExactly("DATASET_UNREADABLE");
+    assertThat(evidence(record))
+        .contains("\"code\":\"COLUMN_NOT_FOUND\"", "\"code\":\"FILE_UNREADABLE\"")
+        .contains("\"pointer\":\"/objectTypes/0/properties/name/from\"")
+        .contains("{\"place\":{\"file\":\"gml/parks-and-trees.gml\",\"line\":");
   }
 }

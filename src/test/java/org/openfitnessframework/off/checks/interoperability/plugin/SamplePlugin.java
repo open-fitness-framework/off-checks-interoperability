@@ -37,9 +37,9 @@ import org.sqlite.SQLiteConfig;
  * src/test/sample} at test time: compiles the sample checks with the JDK compiler and writes a
  * reproducible JAR.
  *
- * <p>The sample writes its evidence with the evidence block of this plug-in and reads dataset
- * descriptions with its description block. Their sources are compiled into the sample's own
- * package, so that they run inside the engine although the sample JAR holds only its own classes.
+ * <p>The sample writes its evidence with the evidence block of this plug-in and reads datasets with
+ * its blocks for descriptions and data. Their sources are compiled into the sample's own package,
+ * so that they run inside the engine although the sample JAR holds only its own classes.
  *
  * <p>An instance is a mutable model of one sample JAR. {@link #standard()} is the good sample; a
  * broken variant changes exactly one thing of the model before {@link #build(Path)}. The sample
@@ -94,7 +94,7 @@ public final class SamplePlugin {
   private static final Map<String, Map<String, byte[]>> CATALOGS = new ConcurrentHashMap<>();
 
   /** The blocks of the main code that the sample uses, below the base package. */
-  private static final List<String> SHARED_BLOCKS = List.of("description", "evidence");
+  private static final List<String> SHARED_BLOCKS = List.of("dataset", "description", "evidence");
 
   private static final String MAIN_PACKAGE = "org.openfitnessframework.off.checks.interoperability";
 
@@ -148,6 +148,7 @@ public final class SamplePlugin {
     addDefinition(MISBEHAVING_CLASS, "throws", false);
     addDefinition(OBJECT_TYPES_CLASS, "all-located", false);
     addDefinition(OBJECT_TYPES_CLASS, "object-types", false);
+    addDefinition(OBJECT_TYPES_CLASS, "objects", false);
     this.manifest = manifestFromRows();
     this.serviceFile =
         String.join(

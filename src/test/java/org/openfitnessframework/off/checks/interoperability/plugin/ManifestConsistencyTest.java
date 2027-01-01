@@ -119,7 +119,8 @@ class ManifestConsistencyTest {
             SamplePlugin.definition("slow"),
             SamplePlugin.definition("throws"),
             SamplePlugin.definition("all-located"),
-            SamplePlugin.definition("object-types"));
+            SamplePlugin.definition("object-types"),
+            SamplePlugin.definition("objects"));
     assertThat(ManifestConsistency.declaredChecks(jar))
         .containsExactly(
             SamplePlugin.SAMPLE_CHECK,
