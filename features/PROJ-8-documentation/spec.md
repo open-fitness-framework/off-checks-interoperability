@@ -25,9 +25,9 @@ Three measurements: how many key elements are explained, how many of all element
 ## Acceptance Criteria
 
 **What counts**
-- [ ] AC-1: Given a dataset, then the elements that count are every described object type, every element of these types that occurs in the data, and every nested element that the description names (PROJ-5 AC-8 to AC-10).
+- [ ] AC-1: Given a dataset, then the elements that count are every described object type, every element of these types that occurs in the data, and every nested element that the description names (PROJ-5 AC-8 to AC-10). A property with a part that the description names, in `from`, `via` or `additions`, does not count itself; only its named parts do. So an address with street and town is two elements in GML, as it is in a GeoPackage.
 - [ ] AC-2: Given an element, then it is a **key element** if it is an object type, or its kind is `identifier`, `geometry`, `relation`, `code`, `measurement` or `unnamed`, or if the description does not mention it. Elements of the kinds `text` and `time` are never key elements.
-- [ ] AC-3: Given the fields of a composed value, the property that holds a link, or the property that contains a described nested element, then they count as explained when the property they belong to is explained.
+- [ ] AC-3: Given the fields of a composed value, or the property or part that holds a link (`via`), then they count as explained when the property of the model or the addition they belong to is explained.
 
 **When something is explained**
 - [ ] AC-4: Given an element, then it is explained if the `description` or the `title` of its model property or addition says more than its name. It does not if the text, compared without case, spaces and characters other than letters and digits, equals the name in the data, the name in the model or, for a `description`, the `title`.
@@ -45,6 +45,7 @@ Three measurements: how many key elements are explained, how many of all element
 - [ ] AC-12: Given the evidence writer, then a code can be written only for an element of the kind `code`, with at most 50 characters: a longer code is cut at its end and gets `…` there; a longer address (`http:`, `https:` or `urn:`) is cut at its beginning, because its end holds the code. For every other element there is still no way to write a value. The marker test of PROJ-3 covers this: a marker in a code column may appear in evidence, a marker in any other column must not.
 - [ ] AC-13: Given an element of the kind `text` with at most 20 different values in at least 100 objects with a value, then the evidence of the two measurements of elements has the hint `LOOKS_LIKE_CODES` with the number of different values, without the values.
 - [ ] AC-14: Given this feature, then the decision record `PROJ-3-evidence-only-through-the-writer.md` is replaced by a new one with the exception for codes, as decided here, and `docs/design-system.md`, `docs/stack.md`, `docs/architecture.md`, `docs/operations.md` and `CLAUDE.md` agree with it.
+- [ ] AC-20: Given a property of which the description names some parts but not all, then the evidence of the two measurements of elements has the hint `PARTS_NOT_DESCRIBED` for every innermost part that has a value and is not named, with object type, path and the number of objects. Attributes get no hint. The value does not change.
 
 **All three**
 - [ ] AC-15: Given no element, or for codes no code in use, then there is no value, and the limitation is `NOTHING_TO_ASSESS`.
@@ -63,6 +64,8 @@ Three measurements: how many key elements are explained, how many of all element
 - EC-7: A code of more than 50 characters, or with characters outside ASCII → cut to 50 characters as in AC-12, never inside a character, and written as valid JSON. Two codes that look the same after cutting stay two gaps.
 - EC-8: A code column in which every object has a different value → every value is a code without explanation; the limit of 10,000 codes of PROJ-5 applies.
 - EC-9: An element that is described but never has a value → it counts as an element.
+- EC-10: A property of which no part is named → counts as one element, without a hint about its parts.
+- EC-11: An addition explains `address`, another one `address/street` → only `address/street` counts.
 
 ## Load and limits
 - **Expected load:** tens to hundreds of elements, up to a few hundred codes.
@@ -85,6 +88,9 @@ Three measurements: how many key elements are explained, how many of all element
   - Rejected: a minimum length as well, because it refuses good short explanations.
 - **The evidence shows undocumented codes** (2027-01-01): providers see at once what to explain. Codes are short values of a category. This replaces the decision of PROJ-3 that no value from the data ever appears; it stays in force for everything else.
   - Rejected: only the place, because people would need access to the data.
+- **Named parts count, not the property around them** (2027-01-01, issue #24): the same data gets the same share in GML and GeoPackage. Parts left out give a hint, so that nobody overlooks them.
+  - Rejected: the property and its parts all count, because GML would get other and slightly better shares.
+  - Rejected: no hint, because a provider could explain one part and leave out the others unnoticed.
 - **What the description does not mention counts as key** (2027-01-01, `/init`): leaving something out must not make the task smaller.
 
 ## Accepted cost drivers
