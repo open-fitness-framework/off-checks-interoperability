@@ -22,3 +22,21 @@ org.openfitnessframework.off.checks.inspire.tn.e2e and org.example.ofe.sample:
   org.openfitnessframework.off.checks.interoperability.e2e
   org.example.ofe.sample (sample plug-in of the tests)
   the script .github/scripts/docs-only
+
+-------------------------------------------------------------------------------------------------
+Road shapes of the example countries Auria and Borea
+-------------------------------------------------------------------------------------------------
+
+Not in the plug-in JAR, only in the sources and the published examples.
+
+Files:   artifacts/examples/roads/sources/auria.geojson
+Source:  Data50, layer SilniceDalnice, as of 2026-11-19, https://atom.cuzk.gov.cz/Data50/Data50.xml
+Credit:  (c) CUZK, Czech Office for Surveying, Mapping and Cadastre
+
+Files:   artifacts/examples/roads/sources/borea.geojson
+Source:  Transport graph GIP of Austria, INSPIRE services of OeVDAT, fetched on 2027-01-01
+Credit:  Datenquelle: gip.gv.at (https://www.gip.gv.at)
+
+Terms:   Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Changes: cut out, classes joined, simplified, thinned, all other attributes removed; the steps are in
+         artifacts/examples/roads/sources/README.md
