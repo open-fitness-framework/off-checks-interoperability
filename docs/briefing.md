@@ -27,13 +27,13 @@ This repository offers a first, testable answer: a small set of checks that work
 
 ### 3.1 The main idea
 
-**The profile says nothing about the data model.** A road network in the INSPIRE model and one in a national model are measured with the same checks and the same profile. What makes this possible is a description that comes with the data:
+**The profile says nothing about the data model.** A road network in the INSPIRE model and one in a national model are measured with the same checks and the same profile. What makes this possible is a small **core model** that is independent of the format, in the open standard [OGC Schemas](https://docs.ogc.org/is/23-058r2/23-058r2.html), and a description that comes with the data. For roads, the core model is derived from the INSPIRE specification: links, nodes, identifiers, geometry, connections and the road class.
 
-- A dataset version consists of the data file and a **dataset description**: a small, documented JSON file. It names the coordinate reference system, the object types, their properties with definition, value type and unit, which property identifies the objects and which one holds the road class, and the meaning of every code.
+- A dataset version consists of the data file and a **dataset description**: a small, documented JSON file. It names the coordinate reference system, says where each element of the core model is in the data, which national code stands for which shared one, and explains everything the core model does not cover.
 - The checks read the description and compare it **with the data**. They never take its word for it: a property or code that occurs in the data but not in the description counts as undocumented.
 - So no check needs names of properties as parameters. This matters, because OFF only accepts a result for a requirement if definition and parameters are identical. A parameter such as `roadClass` would tie the profile to one data model.
 
-The description is an interim format. Where possible, later versions read existing ones instead: GeoDCAT-AP, feature catalogues, GML schemas, the tables a GeoPackage has for this.
+Later versions may also read explanations that already exist: GeoDCAT-AP, feature catalogues, GML schemas, the tables a GeoPackage has for this.
 
 ### 3.2 Checks for one dataset (version 0.1)
 
@@ -45,6 +45,7 @@ Each check has its own generic definition without any mention of INSPIRE. The id
 | Identifier uniqueness (ID-02) | share of identifiers that occur once | all | (b) |
 | Spatial reference (CRS-01, CRS-02) | the reference system is named in the description, and the data uses the same one | yes | (a) |
 | Documented key elements (SEM-02) | share of key elements in the data that have a definition; numbers also need a unit or the statement that they have none. The share of all elements is measured too and shown in the same result | all key elements | (c) |
+| Mandatory elements (new) | share of the mandatory elements of the core model that the data has, with values | all | combined use |
 | Documented codes (SEM-03) | share of distinct codes in the data whose meaning is documented | all | (c) |
 
 **Key elements** are object types and properties that are identifiers, geometry, relations between objects, codes or measured numbers. A mandatory property of these kinds always counts, whatever the description says, and so does a property whose kind the description does not name. So a provider cannot make the task smaller by leaving something out.
@@ -81,7 +82,7 @@ Two datasets can each be in good order and still not fit together at the border.
 
 ### 3.6 Profiles
 
-- **INSPIRE Seamless Use – Minimum Interoperability Profile (proposal):** the five requirements of 3.2, for one dataset, each with the article it stands for.
+- **INSPIRE Seamless Use – Minimum Interoperability Profile (proposal):** the six requirements of 3.2, for one dataset, each with the article it stands for.
 - **Seamless Use – Cross-Border Roads:** the four requirements of 3.3, for two road networks and their agreed crossings.
 - **Cross-Border Overview Map:** the same four measurements with more tolerant limits (at least 90 % of the crossings). It shows that one report can serve several purposes, and that data with gaps is already good enough for some of them.
 - Every requirement has a source: the article, a good practice, or "proposed by this project". A public page explains the reasoning.
@@ -92,8 +93,8 @@ Two small synthetic road networks on either side of an invented border with ten 
 
 | Dataset | Strength | Gap |
 |---|---|---|
-| Country A, version 1: INSPIRE road network, GML, ETRS89 in degrees | fully harmonised; meets all five requirements on its own | at one crossing its road ends 15 m before the agreed point; this only shows together with the neighbour |
-| Country B, version 1: national road model, GeoPackage, ETRS89 / UTM 32 | complete identifiers, every property documented, exact at all ten crossings; four of five requirements | the meaning of road class `99` is not documented, and a road of this class crosses the border once |
+| Country A, version 1: INSPIRE road network, GML, ETRS89 in degrees | fully harmonised; meets all six requirements on its own | at one crossing its road ends 15 m before the agreed point; this only shows together with the neighbour |
+| Country B, version 1: national road model, GeoPackage, ETRS89 / UTM 32 | complete identifiers, every property documented, exact at all ten crossings; five of six requirements | the meaning of road class `99` is not documented, and a road of this class crosses the border once |
 | Country A, version 2 | the road end is corrected | – |
 | Country B, version 2 | the same data; the description explains class `99` | – |
 
@@ -101,8 +102,8 @@ Expected results:
 
 | Assessed | Result | Decision |
 |---|---|---|
-| A, version 1 | 5 of 5 requirements met | FIT |
-| B, version 1 | 4 of 5 met; 4 of 5 codes documented | NOT_FIT, for one reason |
+| A, version 1 | 6 of 6 requirements met | FIT |
+| B, version 1 | 5 of 6 met; 4 of 5 codes documented | NOT_FIT, for one reason |
 | A and B, version 1, cross-border roads | common reference system and identifiers complete; 9 of 10 crossings connected, 9 of 10 comparable | NOT_FIT, for two reasons at two crossings |
 | the same report, overview map | every limit met | FIT |
 | A and B, version 2, cross-border roads | 10 of 10 connected, 10 of 10 comparable | FIT |
@@ -158,7 +159,7 @@ The concept, with 27 requirements in three stages, was worked out with the help 
 
 | Stage | Question | Here |
 |---|---|---|
-| 1 Prerequisites | Can this dataset be understood and processed on its own? | five checks in version 0.1, one more in 0.2 |
+| 1 Prerequisites | Can this dataset be understood and processed on its own? | six checks in version 0.1, one more in 0.2 |
 | 2 Access | Can someone else find and get it? | later |
 | 3 Combination | Do two datasets work together for a purpose? | version 0.2, without routes |
 
