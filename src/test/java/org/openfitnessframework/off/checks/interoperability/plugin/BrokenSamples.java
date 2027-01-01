@@ -3,6 +3,7 @@ package org.openfitnessframework.off.checks.interoperability.plugin;
 import static org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin.GEOPACKAGE_CLASS;
 import static org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin.MISBEHAVING_CHECK;
 import static org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin.MISBEHAVING_CLASS;
+import static org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin.OBJECT_TYPES_CLASS;
 import static org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin.SAMPLE_CHECK;
 import static org.openfitnessframework.off.checks.interoperability.plugin.SamplePlugin.SAMPLE_CLASS;
 
@@ -302,6 +303,8 @@ final class BrokenSamples {
                         + "\n"
                         + SamplePlugin.BASE_PACKAGE
                         + ".NoSuchCheck\n"
+                        + OBJECT_TYPES_CLASS
+                        + "\n"
                         + SAMPLE_CLASS
                         + "\n")));
     v.add(
@@ -318,6 +321,8 @@ final class BrokenSamples {
                         + "\n"
                         + MISBEHAVING_CLASS
                         + "\n"
+                        + OBJECT_TYPES_CLASS
+                        + "\n"
                         + SAMPLE_CLASS
                         + "\n")));
     v.add(
@@ -326,7 +331,9 @@ final class BrokenSamples {
             Rule.CHECKS_ONE_TO_ONE,
             MISBEHAVING_CHECK,
             null,
-            s -> s.serviceFile(GEOPACKAGE_CLASS + "\n" + SAMPLE_CLASS + "\n")));
+            s ->
+                s.serviceFile(
+                    GEOPACKAGE_CLASS + "\n" + OBJECT_TYPES_CLASS + "\n" + SAMPLE_CLASS + "\n")));
     v.add(
         new Variant(
             "manifest-without-check",
@@ -450,7 +457,14 @@ final class BrokenSamples {
             null,
             s ->
                 s.serviceFile(
-                    SAMPLE_CLASS + "\n" + GEOPACKAGE_CLASS + "\n" + MISBEHAVING_CLASS + "\n")));
+                    SAMPLE_CLASS
+                        + "\n"
+                        + GEOPACKAGE_CLASS
+                        + "\n"
+                        + MISBEHAVING_CLASS
+                        + "\n"
+                        + OBJECT_TYPES_CLASS
+                        + "\n")));
     v.add(
         new Variant(
             "service-file-comment",
@@ -463,6 +477,8 @@ final class BrokenSamples {
                         + GEOPACKAGE_CLASS
                         + "\n"
                         + MISBEHAVING_CLASS
+                        + "\n"
+                        + OBJECT_TYPES_CLASS
                         + "\n"
                         + SAMPLE_CLASS
                         + "\n")));

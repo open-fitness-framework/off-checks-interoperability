@@ -90,7 +90,8 @@ class EngineHarnessIT {
         .containsExactly(
             SamplePlugin.SAMPLE_CHECK,
             SamplePlugin.GEOPACKAGE_CHECK,
-            SamplePlugin.MISBEHAVING_CHECK);
+            SamplePlugin.MISBEHAVING_CHECK,
+            SamplePlugin.OBJECT_TYPES_CHECK);
     assertThat(harness.registry().checks())
         .extracting(RegisteredCheck::source)
         .containsOnly(CheckSource.plugin(sampleJar.getFileName().toString()));

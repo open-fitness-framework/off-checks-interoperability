@@ -1,0 +1,26 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://example.org/defs/sample/object-types/1.0",
+  "version": "1.0",
+  "kind": "measurement",
+  "name": "Sample: number of described object types",
+  "assessedProperty": "https://example.org/properties/sample/object-types",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "Test sample of the project off-checks-interoperability, not an OFF definition. Input: a folder with datasets and their descriptions. The value is the number of object types in all descriptions.",
+  "indeterminateCases": [
+    "A description is not valid: inconclusive, no value, limitation DESCRIPTION_INVALID. Evidence: one JSON file that lists the errors."
+  ],
+  "valueType": "integer",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0"
+  },
+  "requiredDetails": {
+    "datasets": "Number of datasets, as an integer string."
+  }
+}

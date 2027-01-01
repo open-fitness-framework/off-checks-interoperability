@@ -21,9 +21,11 @@ class DefinitionPinsTest {
     Set<ArtifactRef> pins = new HashSet<>();
     for (String name :
         new String[] {
+          "all-located",
           "contains-listed-words",
           "contains-word",
           "numbers-only",
+          "object-types",
           "row-count",
           "no-output",
           "returns-null",
