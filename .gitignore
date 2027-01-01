@@ -1,0 +1,27 @@
+# Build output
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Node (factory tooling)
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python caches of scripts/release
+__pycache__/
+*.pyc

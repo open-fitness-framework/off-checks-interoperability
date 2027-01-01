@@ -1,0 +1,10 @@
+{
+  "language": "en",
+  "install": "./mvnw -B -q -DskipTests install",
+  "preview": false,
+  "checks": {
+    "format": "./mvnw -B -q spotless:check",
+    "verify": "./mvnw -B verify",
+    "workflows": "actionlint"
+  }
+}

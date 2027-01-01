@@ -1,0 +1,109 @@
+# Architecture: off-checks-interoperability
+
+**As of:** `/init` (project setup), 2027-01-01
+
+This document describes the system as it is on the default branch. Until the first features are merged, most entries are planned and marked so. The first run of `/document-architecture` checks it against the code. Decisions that bind later features will be in `decisions/`; decisions of a single feature are in its `design.md`.
+
+## 1. Context
+
+A check plug-in for the OFF Engine (OFE). It measures how well spatial datasets of any data model can be understood and combined. Operators install it as a check pack; data providers, profile authors and coordination bodies read its results.
+
+```mermaid
+flowchart LR
+  provider["Data provider"] -->|data and description| ofe["OFF Engine"]
+  ofe -->|runs| pack["off-checks-interoperability"]
+  pack -->|measurements, evidence| ofe
+  ofe -->|signed report| catalogue["OFF Catalogue"]
+  catalogue --> evaluator["OFF Evaluator"]
+  profile["Profiles of this pack"] --> evaluator
+```
+
+| Neighbour | Relation | Repo / link |
+|---|---|---|
+| OFF Engine (OFE) | loads the plug-in and runs its checks | [off-engine](https://github.com/open-fitness-framework/off-engine) |
+| off-core | data model, digests, validation | [off-core](https://github.com/open-fitness-framework/off-core) |
+| off-deploy | installs the release as a check pack; brings definitions and profiles to catalogue and evaluator | [off-deploy](https://github.com/open-fitness-framework/off-deploy) |
+| off-checks-inspire-tn | template; source of the GML reader and the distance computation | [off-checks-inspire-tn](https://github.com/open-fitness-framework/off-checks-inspire-tn) |
+
+## 2. Building blocks
+
+```mermaid
+flowchart TD
+  identifier["identifier (planned)"] --> dataset["dataset (planned)"]
+  reference["reference (planned)"] --> dataset
+  documentation["documentation (planned)"] --> dataset
+  crossing["crossing (planned)"] --> dataset
+  dataset --> description["description (planned)"]
+  identifier --> evidence["evidence (planned)"]
+  reference --> evidence
+  documentation --> evidence
+  crossing --> evidence
+```
+
+An arrow means "may depend on". A dependency that is not drawn is not allowed; checks do not depend on each other. Every check may also read `description` directly.
+
+| Building block | Path below `src/main/java/…/checks/interoperability/` | Responsible for | Public part |
+|---|---|---|---|
+| description (planned) | `description/` | reading and validating the dataset description | none outside the plug-in |
+| dataset (planned) | `dataset/` | one view of objects, properties, reference system and line ends, whatever the format | none outside the plug-in |
+| identifier, reference, documentation, crossing (planned) | one folder each | the checks | the `Check` classes |
+| evidence (planned) | `evidence/` | evidence files with groups, limits and places | none outside the plug-in |
+
+**Rules:**
+- Only `dataset` knows formats. No other block mentions GeoPackage, SQLite or GML.
+- No block contains a name from a data model (`docs/stack.md`).
+
+## 3. Key flows
+
+Nothing yet. Planned: one dataset from order to measurement (PROJ-9), two datasets together (PROJ-14).
+
+## 4. Data and state
+
+No state. Input and output belong to the job of the OFE.
+
+| What | Where | Owner (writes) | Read by |
+|---|---|---|---|
+| data files and dataset descriptions (planned) | snapshot of the job, read-only | data provider | `dataset`, `description` |
+| pinned artifacts: list of crossings, shared classes (planned) | `artifacts/` here, artifact directory of the OFE | this repository | `crossing` |
+| evidence (planned) | output directory of the check | `evidence` | OFE |
+
+## 5. Interfaces
+
+### Provided
+
+| Interface | Kind | For whom | Defined in |
+|---|---|---|---|
+| checks and their definitions (planned) | plug-in for the OFE, JSON documents | OFE, evaluators, profile authors | `src/main/resources/` |
+| dataset description (planned) | JSON format with schema | data providers | PROJ-4 |
+| profiles, list of crossings, example data (planned) | JSON documents, data files | evaluators, demonstrations | `artifacts/` |
+| check pack (planned) | release files with descriptor | `off-deploy` | PROJ-10 |
+
+### Consumed
+
+| Interface | Kind | Used by | What for |
+|---|---|---|---|
+| `off-engine-spi` | library, provided by the OFE | every check | the contract of a check |
+| `off-core` | library, provided by the OFE | every block | data model, strict JSON, digests |
+| `sqlite-jdbc` (planned) | library, provided by the OFE, not promised by its interface | `dataset` | reading GeoPackage |
+
+## 6. Cross-cutting
+
+- **Errors:** a check that cannot measure gives no value and a fixed code as limitation; never a stack trace or a value from the data.
+- **Logging:** none; checks report through results and evidence.
+- **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
+- **Configuration:** only limits of the evidence, through the OFE's check configuration.
+- **Testing:** unit, integration with the packaged JAR, end-to-end with the released OFE; CI runs the checks of `.factory/setup.json` on Java 21 and 25.
+
+## 7. Deployment
+
+Not a service. See [operations.md](operations.md).
+
+## 8. Decisions
+
+No records yet. Stack choices: [stack.md](stack.md). Operations choices: [operations.md](operations.md).
+
+## 9. Known debt
+
+| Debt or risk | Where | Why accepted | Since |
+|---|---|---|---|
+| sqlite-jdbc comes from the OFE without a promise in its interface | `dataset` (planned) | bundling it does not work; the end-to-end tests notice a change | 2027-01-01 |
