@@ -89,14 +89,14 @@ Two datasets can each be in good order and still not fit together at the border.
 
 ### 3.7 Example data
 
-Two small synthetic road networks on either side of an invented border with ten agreed crossings, made by a script in the repository and published as versioned files at public HTTPS addresses. The countries have invented names and resemble no real ones. **Both have done good work, and each has one small gap left:**
+Two small road networks on either side of an invented border with ten agreed crossings, published as versioned files at public HTTPS addresses. The shapes of the roads come from open data (CC BY 4.0) of the Czech Republic and Austria, mirrored and moved into the open sea; everything else, including both gaps, is invented. The countries are called Auria and Borea. **Both have done good work, and each has one small gap left:**
 
 | Dataset | Strength | Gap |
 |---|---|---|
-| Country A, version 1: INSPIRE road network, GML, ETRS89 in degrees | fully harmonised; meets all six requirements on its own | at one crossing its road ends 15 m before the agreed point; this only shows together with the neighbour |
-| Country B, version 1: national road model, GeoPackage, ETRS89 / UTM 32 | complete identifiers, every property documented, exact at all ten crossings; five of six requirements | the meaning of road class `99` is not documented, and a road of this class crosses the border once |
-| Country A, version 2 | the road end is corrected | – |
-| Country B, version 2 | the same data; the description explains class `99` | – |
+| Auria (country A), version 1: INSPIRE road network, GML, ETRS89 in degrees | fully harmonised; meets all six requirements on its own | at one crossing its road ends 15 m before the agreed point; this only shows together with the neighbour |
+| Borea (country B), version 1: national road model, GeoPackage, ETRS89 / UTM 32 | complete identifiers, every property documented, exact at all ten crossings; five of six requirements | the meaning of road class `99` is not documented, and a road of this class crosses the border once |
+| Auria, version 2 | the road end is corrected | – |
+| Borea, version 2 | the same data; the description explains class `99` | – |
 
 Expected results:
 

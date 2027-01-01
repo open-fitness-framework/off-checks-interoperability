@@ -14,7 +14,7 @@ Next free ID: PROJ-24
 | PROJ-6 | Identifier completeness and uniqueness, prefix for identifiers in the description | Product | Planned | [PROJ-6-identifiers](PROJ-6-identifiers/) |
 | PROJ-7 | Spatial reference: share of geometries in the stated reference system | Product | Planned | [PROJ-7-spatial-reference](PROJ-7-spatial-reference/) |
 | PROJ-8 | Documentation of key elements, all elements and codes | Product | Planned | [PROJ-8-documentation](PROJ-8-documentation/) |
-| PROJ-9 | Example data of both countries (version 1 and 2), the profile for one road dataset, tests from data to decision, README for data providers | Product | Roadmap | – |
+| PROJ-9 | Example countries Auria and Borea (version 1 and 2), the profile for one road dataset, tests from data to decision, README for data providers | Product | Planned | [PROJ-9-example-countries](PROJ-9-example-countries/) |
 | PROJ-10 | Release as a check pack on GitHub Releases and Maven Central; **release 0.1** | Product | Roadmap | – |
 | PROJ-11 | Two datasets in one assessment: reading both, start and end of lines, common reference system (ETRS89 in degrees, UTM 31 to 33), no clashing identifiers | Product | Roadmap | – |
 | PROJ-12 | Connected crossings: pinned list of crossings, tolerance, connection to the rest of each network | Product | Roadmap | – |
@@ -44,7 +44,6 @@ Dependencies in detail (provisional until each spec is written; the spec's own D
 **If time runs short:** PROJ-13 goes first, then the transformation in PROJ-11 (both examples then use the same reference system). PROJ-12 stays, it is the core of release 0.2.
 
 Questions left to each feature's `/write-spec`:
-- PROJ-9: names of the two invented countries; size of the networks.
 - PROJ-12: road ends near a crossing that belong to another road; crossings with several roads.
 - PROJ-13: how far classes may differ at a crossing (proposal: not at all).
 
