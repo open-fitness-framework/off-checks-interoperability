@@ -6,7 +6,7 @@ Next free ID: PROJ-23
 
 | ID | Feature | Type | Status | Folder |
 |----|---------|------|--------|--------|
-| PROJ-1 | Conventions check | Platform | Planned | [PROJ-1-conventions-check](PROJ-1-conventions-check/) |
+| PROJ-1 | Conventions check | Platform | Done | [PROJ-1-conventions-check](PROJ-1-conventions-check/) |
 | PROJ-2 | CI (Maven, Java 21 and 25, Dependabot) | Platform | Planned | [PROJ-2-ci-test](PROJ-2-ci-test/) |
 | PROJ-3 | Plug-in wiring: JAR, manifest and consistency tests, definition pins, evidence writer, test harness, proof of the engine's SQLite on the command line and in the check runner (taken over from `off-checks-inspire-tn`) | Product | Planned | [PROJ-3-plugin-wiring](PROJ-3-plugin-wiring/) |
 | PROJ-4 | Dataset description: JSON format with schema, reader, limits, kinds of properties | Product | Roadmap | – |
