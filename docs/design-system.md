@@ -13,7 +13,7 @@
 
 ## Ids and versions
 
-- Definitions: `https://open-fitness-framework.org/defs/<name>/<major>.<minor>`, starting with `0.1`. Proposed names, fixed in each feature's `/write-spec`: `identifier-completeness`, `identifier-uniqueness`, `spatial-reference-consistency`, `key-element-documentation`, `element-documentation`, `code-documentation`, `common-spatial-reference`, `combined-identifier-uniqueness`, `crossing-connection`, `crossing-class-correspondence`.
+- Definitions: `https://open-fitness-framework.org/defs/<name>/<major>.<minor>`, starting with `0.1`. Proposed names, fixed in each feature's `/write-spec`: `identifier-completeness`, `identifier-uniqueness`, `spatial-reference-consistency`, `key-element-documentation`, `element-documentation`, `code-documentation`, `common-reference-system`, `combined-identifier-uniqueness`, `connected-crossings`, `comparable-crossing-classes`.
 - Check ids: `https://open-fitness-framework.org/ofe/checks/<name>`.
 - Profiles: `https://open-fitness-framework.org/profiles/<name>/<version>`, starting with `0.1`:
 
@@ -29,7 +29,7 @@
 
 - Shares are decimals from 0 to 1, truncated, with the two counts in `details` as integer strings, as in the OFE's `attribute-completeness`.
 - **Key and all elements:** `key-element-documentation` has the share of key elements as its value and the counts of all elements in its details. So one report shows both. `element-documentation` has all elements as its value, for profiles that want to require it.
-- **Nothing to measure** is not a full score: no codes in the data, no crossing in the list or no objects give a result without a value and say why: limitation `NOTHING_TO_ASSESS`, and counts of 0 in the details. The status is `inapplicable` in PROJ-7 and `inconclusive` in PROJ-8; each definition states its own.
+- **Nothing to measure** is not a full score: no codes in the data or no objects give a result without a value and say why: limitation `NOTHING_TO_ASSESS`, and counts of 0 in the details. The status is `inapplicable` in PROJ-7 and `inconclusive` in PROJ-8; each definition states its own.
 
 ## Evidence
 
@@ -38,7 +38,7 @@
 - The check configuration sets `maxGroups` and `maxOccurrencesPerGroup` (1 to 10,000, default 100). They change what is listed, never the counts. In total at most 10,000 occurrences and 16 MiB; gaps come first.
 - Each check has a fixed list of codes and sentences with places for names, numbers and addresses. The only value from the data that it can pass is a code in use, and only for an element of the kind `code`. Names longer than 256 characters are cut and end with `…`.
 - An object is named by its technical address (`gml:id` or row number), never by its identifier from the data.
-- Added for crossings with PROJ-12: the id of the crossing, the agreed position, the position of the nearest road end of each side, both distances in metres, in ETRS89 and with a documented precision.
+- Added for crossings with PROJ-12: the id and the position of the crossing from the agreed list; for each side the folder, object type and address of the road; the distance between the two road ends in metres with two decimals. No coordinate of the data ([record](decisions/PROJ-8-evidence-shows-only-codes.md)).
 - **Hints** are separate from gaps and never change a result, for example a property declared as free text that looks like codes.
 
 ## Dataset description
