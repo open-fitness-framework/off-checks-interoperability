@@ -42,7 +42,7 @@
 - None open. Found and corrected during the build: the reader of the table "Supported OFE versions" swallowed rows.
 
 ## Security
-- No findings. Each job has only the rights it needs; the jobs that run code of the project before the approval can only read. Inputs reach shell commands only through environment variables. The dry run and the gate see no secret.
+- No findings. Each job has only the rights it needs; before the approval no job can write to the repository; the build stage also gets an identity token, with which the component recognises its own version. Inputs reach shell commands only through environment variables. The dry run and the gate see no secret.
 
 ## Automated Tests
 - Unit: 648 passed, 9 of them for the record · Integration: 70, of which 2 skipped (Docker) · Release scripts: 16 passed
