@@ -14,7 +14,7 @@ Next free ID: PROJ-24
 | PROJ-6 | Identifier completeness and uniqueness, prefix for identifiers in the description | Product | Done | [PROJ-6-identifiers](PROJ-6-identifiers/) |
 | PROJ-7 | Spatial reference: share of geometries in the stated reference system | Product | Done | [PROJ-7-spatial-reference](PROJ-7-spatial-reference/) |
 | PROJ-8 | Documentation of key elements, all elements and codes | Product | Done | [PROJ-8-documentation](PROJ-8-documentation/) |
-| PROJ-9 | Example countries Auria and Borea (version 1 and 2), the profile for one road dataset, tests from data to decision, README for data providers | Product | Planned | [PROJ-9-example-countries](PROJ-9-example-countries/) |
+| PROJ-9 | Example countries Auria and Borea (version 1 and 2), the profile for one road dataset, tests from data to decision, README for data providers | Product | Done | [PROJ-9-example-countries](PROJ-9-example-countries/) |
 | PROJ-10 | Release as a check pack on GitHub Releases and Maven Central, with a rehearsal; **release 0.1** | Platform | Planned | [PROJ-10-release](PROJ-10-release/) |
 | PROJ-11 | Two datasets in one assessment: reading both, start and end of lines, common reference system (ETRS89 in degrees, UTM 31 to 33), no clashing identifiers | Product | Roadmap | – |
 | PROJ-12 | Connected crossings: pinned list of crossings, tolerance, connection to the rest of each network | Product | Roadmap | – |
