@@ -14,16 +14,17 @@ import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.example.RoadExamples;
 import org.openfitnessframework.off.checks.interoperability.plugin.PinnedDefinitions;
 import org.openfitnessframework.off.checks.interoperability.plugin.PluginJar;
-import org.openfitnessframework.off.core.canon.Digests;
 import org.openfitnessframework.off.core.definition.DefinitionEntry;
 import org.openfitnessframework.off.core.jose.VerifiedReport;
 import org.openfitnessframework.off.core.model.ArtifactRef;
 import org.openfitnessframework.off.core.model.FitnessDecision;
 
 /**
- * A dataset of the example countries on its way from data to decision (PROJ-9).
+ * Data of the example countries on its way from data to decision: a dataset of one country
+ * (PROJ-9), or both side by side (PROJ-14).
  *
- * @param folder the folder with data, description and models
+ * @param folder the folder with data, description and models, or with such a folder for each
+ *     country
  */
 record CountryData(Path folder) {
 
@@ -42,20 +43,6 @@ record CountryData(Path folder) {
    * archive of a release (PROJ-10 AC-9).
    */
   static final Path PINNED = Path.of(Ofe.property("artifact.dir")).toAbsolutePath();
-
-  /** The reference of the profile as published. */
-  static ArtifactRef profile() {
-    return new ArtifactRef(RoadExamples.PROFILE_ID, Digests.sha256(profileBytes()));
-  }
-
-  private static byte[] profileBytes() {
-    try {
-      return Files.readAllBytes(
-          PINNED.resolve(RoadExamples.ARTIFACTS.relativize(RoadExamples.PROFILE)));
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-  }
 
   /**
    * The definitions of the plug-in with their documents.
@@ -100,21 +87,24 @@ record CountryData(Path folder) {
   }
 
   /**
-   * Assesses the dataset with the profile on the command line.
+   * Assesses the data with a profile on the command line.
    *
+   * @param profile the profile
    * @param ofe the command line with the packaged plug-in
    * @param evidence the folder for the evidence, or {@code null}
    * @return the finished run
    */
-  CommandLine.Assessed assess(CommandLine ofe, @Nullable Path evidence) throws IOException {
+  CommandLine.Assessed assess(PublishedProfile profile, CommandLine ofe, @Nullable Path evidence)
+      throws IOException {
     String path = folder.toAbsolutePath().toString().replace("\\", "\\\\");
     return ofe.assess(
-        CommandLine.order(profile(), "{\"path\":\"" + path + "\"}"), evidence, PINNED);
+        CommandLine.order(profile.reference(), "{\"path\":\"" + path + "\"}"), evidence, PINNED);
   }
 
   /**
-   * Verifies a report and evaluates it with the profile.
+   * Verifies a report and evaluates it with a profile.
    *
+   * @param profile the profile
    * @param ofe the command line that issued it
    * @param jws the report
    * @param method the method of the engine
@@ -122,10 +112,14 @@ record CountryData(Path folder) {
    * @return the verified report and the decision
    */
   static Decided decide(
-      CommandLine ofe, String jws, ArtifactRef method, List<DefinitionEntry> definitions) {
+      PublishedProfile profile,
+      CommandLine ofe,
+      String jws,
+      ArtifactRef method,
+      List<DefinitionEntry> definitions) {
     VerifiedReport report = ofe.reports().verify(jws, definitions);
     return new Decided(
-        report, ofe.reports().evaluate(jws, report, profileBytes(), definitions, method));
+        report, ofe.reports().evaluate(jws, report, profile.bytes(), definitions, method));
   }
 
   /**
