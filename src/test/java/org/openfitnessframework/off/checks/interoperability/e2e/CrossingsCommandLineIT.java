@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -12,7 +15,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.openfitnessframework.off.checks.interoperability.dataset.internal.Data;
 import org.openfitnessframework.off.checks.interoperability.example.RoadExamples;
 import org.openfitnessframework.off.checks.interoperability.example.TwoCountries;
 import org.openfitnessframework.off.checks.interoperability.plugin.PinnedDefinitions;
@@ -32,13 +34,23 @@ class CrossingsCommandLineIT {
   private static final String MARKER = GeoPackages.MARKER;
   private static final Pattern POSITION = Pattern.compile("\\d+\\.\\d{7}");
 
+  /** Changes the data without classes of the plug-in, which are only in its JAR here. */
+  private static void change(Path file, String... sql) throws Exception {
+    try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file);
+        Statement statement = connection.createStatement()) {
+      for (String change : sql) {
+        assertThat(statement.executeUpdate(change)).as(change).isPositive();
+      }
+    }
+  }
+
   @Test
   void onlyPositionsOfTheListGetOut(@TempDir Path work) throws Exception {
     Path data = TwoCountries.together(work.resolve("data"), "1");
     Path gml = data.resolve("auria/auria-roads.gml");
     Files.writeString(gml, Files.readString(gml).replace("#AU.N.", "#" + MARKER + "."));
     // a part of its own, a road that is missing, and one without a line
-    Data.change(
+    change(
         data.resolve("borea/borea-roads.gpkg"),
         "UPDATE STR_ABS SET STR_NR = '" + MARKER + "', BELAG = '" + MARKER + "'",
         "UPDATE STR_ABS SET KN_VON = 900001, KN_NACH = 900002 WHERE ABS_NR = "
