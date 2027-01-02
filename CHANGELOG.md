@@ -10,6 +10,9 @@ All notable changes to off-checks-interoperability. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+- Two checks for two or more datasets in one version, each with its definition: `common-reference-system` measures which geometries can be brought together in ETRS89, and names positions outside the area and exchanged axes; `combined-identifier-uniqueness` measures which identifiers stay unambiguous across the datasets.
+
 ## [0.1.0] - 2027-01-02
 
 ### Added
