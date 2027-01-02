@@ -42,7 +42,20 @@ public record DatasetView(
    * @throws InterruptedException if the check was interrupted
    */
   public void geometries(GeometryVisitor visitor) throws IOException, InterruptedException {
-    again(reading -> reading.geometries(visitor));
+    again(Positions.IGNORED, reading -> reading.geometries(visitor));
+  }
+
+  /**
+   * Goes through the same geometries with their positions in ETRS89. The dataset must come from
+   * {@link DataReader#readWithPositions}, which finds the damaged ones. The order is the same in
+   * every run.
+   *
+   * @param visitor receives every geometry once
+   * @throws IOException if the data cannot be read again; the check lets it pass
+   * @throws InterruptedException if the check was interrupted
+   */
+  public void positions(PositionVisitor visitor) throws IOException, InterruptedException {
+    again(Positions.CONVERTED, reading -> reading.positions(visitor));
   }
 
   /**
@@ -59,7 +72,7 @@ public record DatasetView(
     if (number < 0) {
       throw new IllegalArgumentException("the first identifier has the number 0");
     }
-    again(reading -> reading.identifiers(number, visitor));
+    again(Positions.IGNORED, reading -> reading.identifiers(number, visitor));
   }
 
   /** What is done with the data when it is read again. */
@@ -67,9 +80,9 @@ public record DatasetView(
     void run(Reading reading) throws IOException, InterruptedException;
   }
 
-  private void again(Step step) throws IOException, InterruptedException {
+  private void again(Positions positions, Step step) throws IOException, InterruptedException {
     DataErrors errors = new DataErrors();
-    try (Reading reading = new Reading(snapshot, description, errors, (t, e) -> false)) {
+    try (Reading reading = new Reading(snapshot, description, errors, (t, e) -> false, positions)) {
       reading.bind();
       step.run(reading);
     }

@@ -51,6 +51,9 @@ enum DataRule implements FindingKind {
   DOCTYPE(
       DataErrorCode.FILE_UNREADABLE,
       "XML without a document type declaration is expected; for safety no other is read."),
+  POSITION(
+      DataErrorCode.FILE_UNREADABLE,
+      "Complete positions of finite numbers are expected in a geometry; here they are not."),
   LIMIT_DEPTH(
       DataErrorCode.LIMIT_EXCEEDED,
       "At most 100 levels of elements inside each other are expected."),
@@ -61,6 +64,10 @@ enum DataRule implements FindingKind {
   LIMIT_OBJECT_TEXT(
       DataErrorCode.LIMIT_EXCEEDED,
       "At most 16 MiB are expected in all texts of an object that the description names."),
+  LIMIT_GEOMETRY(
+      DataErrorCode.LIMIT_EXCEEDED, "At most 16 MiB are expected in a geometry of a GeoPackage."),
+  LIMIT_GEOMETRIES(
+      DataErrorCode.LIMIT_EXCEEDED, "At most 100,000 geometries are expected in an object."),
   LIMIT_ELEMENTS(
       DataErrorCode.LIMIT_EXCEEDED, "At most 1,000 elements are expected in an object type."),
   LIMIT_NESTED(

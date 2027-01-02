@@ -55,6 +55,7 @@ final class Reading implements AutoCloseable {
   private final Dataset dataset;
   private final DataErrors errors;
   private final BiPredicate<ObjectType, Element> wanted;
+  private final Positions positions;
   private final String descriptionFile;
   private final Map<String, Optional<DataFile>> files = new LinkedHashMap<>();
   private final List<Described> described = new ArrayList<>();
@@ -67,13 +68,19 @@ final class Reading implements AutoCloseable {
    * A reading.
    *
    * @param wanted for which properties the addresses of objects without a value are needed
+   * @param positions what is done with the positions of geometries
    */
   Reading(
-      Path snapshot, Dataset dataset, DataErrors errors, BiPredicate<ObjectType, Element> wanted) {
+      Path snapshot,
+      Dataset dataset,
+      DataErrors errors,
+      BiPredicate<ObjectType, Element> wanted,
+      Positions positions) {
     this.snapshot = snapshot;
     this.dataset = dataset;
     this.errors = errors;
     this.wanted = wanted;
+    this.positions = positions;
     this.descriptionFile = dataset.file();
   }
 
@@ -109,7 +116,8 @@ final class Reading implements AutoCloseable {
 
   private Optional<DataFile> open(String name) throws InterruptedException {
     try {
-      return Optional.of(Formats.open(snapshot.resolve(name), name, dataset.namespaces()));
+      return Optional.of(
+          Formats.open(snapshot.resolve(name), name, dataset.namespaces(), positions));
     } catch (StopReading e) {
       errors.add(name, e);
       return Optional.empty();
@@ -459,8 +467,31 @@ final class Reading implements AutoCloseable {
         .toList();
   }
 
+  /** What is done with an element of an object that has geometries. */
+  private interface AtPlace {
+    void geometries(Slot slot, Place place);
+  }
+
   /** Hands over every geometry of the described object types. */
   void geometries(GeometryVisitor visitor) throws InterruptedException {
+    eachWithGeometries((slot, place) ->
+        slot.systems()
+            .forEach((codes, geometries) -> {
+              List<OptionalInt> systems =
+                  codes.stream().sorted().map(code -> Epsg.known(code)).toList();
+              for (int i = 0; i < geometries; i++) {
+                visitor.geometry(place, systems);
+              }
+            }));
+  }
+
+  /** The same geometries with their positions. */
+  void positions(PositionVisitor visitor) throws InterruptedException {
+    eachWithGeometries(
+        (slot, place) -> slot.located().forEach(geometry -> visitor.geometry(place, geometry)));
+  }
+
+  private void eachWithGeometries(AtPlace visitor) throws InterruptedException {
     Set<TypeReading> types = new LinkedHashSet<>();
     for (Described d : described) {
       if (d.reading() != null) {
@@ -477,14 +508,7 @@ final class Reading implements AutoCloseable {
             }
             Place place =
                 Place.file(type.file()).type(type.source()).property(slot.path()).object(address);
-            slot.systems()
-                .forEach((codes, geometries) -> {
-                  List<OptionalInt> systems =
-                      codes.stream().sorted().map(code -> Epsg.known(code)).toList();
-                  for (int i = 0; i < geometries; i++) {
-                    visitor.geometry(place, systems);
-                  }
-                });
+            visitor.geometries(slot, place);
           }
         });
   }

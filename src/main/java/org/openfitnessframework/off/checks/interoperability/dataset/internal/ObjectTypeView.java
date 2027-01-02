@@ -39,6 +39,15 @@ public record ObjectTypeView(
   }
 
   /**
+   * Whether the description puts a prefix before the main identifier.
+   *
+   * @return {@code false} without a prefix, or without an identifier
+   */
+  public boolean isMainIdentifierPrefixed() {
+    return identifiers().stream().findFirst().map(v -> !v.prefix().isEmpty()).orElse(false);
+  }
+
+  /**
    * Whether the objects are spatial: the data or a described value has a geometry, even if it is
    * empty in every object.
    *

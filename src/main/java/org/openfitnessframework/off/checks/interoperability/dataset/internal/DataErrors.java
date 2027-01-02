@@ -44,6 +44,10 @@ final class DataErrors {
     if (element != null) {
       place = place.property(element);
     }
+    Long row = stop.row();
+    if (row != null) {
+      place = place.object(Part.row(row));
+    }
     boolean hasPosition = stop.line() > 0;
     if (hasPosition) {
       place = place.position(stop.line(), stop.column());

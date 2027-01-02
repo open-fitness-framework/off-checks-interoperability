@@ -35,6 +35,20 @@ public final class DataReader {
   }
 
   /**
+   * Reads all datasets of a snapshot for a check that needs {@link DatasetView#positions}. In the
+   * supported reference systems, a position that is incomplete or no finite number is an error.
+   *
+   * @param context the input of the check
+   * @return their views, or the errors of all files
+   * @throws IOException if a description cannot be read from the disk; the check lets it pass
+   * @throws InterruptedException if the check was interrupted
+   */
+  public static DataResult readWithPositions(CheckContext context)
+      throws IOException, InterruptedException {
+    return read(context, (type, element) -> false, Positions.CHECKED);
+  }
+
+  /**
    * Reads all datasets of a snapshot, with the addresses of objects without a value.
    *
    * @param context the input of the check
@@ -45,23 +59,32 @@ public final class DataReader {
    */
   public static DataResult read(CheckContext context, BiPredicate<ObjectType, Element> wanted)
       throws IOException, InterruptedException {
+    return read(context, wanted, Positions.IGNORED);
+  }
+
+  private static DataResult read(
+      CheckContext context, BiPredicate<ObjectType, Element> wanted, Positions positions)
+      throws IOException, InterruptedException {
     return switch (DescriptionReader.read(context)) {
       case InvalidDescription invalid ->
           new InvalidData(
               invalid.errors().stream().map(DataError::of).toList(),
               invalid.more(),
               InvalidData.DESCRIPTION_INVALID);
-      case ValidDescription valid -> read(context, valid.datasets(), wanted);
+      case ValidDescription valid -> read(context, valid.datasets(), wanted, positions);
     };
   }
 
   private static DataResult read(
-      CheckContext context, List<Dataset> datasets, BiPredicate<ObjectType, Element> wanted)
+      CheckContext context,
+      List<Dataset> datasets,
+      BiPredicate<ObjectType, Element> wanted,
+      Positions positions)
       throws InterruptedException {
     DataErrors errors = new DataErrors();
     List<DatasetView> views = new ArrayList<>();
     for (Dataset dataset : datasets) {
-      try (Reading reading = new Reading(context.snapshot(), dataset, errors, wanted)) {
+      try (Reading reading = new Reading(context.snapshot(), dataset, errors, wanted, positions)) {
         reading.bind();
         reading.link();
         reading.count();
