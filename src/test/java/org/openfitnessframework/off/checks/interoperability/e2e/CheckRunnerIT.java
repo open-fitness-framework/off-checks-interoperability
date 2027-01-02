@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.openfitnessframework.off.checks.interoperability.example.TwoCountries;
 import org.openfitnessframework.off.core.jose.VerifiedReport;
 
 /**
@@ -65,14 +66,19 @@ class CheckRunnerIT {
 
   /**
    * PROJ-9 AC-16: Auria 1 and Borea 1 with the profile, each downloaded as a list of files, give
-   * the records of the command line.
+   * the records of the command line. PROJ-14 AC-10: so do both together with the cross-border one.
    */
   @Test
   void theExampleCountriesGiveTheRecordsOfTheCommandLine(@TempDir Path dir) throws Exception {
     assumeDocker();
     Map<String, CountryData> countries =
         Map.of(
-            "auria", CountryData.published("auria/1"), "borea", CountryData.published("borea/1"));
+            "auria",
+            CountryData.published("auria/1"),
+            "borea",
+            CountryData.published("borea/1"),
+            "both",
+            new CountryData(TwoCountries.together(dir.resolve("both"), "1")));
     Path jar = Path.of(Ofe.property("plugin.jar"));
     CommandLine ofe = new CommandLine(Files.createDirectories(dir.resolve("ofe")), jar);
     Map<String, Path> served = new HashMap<>();
@@ -91,9 +97,12 @@ class CheckRunnerIT {
       HttpResponse<String> jwks = services.send("GET", "/.well-known/jwks.json", null, null);
       Reports runner = Reports.fromJwks(jwks.body().getBytes(UTF_8));
       for (Map.Entry<String, CountryData> country : countries.entrySet()) {
+        boolean both = country.getKey().equals("both");
+        PublishedProfile profile =
+            both ? PublishedProfile.CROSS_BORDER_ROADS : PublishedProfile.ROADS;
         String order =
             CommandLine.order(
-                CountryData.profile(),
+                profile.reference(),
                 country
                     .getValue()
                     .remoteLocation(path -> data.url("/" + country.getKey() + "/" + path)));
@@ -102,10 +111,12 @@ class CheckRunnerIT {
                 services.assess(order, gateway.token("e2e")), CountryData.definitions(jar));
         VerifiedReport local =
             ofe.reports()
-                .verify(country.getValue().assess(ofe, null).jws(), CountryData.definitions(jar));
+                .verify(
+                    country.getValue().assess(profile, ofe, null).jws(),
+                    CountryData.definitions(jar));
         assertThat(Reports.comparableRecords(remote))
             .as(country.getKey())
-            .hasSize(6)
+            .hasSize(both ? 4 : 6)
             .isEqualTo(Reports.comparableRecords(local));
       }
     }
