@@ -86,6 +86,25 @@ sequenceDiagram
 
 The checks end at the value. Only the profile has limits, and only the evaluator decides.
 
+**A release, from tag to published files** (PROJ-10):
+
+```mermaid
+sequenceDiagram
+  participant M as Maintainer
+  participant W as release.yml
+  participant C as Release component
+  participant P as Maven Central, GitHub Release
+  M->>W: tag vX.Y.Z on main
+  W->>C: stage 1: all tests, two builds compared, release files
+  W->>W: gate: data to decision with the staged JAR and the unpacked archive
+  W->>W: section of the release notes
+  M->>C: approval, also the sign-off of the profiles
+  C->>P: stage 2: signs and publishes the files of stage 1
+  W->>P: attests SHA256SUMS, adds the section to the release notes
+```
+
+A rehearsal (`vX.Y.Z-rc.N`) goes the same way without publishing on Maven Central. A dry run ends before the approval.
+
 Planned: two datasets together (PROJ-14).
 
 ## 4. Data and state
@@ -99,6 +118,7 @@ No state. Input and output belong to the job of the OFE.
 | pinned artifacts: models that parameters name, for example the road core model | `artifacts/models/` here, artifact directory of the OFE | this repository | `description` |
 | index of the pinned artifacts: id, digest and path of profile and core models | `artifacts/artifacts.json` | the generator of PROJ-9 | OFE |
 | pinned artifacts: list of crossings, shared classes (planned) | `artifacts/` here, artifact directory of the OFE | this repository | `crossing` |
+| record of documents that never change again: id, version, digest, release | `src/build/recorded-documents.json` | `scripts/release/prepare` | the build |
 | evidence (`evidence.json`) | output directory of the check | `evidence` | OFE |
 
 ## 5. Interfaces
@@ -115,7 +135,8 @@ No state. Input and output belong to the job of the OFE.
 | profile *INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)* 0.1 | `FitnessProfile` of OFF 0.3 | evaluators, profile authors | `artifacts/profiles/` |
 | example countries Auria and Borea, two versions each | INSPIRE GML 4.0 and GeoPackage with descriptions, one address per file; `scripts/generate-road-examples` writes them, the index and the digests in the profile | data providers, demonstrations, tests | `artifacts/examples/roads/`, [README](../artifacts/examples/roads/README.md) |
 | cross-border profiles, list of crossings (planned) | JSON documents | evaluators, demonstrations | `artifacts/` |
-| check pack (planned) | release files with descriptor | `off-deploy` | PROJ-10 |
+| check pack: plug-in JAR, artifacts archive, definitions, descriptor, `SHA256SUMS` with attestation | files of a GitHub Release, format 1 of `off-deploy` | `off-deploy`, operators | `scripts/release/pack.py`, [runbook](operations.md) |
+| plug-in `org.open-fitness-framework:off-checks-interoperability` | Maven Central | plug-in and tool developers | `pom.xml`, `.factory/release.json` |
 
 ### Consumed
 
@@ -124,6 +145,8 @@ No state. Input and output belong to the job of the OFE.
 | `off-engine-spi` | library, provided by the OFE | every check | the contract of a check |
 | `off-core` | library, provided by the OFE | every block | data model, strict JSON, digests |
 | `sqlite-jdbc` | library, provided by the OFE, not promised by its interface | `dataset` | reading GeoPackage |
+| `java-release` of factory-pipelines | reusable workflows | `release.yml` | building, signing and publishing a release |
+| check pack format 1 | JSON Schema of `off-deploy` 0.1.0, copied to `scripts/release/` | `pack.py` | descriptor of the pack |
 
 ## 6. Cross-cutting
 
@@ -137,14 +160,15 @@ No state. Input and output belong to the job of the OFE.
 - **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
 - **Configuration:** only limits of the evidence (`maxGroups`, `maxOccurrencesPerGroup`), through the OFE's check configuration. Anything else in it gives no value and `CHECK_CONFIGURATION_INVALID`.
 - **Versions:** checks and plug-in manifest take their version from `pom.xml` at build time.
-- **Testing:** unit, integration with the packaged JAR through the engine's registry, end-to-end with the released OFE on the command line and, in a CI job with Docker, in the check runner. A sample plug-in built by the tests proves the wiring; each check also runs from the packaged JAR. The example countries go the whole way to a decision, with off-core and a trust policy made at test time, and the commands of the README run as written. The generator of the examples is test code (`src/test/java/…/example`), never in the JAR. CI runs the checks of `.factory/setup.json` on Java 21 and 25.
+- **Testing:** unit, integration with the packaged JAR through the engine's registry, end-to-end with the released OFE on the command line and, in a CI job with Docker, in the check runner. A sample plug-in built by the tests proves the wiring; each check also runs from the packaged JAR. The example countries go the whole way to a decision, with off-core and a trust policy made at test time, and the commands of the README run as written. The generator of the examples is test code (`src/test/java/…/example`), never in the JAR. CI runs the checks of `.factory/setup.json` on Java 21 and 25. Before a release, the tests from data to decision run again with its files. The release scripts have tests of their own (`scripts/release/tests`).
 
 ## 7. Deployment
 
-Not a service. See [operations.md](operations.md).
+Not a service. Releases go to GitHub and Maven Central through `.github/workflows/release.yml`, after an approval in the environment `release` (section 3). The secrets are only in that environment. See [operations.md](operations.md), section 10.
 
 ## 8. Decisions
 
+- [PROJ-10: recorded documents never change](decisions/PROJ-10-recorded-documents-never-change.md)
 - [PROJ-9: examples, index and digests only from the generator](decisions/PROJ-9-examples-and-digests-only-from-the-generator.md)
 - [PROJ-23: the pinned model says what is mandatory](decisions/PROJ-23-pinned-model-decides.md)
 - [PROJ-8: evidence only through the writer, and no value from the data but codes](decisions/PROJ-8-evidence-shows-only-codes.md)

@@ -15,9 +15,9 @@
 - **Tests:** JUnit 5 and AssertJ; integration tests through `off-engine-core` with the packaged JAR; end-to-end tests with the released `ofe` JAR as a separate process, evaluated with off-core; small synthetic fixtures that each change exactly one thing.
 - **Quality**, all in `./mvnw -B verify`: Spotless with google-java-format, Error Prone and NullAway, `-Xlint:all -Werror`, JaCoCo (90 % of lines, 85 % of branches), Javadoc with doclint, forbidden-apis (no network, no processes), enforcer.
 - **Package manager / build:** Maven via the Maven Wrapper, all versions as properties in `pom.xml`. The wrapper stays at 3.3.4: the factory in version 0.6.2 rejects the `mvnw.cmd` of 3.4.0.
-- **Packaging:** a plug-in JAR with only own classes, definitions, manifest, service file, licence and notice; an artifacts archive with profiles, the list of crossings and pinned code lists; the pack descriptor `off-deploy-pack.json`.
+- **Packaging:** a plug-in JAR with only own classes, definitions, manifest, service file, licence and notice; an artifacts archive with everything in `artifacts/` except the examples, plus licence and notice; the pack descriptor `off-deploy-pack.json` (format 1 of `off-deploy`). `scripts/release/pack.py` writes archive and descriptor.
 - **Hosting:** none (`docs/operations.md`).
-- **Release:** the release component `java-release` of factory-pipelines, as in `off-checks-inspire-tn` (PROJ-10).
+- **Release:** the release component `java-release` of factory-pipelines at the version of `ci.yml`, called in its two stages with our gate between them (`.github/workflows/release.yml`, PROJ-10). Our own part is Python from the standard library in `scripts/release`. The profile `release` in `pom.xml` adds sources, Javadoc and SBOM. Runbook: `docs/operations.md`, section 10.
 - **Stack-Packs:** `java-maven`
 
 ## Conventions
@@ -32,7 +32,7 @@
 - **The description is never trusted:** it is compared with the data. What it leaves out of an object type it describes counts against it; an object type it does not mention at all is a hint (PROJ-5).
 - **Both sides are equal:** checks on two datasets give the same result when the two are swapped.
 - The plug-in produces measurements and test results, never limits and never "fit" or "unfit".
-- Every definition is pinned by its digest in a test. Once released, its bytes never change; a change is a new version.
+- Every definition is pinned by its digest in a test. Once the preparation of a release has recorded a definition, profile, core model or schema, its bytes never change; a change is a new version ([record](decisions/PROJ-10-recorded-documents-never-change.md)).
 - Checks are thread-safe, keep no global state, respect the deadline and write only into their output directory.
 - Untrusted input: fixed limits for file size of the description, nesting, number and length of names and codes; SQLite is opened read-only, without extensions and without `ATTACH`.
 - No values from the data in evidence, messages or test output. Two exceptions, both for codes: evidence shows a code in use that is not explained, with at most 50 characters (PROJ-8), and errors in a dataset description may show a code written there (PROJ-4).
@@ -64,4 +64,4 @@ When one of them fails after a change of the OFE version:
 
 ## Commands
 
-Defined in `.factory/setup.json`: `install` and the checks `format`, `verify`, `workflows` and `reproducible` (builds the commit twice and compares the JARs). `install` only validates the POM and loads what that needs; the quality gates run in the checks, so that the summary of a CI run names the check that failed. CI (`.github/workflows/ci.yml`) runs the same checks on Java 21 and 25 through factory-pipelines, and the test that needs Docker in a job of its own, `Check runner (Docker)`. There is no preview, because there is no service.
+Defined in `.factory/setup.json`: `install` and the checks `format`, `verify`, `workflows`, `reproducible` (builds the commit twice and compares the JARs), `release-config` (`.factory/release.json` and the versions of the release component) and `release-scripts` (tests of `scripts/release`). `README.md` and `CHANGELOG.md` count as code in CI, because tests and the release read them. `install` only validates the POM and loads what that needs; the quality gates run in the checks, so that the summary of a CI run names the check that failed. CI (`.github/workflows/ci.yml`) runs the same checks on Java 21 and 25 through factory-pipelines, and the test that needs Docker in a job of its own, `Check runner (Docker)`. There is no preview, because there is no service.
