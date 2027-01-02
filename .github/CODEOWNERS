@@ -3,5 +3,7 @@
 /.factory/                               @thorsten-reitz
 /.mvn/                                   @thorsten-reitz
 /pom.xml                                 @thorsten-reitz
+/scripts/release/                        @thorsten-reitz
+/src/build/                              @thorsten-reitz
 /artifacts/                              @thorsten-reitz
 /src/main/resources/META-INF/ofe/        @thorsten-reitz
