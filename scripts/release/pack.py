@@ -5,7 +5,7 @@ The component builds, tests, signs, publishes and creates the GitHub Release. Th
 special about this repository:
 
   prepare-check VERSION          before the component's preparation: our part of it can run
-  prepare-finish VERSION         after it: README, table of OFE versions, record of frozen documents
+  prepare-finish VERSION         after it: README, addresses of the examples, table of OFE versions, record
   assets VERSION OUT             the files of the GitHub Release, except SHA256SUMS
   notes-section VERSION FILES    our section of the release notes, on standard output
   replace-section BODY SECTION   the release notes with exactly one such section, on standard output
@@ -39,6 +39,7 @@ DESCRIPTOR_SCHEMA = Path(__file__).with_name("off-deploy-pack-1.schema.json")
 # Published folders of artifacts/ that artifacts.json does not name. The examples stay outside.
 MORE_FOLDERS = ("codelists", "descriptions", "schemas")
 EXAMPLES = "artifacts/examples/roads"
+ORDERS = f"{EXAMPLES}/orders"
 # All files of a release together (PROJ-10, "Load and limits")
 MAX_BYTES = 10_000_000
 
@@ -46,12 +47,14 @@ NUMBER = r"(?:0|[1-9][0-9]*)"
 RELEASE = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}")
 ANY_VERSION = r"[0-9][0-9A-Za-z.-]*"
 RAW = f"https://raw.githubusercontent.com/{REPOSITORY}/v"
+# The addresses of the example files at the tag: in both READMEs and in the orders (PROJ-14)
+ADDRESS = (re.compile(re.escape(RAW) + ANY_VERSION + "/"), RAW + "{version}/")
 # The lines and places of the README that name a version
 README_PLACES = (
     (re.compile(r"^\*\*Status:\*\* .*$", re.M), "**Status:** release {version}, see the [changelog](CHANGELOG.md)."),
     (re.compile(r"^VERSION=\S*$", re.M), "VERSION={version}"),
     (re.compile(re.escape(NAME) + "@" + ANY_VERSION), NAME + "@{version}"),
-    (re.compile(re.escape(RAW) + ANY_VERSION + "/"), RAW + "{version}/"),
+    ADDRESS,
 )
 OFE_TABLE = re.compile(r"(^## Supported OFE versions\n\n\|[^\n]*\n\|[-| ]+\|\n)((?:\|[^\n]*\n)*)", re.M)
 SECTION_START = f"<!-- {NAME}:details:start -->"
@@ -297,12 +300,13 @@ def merged_record(root: Path, version: str) -> list[dict]:
 # --- Preparation -----------------------------------------------------------------------------------
 
 
-def with_version(readme: str, version: str) -> str:
-    for pattern, text in README_PLACES:
-        readme, count = pattern.subn(text.format(version=version), readme)
+def with_version(path: Path, version: str, places: tuple = README_PLACES) -> str:
+    content = path.read_text(encoding="utf-8")
+    for pattern, text in places:
+        content, count = pattern.subn(text.format(version=version), content)
         if count == 0:
-            raise Failure(f"README.md has no place for the version: {text}")
-    return readme
+            raise Failure(f"{path.name} has no place for the version: {text}")
+    return content
 
 
 def with_ofe_row(changelog: str, version: str, ofe: str) -> str:
@@ -320,10 +324,15 @@ def prepare(root: Path, version: str, write: bool) -> None:
         raise Failure(f"'{version}' is not a release version MAJOR.MINOR.PATCH")
     readme, changelog = root / "README.md", root / "CHANGELOG.md"
     texts = {
-        readme: with_version(readme.read_text(encoding="utf-8"), version),
+        readme: with_version(readme, version),
         changelog: with_ofe_row(changelog.read_text(encoding="utf-8"), version, minimum_ofe(root)),
         root / RECORD: json.dumps({"documents": merged_record(root, version)}, indent=2) + "\n",
     }
+    orders = sorted((root / ORDERS).glob("*.json"))
+    if not orders:
+        raise Failure(f"{ORDERS} has no orders")
+    for path in (root / EXAMPLES / "README.md", *orders):
+        texts[path] = with_version(path, version, (ADDRESS,))
     if write:
         before = len(read_record(root))
         for path, text in texts.items():
@@ -361,12 +370,16 @@ def notes_section(root: Path, version: str, files: Path) -> str:
         for entry in json.loads(read("artifacts.json"))["artifacts"]:
             folder = entry["path"].split("/")[0]
             rows.append((kinds.get(folder, folder), read(entry["path"])))
-    rows.sort(key=lambda row: (list(("Definition", "Profile", "Core model", "List of crossings")) + [row[0]]).index(row[0]))
+        schemas = f"{top_folder(version)}/schemas/"
+        for name in sorted(n for n in tar.getnames() if n.startswith(schemas) and n.endswith(".json")):
+            rows.append(("Schema", read(name.removeprefix(f"{top_folder(version)}/"))))
+    order = ["Definition", "Profile", "Core model", "List of crossings", "Schema"]
+    rows.sort(key=lambda row: (order + [row[0]]).index(row[0]))
 
     ofe = pack["minimumOfeVersion"]
     lines = [SECTION_START, "", "## Check pack", "", *(line for s in STATEMENTS for line in (s, ""))]
     lines += [f"**Supported OFE versions:** {ofe} or later, tested with {ofe}.", ""]
-    lines += ["### Definitions, profiles, core models and lists of crossings", ""]
+    lines += ["### Definitions, profiles, core models, lists of crossings and schemas", ""]
     lines += ["| Kind | Id | Version | SHA-256 |", "|---|---|---|---|"]
     for kind, data in rows:
         identifier, document_version = document_key(json.loads(data))
