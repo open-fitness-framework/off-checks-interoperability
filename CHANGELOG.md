@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to off-checks-interoperability. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
+
+## Supported OFE versions
+
+| Release | Lowest OFF Engine (OFE) | Tested with |
+|---|---|---|
+| 0.1.0 | 0.4.0 | 0.4.0 |
+
+## [Unreleased]
+
+### Added
+- Seven checks for spatial data in any data model, each with its definition: identifiers that are there and unique, geometries in the stated reference system, explained elements and codes, and the mandatory values of a core model.
+- The dataset description, a small file next to the data that says what its elements mean, with its JSON Schema.
+- The road core model 0.1, with code lists from the INSPIRE registry, and ready-made descriptions for INSPIRE road data in GML 4.0 and 5.0.
+- The profile *INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)* 0.1 with six requirements.
+- The example countries Auria and Borea, two versions of a road network each, at public addresses.
+- A check pack for [off-deploy](https://github.com/open-fitness-framework/off-deploy), and the plug-in on Maven Central.
