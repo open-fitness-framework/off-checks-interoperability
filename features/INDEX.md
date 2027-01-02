@@ -18,7 +18,7 @@ Next free ID: PROJ-24
 | PROJ-10 | Release as a check pack on GitHub Releases and Maven Central, with a rehearsal; **release 0.1** | Platform | Done | [PROJ-10-release](PROJ-10-release/) |
 | PROJ-11 | Two datasets in one assessment: reading both, start and end of lines, common reference system (ETRS89 in degrees, UTM 31 to 33), no clashing identifiers | Product | Done | [PROJ-11-two-datasets](PROJ-11-two-datasets/) |
 | PROJ-12 | Connected crossings: pinned list of crossings, tolerance, connection to the rest of each network | Product | Done | [PROJ-12-connected-crossings](PROJ-12-connected-crossings/) |
-| PROJ-13 | Comparable road classes at crossings | Product | Planned | [PROJ-13-comparable-classes](PROJ-13-comparable-classes/) |
+| PROJ-13 | Comparable road classes at crossings | Product | Done | [PROJ-13-comparable-classes](PROJ-13-comparable-classes/) |
 | PROJ-14 | Cross-border profiles and tests from data to decision; **release 0.2** | Product | Planned | [PROJ-14-cross-border-profiles](PROJ-14-cross-border-profiles/) |
 | PROJ-15 | Publishing definitions and profiles to the public catalogue with each release | Product | Roadmap | – |
 | PROJ-16 | Readable schema, links to registers, more reference systems | Product | Roadmap | – |
