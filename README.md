@@ -4,7 +4,7 @@ Checks for the [OFF Engine](https://github.com/open-fitness-framework/off-engine
 
 The checks come with proposed fitness profiles for the goals of the revised INSPIRE Directive. The Directive is not adopted yet. The profiles are proposals, their limits are ours, and a decision of FIT is not a statement of legal compliance.
 
-**Status:** release 0.1.0, see the [changelog](CHANGELOG.md).
+**Status:** release 0.2.0, see the [changelog](CHANGELOG.md).
 
 ## What the checks measure
 
@@ -106,13 +106,13 @@ The engine measures, it does not decide. With this profile a dataset is FIT if a
 With [off-deploy](https://github.com/open-fitness-framework/off-deploy), which verifies the origin, and installs definitions and profiles too:
 
 ```sh
-off-deploy pack install off-checks-interoperability@0.1.0
+off-deploy pack install off-checks-interoperability@0.2.0
 ```
 
 Two packs with checks, for example this one and `off-checks-inspire-tn`, need `RUNNER_MEMORY` of at least 3416 MiB (`RUNNER_MEMORY=3416M` in `.env`). Without `off-deploy`, download the plug-in and the artifacts, and check that they are unchanged and who built them:
 
 ```sh
-VERSION=0.1.0
+VERSION=0.2.0
 BASE="https://github.com/open-fitness-framework/off-checks-interoperability/releases/download/v$VERSION"
 curl -fL --remote-name-all "$BASE/off-checks-interoperability-$VERSION.jar" "$BASE/off-checks-interoperability-artifacts-$VERSION.tar.gz" "$BASE/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
@@ -129,10 +129,10 @@ These addresses always give the same files. An order names all four files of a d
 
 | Dataset | Files |
 |---|---|
-| Auria 1 | [auria-roads.gml](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/auria-roads.gml) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/models/road-node.json) |
-| Auria 2 | [auria-roads.gml](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/2/auria-roads.gml) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/2/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/2/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/2/models/road-node.json) |
-| Borea 1 | [borea-roads.gpkg](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/1/borea-roads.gpkg) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/1/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/1/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/1/models/road-node.json) |
-| Borea 2 | [borea-roads.gpkg](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/borea-roads.gpkg) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/models/road-node.json) |
+| Auria 1 | [auria-roads.gml](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/auria/1/auria-roads.gml) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/auria/1/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/auria/1/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/auria/1/models/road-node.json) |
+| Auria 2 | [auria-roads.gml](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/auria/2/auria-roads.gml) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/auria/2/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/auria/2/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/auria/2/models/road-node.json) |
+| Borea 1 | [borea-roads.gpkg](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/borea/1/borea-roads.gpkg) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/borea/1/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/borea/1/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/borea/1/models/road-node.json) |
+| Borea 2 | [borea-roads.gpkg](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/borea/2/borea-roads.gpkg) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/borea/2/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/borea/2/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.2.0/artifacts/examples/roads/borea/2/models/road-node.json) |
 
 ## Files from strangers
 

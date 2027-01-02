@@ -67,7 +67,7 @@
     },
     {
       "id": "crossings-connected",
-      "description": "At 90 % or more of the agreed crossings, a road of each country ends at most 5 m from the other, looked for within 50 m of the crossing, and both belong to the main network of their country. On an overview map a single gap of some metres is not visible, many would look as if the networks did not belong together. Source: combined and cross-border use, the aim of Article 7 of the proposed Directive; limit, tolerance and search radius are proposals of this project.",
+      "description": "At 90 % or more of the agreed crossings, a road of each country ends at most 5 m from the other, looked for within 50 m of the crossing, and both belong to the main network of their country. A single gap of a few metres is not visible on an overview map, but with many gaps the networks would look as if they did not belong together. Source: combined and cross-border use, the aim of Article 7 of the proposed Directive; limit, tolerance and search radius are proposals of this project.",
       "statement": {
         "definition": {
           "id": "https://open-fitness-framework.org/defs/connected-crossings/0.1",
