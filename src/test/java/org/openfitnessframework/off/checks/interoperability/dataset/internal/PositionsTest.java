@@ -322,6 +322,15 @@ class PositionsTest {
     assertDamaged("a.gml", true);
   }
 
+  /** A number longer than any real one is not collected to its end. */
+  @Test
+  void anEndlessNumberStopsReading() {
+    gml(line(DEGREES, "50 8." + "0".repeat(998)));
+    assertThat(geometries(dir)).singleElement().asString().startsWith("IN_AREA");
+    gml(line(DEGREES, "50 8." + "0".repeat(999)));
+    assertDamaged("a.gml", true);
+  }
+
   @Test
   void aDamagedPositionInAGeoPackageStopsReading() {
     List<String> damaged =
