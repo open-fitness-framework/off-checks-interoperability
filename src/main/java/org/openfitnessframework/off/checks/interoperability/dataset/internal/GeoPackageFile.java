@@ -524,7 +524,7 @@ final class GeoPackageFile implements DataFile {
 
     /** Whether its values are keys, its own or those of other objects. */
     private static boolean isCompared(Column column) {
-      return column.keepsLinks() || column.keepsKeys();
+      return column.keepsLinks() || column.keepsKeys() || column.keepsTargets();
     }
 
     /** The row number, the key, one value per column, then one key per column with keys. */
@@ -579,6 +579,9 @@ final class GeoPackageFile implements DataFile {
                   }
                   if (slot.keepsKeys()) {
                     slot.addKey(key);
+                  }
+                  if (slot.keepsTargets()) {
+                    slot.addTarget(key);
                   }
                 }
                 link++;

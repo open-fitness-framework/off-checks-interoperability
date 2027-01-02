@@ -29,6 +29,7 @@ abstract class Slot {
   private boolean keepsText;
   private boolean keepsLinks;
   private boolean keepsKeys;
+  private boolean keepsTargets;
   private boolean geometryExpected;
   private boolean countsValues;
   private boolean rowNumber;
@@ -39,6 +40,7 @@ abstract class Slot {
   private final List<String> texts = new ArrayList<>();
   private final List<String> links = new ArrayList<>();
   private final List<String> keys = new ArrayList<>();
+  private final List<String> targets = new ArrayList<>();
   private final Set<GeometryType> geometries = EnumSet.noneOf(GeometryType.class);
   private final Set<Fingerprint> current = new HashSet<>();
   private final Map<Set<Integer>, Integer> systems = new LinkedHashMap<>();
@@ -101,9 +103,20 @@ abstract class Slot {
     return keepsKeys;
   }
 
+  /**
+   * The names that references have here are needed, whether their objects are in the data or not.
+   */
+  void keepTargets() {
+    keepsTargets = true;
+  }
+
+  boolean keepsTargets() {
+    return keepsTargets;
+  }
+
   /** Whether a text that is too long stops reading, because it cannot be left out. */
   boolean needsWholeText() {
-    return keepsText || keepsLinks || keepsKeys;
+    return keepsText || keepsLinks || keepsKeys || keepsTargets;
   }
 
   /** Whether a text is needed, if only to compare it. */
@@ -141,6 +154,7 @@ abstract class Slot {
     texts.clear();
     links.clear();
     keys.clear();
+    targets.clear();
     geometries.clear();
     systems.clear();
     located.clear();
@@ -194,6 +208,12 @@ abstract class Slot {
     keys.add(key);
   }
 
+  void addTarget(String name) {
+    if (!name.isEmpty()) {
+      targets.add(name);
+    }
+  }
+
   void addGeometry(GeometryType type, Set<Integer> inSystems) {
     geometries.add(type);
     systems.merge(inSystems, 1, Integer::sum);
@@ -227,6 +247,10 @@ abstract class Slot {
 
   List<String> keys() {
     return keys;
+  }
+
+  List<String> targets() {
+    return targets;
   }
 
   /** What the object has here, without any rule of the model. */

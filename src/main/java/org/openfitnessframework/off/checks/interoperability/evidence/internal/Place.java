@@ -5,7 +5,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where a gap or a hint is: at least one of file, object type, property and object. In a dataset
- * description or a model file it is the file with a JSON Pointer or a position. Immutable.
+ * description or a model file it is the file with a JSON Pointer or a position. For a gap between
+ * datasets it is a crossing of a list, and for a whole dataset its folder. Immutable.
  *
  * <pre>{@code
  * Place.file("data/a.gpkg").type("t").property("p").object(Part.row(7))
@@ -13,8 +14,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Place {
 
-  private static final Place NOWHERE = new Place(null, null, null, null, null);
+  private static final Place NOWHERE = new Place(null, null, null, null, null, null, null);
 
+  private final @Nullable ListedPoint crossing;
+  private final Part.@Nullable Name folder;
   private final Part.@Nullable Name file;
   private final Part.@Nullable Name type;
   private final Part.@Nullable Name property;
@@ -29,11 +32,15 @@ public final class Place {
   private record Position(int line, int column) implements Spot {}
 
   private Place(
+      @Nullable ListedPoint crossing,
+      Part.@Nullable Name folder,
       Part.@Nullable Name file,
       Part.@Nullable Name type,
       Part.@Nullable Name property,
       Part.@Nullable Address object,
       @Nullable Spot spot) {
+    this.crossing = crossing;
+    this.folder = folder;
     this.file = file;
     this.type = type;
     this.property = property;
@@ -50,11 +57,42 @@ public final class Place {
    *     or empty segment
    */
   public static Place file(String path) {
+    return NOWHERE.in(path);
+  }
+
+  /**
+   * The same place with a file.
+   *
+   * @param path the path relative to the snapshot, with {@code /}
+   * @return the new place
+   * @throws IllegalArgumentException as for {@link #file}
+   */
+  public Place in(String path) {
     if (Arrays.stream(path.split("/", -1))
         .anyMatch(s -> s.isEmpty() || s.equals(".") || s.equals(".."))) {
       throw new IllegalArgumentException("a file is a clean path relative to the snapshot");
     }
-    return new Place(Part.name(path), null, null, null, null);
+    return new Place(crossing, folder, Part.name(path), type, property, object, spot);
+  }
+
+  /**
+   * A dataset, by its folder.
+   *
+   * @param path the folder relative to the snapshot, {@code .} for the top folder
+   * @return the place
+   */
+  public static Place folder(String path) {
+    return new Place(null, Part.name(path), null, null, null, null, null);
+  }
+
+  /**
+   * A crossing between datasets, from a list that the parameters name.
+   *
+   * @param point the crossing
+   * @return the place
+   */
+  public static Place crossing(ListedPoint point) {
+    return new Place(point, null, null, null, null, null, null);
   }
 
   /**
@@ -94,7 +132,7 @@ public final class Place {
    * @return the new place
    */
   public Place type(String name) {
-    return new Place(file, Part.name(name), property, object, spot);
+    return new Place(crossing, folder, file, Part.name(name), property, object, spot);
   }
 
   /**
@@ -104,7 +142,7 @@ public final class Place {
    * @return the new place
    */
   public Place property(String name) {
-    return new Place(file, type, Part.name(name), object, spot);
+    return new Place(crossing, folder, file, type, Part.name(name), object, spot);
   }
 
   /**
@@ -114,7 +152,7 @@ public final class Place {
    * @return the new place
    */
   public Place object(Part.Address address) {
-    return new Place(file, type, property, address, spot);
+    return new Place(crossing, folder, file, type, property, address, spot);
   }
 
   /**
@@ -124,7 +162,7 @@ public final class Place {
    * @return the new place
    */
   public Place pointer(String pointer) {
-    return new Place(file, type, property, object, new At(Part.pointer(pointer)));
+    return new Place(crossing, folder, file, type, property, object, new At(Part.pointer(pointer)));
   }
 
   /**
@@ -135,11 +173,18 @@ public final class Place {
    * @return the new place
    */
   public Place position(int line, int column) {
-    return new Place(file, type, property, object, new Position(line, column));
+    return new Place(crossing, folder, file, type, property, object, new Position(line, column));
   }
 
   void write(JsonOut out) throws java.io.IOException {
     out.beginObject();
+    if (crossing != null) {
+      out.name("crossing");
+      crossing.write(out);
+    }
+    if (folder != null) {
+      out.member("folder", folder.text());
+    }
     if (file != null) {
       out.member("file", file.text());
     }

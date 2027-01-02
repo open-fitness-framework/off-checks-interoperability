@@ -42,6 +42,19 @@ final class References {
     return reference;
   }
 
+  /**
+   * The name of an object that may also be in another file: the same as {@link #name}, but the text
+   * after the last {@code #} counts whatever is before it.
+   *
+   * @param reference the reference, without spaces around it
+   * @param file the path of the file that has it
+   * @return the name; empty if it names nothing
+   */
+  static String target(String reference, String file) {
+    int hash = reference.lastIndexOf('#');
+    return hash >= 0 ? reference.substring(hash + 1) : name(reference, file);
+  }
+
   private static boolean isFile(String document, String file) {
     String name = document.startsWith("./") ? document.substring(2) : document;
     return decode(name, false).equals(file.substring(file.lastIndexOf('/') + 1));

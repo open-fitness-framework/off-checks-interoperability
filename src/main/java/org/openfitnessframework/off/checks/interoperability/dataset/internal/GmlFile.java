@@ -407,6 +407,9 @@ final class GmlFile implements DataFile {
       if (node.keepsLinks()) {
         node.addLink(References.name(link, name));
       }
+      if (node.keepsTargets()) {
+        node.addTarget(References.target(link, name));
+      }
     }
 
     private void addLength(int length, GmlType current) throws StopReading {

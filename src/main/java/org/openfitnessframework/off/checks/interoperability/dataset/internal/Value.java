@@ -70,6 +70,7 @@ final class Value {
   private long withReason;
   private long ambiguous;
   private boolean keepsGaps;
+  private boolean readsTargets;
   private final List<Part.Address> empty = new ArrayList<>();
   private final List<Part.Address> emptyWithReason = new ArrayList<>();
   private final List<Part.Address> emptyAmbiguous = new ArrayList<>();
@@ -120,6 +121,10 @@ final class Value {
     return element;
   }
 
+  boolean isAddition() {
+    return addition;
+  }
+
   @Nullable LinkedValues linked() {
     return linked;
   }
@@ -127,6 +132,19 @@ final class Value {
   /** The addresses of objects without a value are needed. */
   void keepGaps() {
     keepsGaps = true;
+  }
+
+  /** Its texts are the names that references point to, in the form in which names are compared. */
+  void readTargets() {
+    readsTargets = true;
+    if (parts.size() == 1) {
+      parts.getFirst().keepTargets();
+    }
+  }
+
+  /** The only element that holds it on the object itself, or {@code null}. */
+  @Nullable Slot slot() {
+    return linked == null && parts.size() == 1 ? parts.getFirst() : null;
   }
 
   long ambiguous() {
@@ -158,6 +176,9 @@ final class Value {
     if (parts.size() == 1) {
       Slot only = parts.getFirst();
       Presence presence = only.presence(self);
+      if (readsTargets && presence == Presence.WITH_VALUE) {
+        return new Outcome(presence, List.copyOf(only.targets()));
+      }
       return presence == Presence.WITH_VALUE
           ? new Outcome(
               presence,

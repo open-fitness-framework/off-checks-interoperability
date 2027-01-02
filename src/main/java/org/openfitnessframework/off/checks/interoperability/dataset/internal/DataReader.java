@@ -84,7 +84,9 @@ public final class DataReader {
     DataErrors errors = new DataErrors();
     List<DatasetView> views = new ArrayList<>();
     for (Dataset dataset : datasets) {
-      try (Reading reading = new Reading(context.snapshot(), dataset, errors, wanted, positions)) {
+      try (Reading reading =
+          new Reading(
+              context.snapshot(), dataset, errors, wanted, positions, (type, element) -> false)) {
         reading.bind();
         reading.link();
         reading.count();
