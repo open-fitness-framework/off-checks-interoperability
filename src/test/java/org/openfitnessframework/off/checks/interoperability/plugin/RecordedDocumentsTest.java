@@ -19,6 +19,7 @@ class RecordedDocumentsTest {
   private static final String PROFILE = "artifacts/profiles/p-0.1.json";
   private static final String MODEL = "artifacts/models/m/0.1/m.json";
   private static final String SCHEMA = "artifacts/schemas/s-0.1.json";
+  private static final String CROSSINGS = "artifacts/crossings/c.json";
 
   @TempDir Path root;
 
@@ -28,6 +29,7 @@ class RecordedDocumentsTest {
     write(PROFILE, "{\"id\": \"https://example.org/profiles/p/0.1\", \"version\": \"0.1\"}");
     write(MODEL, "{\"$id\": \"https://example.org/models/m/0.1/m.json\"}");
     write(SCHEMA, "{\"$id\": \"https://example.org/formats/s/0.1/schema.json\"}");
+    write(CROSSINGS, "{\"id\": \"https://example.org/crossings/c/0.1\"}");
     write("CHANGELOG.md", "# Changelog\n");
     write(
         "src/build/recorded-documents.json",
@@ -37,7 +39,8 @@ class RecordedDocumentsTest {
                 entry("https://example.org/defs/a/0.1", DEFINITION),
                 entry("https://example.org/profiles/p/0.1", PROFILE),
                 entry("https://example.org/models/m/0.1/m.json", MODEL),
-                entry("https://example.org/formats/s/0.1/schema.json", SCHEMA))
+                entry("https://example.org/formats/s/0.1/schema.json", SCHEMA),
+                entry("https://example.org/crossings/c/0.1", CROSSINGS))
             + "]}");
   }
 
@@ -64,7 +67,7 @@ class RecordedDocumentsTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {DEFINITION, PROFILE, MODEL, SCHEMA})
+  @ValueSource(strings = {DEFINITION, PROFILE, MODEL, SCHEMA, CROSSINGS})
   void aRecordedDocumentMustNotChange(String path) throws IOException {
     write(path, Files.readString(root.resolve(path)) + "\n");
     assertThat(RecordedDocuments.problems(root))
