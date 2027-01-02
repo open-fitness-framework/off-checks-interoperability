@@ -116,6 +116,30 @@ public final class Data {
     return "x'4750000%s%s01%s'".formatted(1, little(system), little(type));
   }
 
+  /** A geometry in hexadecimal: header with a reference system, then this well-known binary. */
+  public static String geometry(int system, String wkb) {
+    return "x'47500001" + little(system) + wkb + "'";
+  }
+
+  /** Well-known binary of a type whose count is that of its parts. */
+  public static String parts(int type, String... parts) {
+    return "01" + little(type) + little(parts.length) + String.join("", parts);
+  }
+
+  /** Well-known binary of a line with two numbers for each position, the one to the east first. */
+  public static String line(double... numbers) {
+    return "01" + little(2) + little(numbers.length / 2) + numbers(numbers);
+  }
+
+  /** Numbers as in well-known binary. */
+  public static String numbers(double... numbers) {
+    StringBuilder hex = new StringBuilder();
+    for (double number : numbers) {
+      hex.append("%016X".formatted(Long.reverseBytes(Double.doubleToRawLongBits(number))));
+    }
+    return hex.toString();
+  }
+
   public static String little(int number) {
     return "%08X".formatted(Integer.reverseBytes(number));
   }

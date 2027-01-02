@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Part;
 import org.sqlite.ProgressHandler;
@@ -35,7 +36,8 @@ import org.sqlite.SQLiteOpenMode;
 /**
  * A GeoPackage, read with the SQLite library of the engine: read-only and unchanging, nothing
  * attached, no extensions, no trusted schema. Only tables are read, never views, because a view
- * runs a query of the file. Of binary columns only the first bytes of geometries are loaded.
+ * runs a query of the file. Of binary columns only geometries are loaded, and only their first
+ * bytes unless a check needs their positions.
  */
 final class GeoPackageFile implements DataFile {
 
@@ -47,6 +49,9 @@ final class GeoPackageFile implements DataFile {
 
   /** Header, largest envelope, and the byte order and type of the geometry. */
   private static final int GEOMETRY_START = 8 + 64 + 5;
+
+  /** The most bytes of a geometry whose positions are read. */
+  static final int MAX_GEOMETRY = 1 << 24;
 
   private static final int[] ENVELOPE = {0, 32, 48, 48, 64};
 
@@ -78,6 +83,7 @@ final class GeoPackageFile implements DataFile {
 
   private final Connection connection;
   private final String name;
+  private final Positions positions;
   private final Map<String, Held> tables = new TreeMap<>();
   private final Set<String> virtual = new HashSet<>();
   private final Set<String> listed = new HashSet<>();
@@ -85,15 +91,17 @@ final class GeoPackageFile implements DataFile {
   private final Map<String, Table> types = new LinkedHashMap<>();
   private final Map<Integer, Integer> systems = new HashMap<>();
 
-  private GeoPackageFile(Connection connection, String name) {
+  private GeoPackageFile(Connection connection, String name, Positions positions) {
     this.connection = connection;
     this.name = name;
+    this.positions = positions;
   }
 
-  static GeoPackageFile open(Path path, String name) throws StopReading, InterruptedException {
+  static GeoPackageFile open(Path path, String name, Positions positions)
+      throws StopReading, InterruptedException {
     GeoPackageFile file = null;
     try {
-      file = new GeoPackageFile(connect(path), name);
+      file = new GeoPackageFile(connect(path), name, positions);
       file.readContents(path);
       return file;
     } catch (SQLException | IOException e) {
@@ -471,7 +479,7 @@ final class GeoPackageFile implements DataFile {
      * whether the column is empty (0), has a value (1), or a text that is too long (2). A needed
      * text that is too long or a binary value gives that number as a binary value.
      */
-    private static String expression(Slot slot, String c) {
+    private String expression(Slot slot, String c) {
       String column = "typeof(" + c + ")";
       String max = Integer.toString(Limit.VALUE_LENGTH.value());
       String tooLong =
@@ -489,7 +497,9 @@ final class GeoPackageFile implements DataFile {
           "CASE WHEN " + column + " = 'null' THEN NULL WHEN " + column + " = 'blob' THEN ";
       if (slot.geometryExpected()) {
         return cases
-            + ("substr(" + c + ", 1, " + Integer.toString(GEOMETRY_START) + ")")
+            + (positions == Positions.IGNORED
+                ? "substr(" + c + ", 1, " + Integer.toString(GEOMETRY_START) + ")"
+                : "CASE WHEN length(" + c + ") > " + MAX_GEOMETRY + " THEN 'x' ELSE " + c + " END")
             + (" WHEN " + column + " <> 'text' OR " + filled + " THEN x'00' END");
       }
       if (slot.readsText()) {
@@ -549,9 +559,12 @@ final class GeoPackageFile implements DataFile {
               Column slot = columns.get(i);
               slot.clear();
               if (slot.geometryExpected()) {
-                byte[] start = row.getBytes(i + 3);
-                if (start != null) {
-                  geometry(start, slot);
+                Object start = row.getObject(i + 3);
+                if (start instanceof String) {
+                  throw stop(DataRule.LIMIT_GEOMETRY, slot, row.getLong(1));
+                }
+                if (start instanceof byte[] bytes) {
+                  geometry(bytes, slot, row.getLong(1));
                 }
               } else if (texts[i]) {
                 length += text(row.getObject(i + 3), slot);
@@ -613,10 +626,15 @@ final class GeoPackageFile implements DataFile {
       return text.length();
     }
 
-    /** Reads the header of a geometry and the type that follows it. */
-    private void geometry(byte[] start, Slot slot) throws SQLException, StopReading {
+    private StopReading stop(DataRule rule, Slot slot, long row) {
+      return new StopReading(rule, 0, 0, source(), slot.path(), row);
+    }
+
+    /** Reads the header of a geometry, the type that follows it and, if needed, its positions. */
+    private void geometry(byte[] start, Slot slot, long row) throws SQLException, StopReading {
       GeometryType type = GeometryType.OTHER;
       int system = Slot.UNKNOWN_SYSTEM;
+      ByteBuffer content = null;
       if (start.length == 0) {
         return;
       }
@@ -635,9 +653,20 @@ final class GeoPackageFile implements DataFile {
           bytes.order(start[at] == 1 ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN);
           type = GeometryType.ofWkb(bytes.getInt(at + 1));
         }
+        content = isExtended ? null : bytes.position(Math.min(at, start.length));
       }
       slot.markValue();
       slot.addGeometry(type, Set.of(system));
+      if (positions != Positions.IGNORED) {
+        Supplier<StopReading> damaged = () -> stop(DataRule.POSITION, slot, row);
+        PositionCollector collector =
+            new PositionCollector(type, positions == Positions.CONVERTED, damaged);
+        CommonSystem supported = CommonSystem.of(system);
+        if (supported != null && content != null) {
+          WkbPositions.read(content, supported, collector, damaged);
+        }
+        slot.addLocated(collector.result(Set.of(system)));
+      }
     }
   }
 }

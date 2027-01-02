@@ -31,8 +31,9 @@ final class Formats {
    * @param path the file
    * @param name its path relative to the snapshot
    * @param namespaces the prefixes of the description
+   * @param positions what is done with the positions of geometries
    */
-  static DataFile open(Path path, String name, Map<String, String> namespaces)
+  static DataFile open(Path path, String name, Map<String, String> namespaces, Positions positions)
       throws StopReading, InterruptedException {
     byte[] head;
     try (InputStream in = Files.newInputStream(path)) {
@@ -49,10 +50,10 @@ final class Formats {
         throw new StopReading(DataRule.UNREADABLE, 0, 0);
       }
       if (GEOPACKAGE.contains(start.substring(APPLICATION_ID, APPLICATION_ID + 4))) {
-        return GeoPackageFile.open(path, name);
+        return GeoPackageFile.open(path, name, positions);
       }
     } else if (looksLikeXml(start)) {
-      return new GmlFile(path, name, namespaces);
+      return new GmlFile(path, name, namespaces, positions);
     }
     throw new StopReading(DataRule.FORMAT, 0, 0);
   }

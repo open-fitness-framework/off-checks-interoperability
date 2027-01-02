@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamReader;
 import org.jspecify.annotations.Nullable;
@@ -19,6 +20,9 @@ final class GmlFile implements DataFile {
 
   /** The most object types that the description does not mention. */
   static final int MAX_UNDESCRIBED = 1_000;
+
+  /** The most geometries of an object whose positions are read. */
+  static final int MAX_GEOMETRIES = 100_000;
 
   private static final String WFS = "http://www.opengis.net/wfs";
   private static final Set<String> MEMBERS = Set.of("member", "featureMember", "featureMembers");
@@ -57,13 +61,15 @@ final class GmlFile implements DataFile {
   private final Path path;
   private final String name;
   private final Map<String, String> namespaces;
+  private final Positions positions;
   private final Map<QName, GmlType> byName = new HashMap<>();
   private Scan last;
 
-  GmlFile(Path path, String name, Map<String, String> namespaces) {
+  GmlFile(Path path, String name, Map<String, String> namespaces, Positions positions) {
     this.path = path;
     this.name = name;
     this.namespaces = namespaces;
+    this.positions = positions;
     this.last = new Scan(Set.of(), (type, address, key) -> {});
   }
 
@@ -156,12 +162,24 @@ final class GmlFile implements DataFile {
     private final int depth;
     private final int system;
     private final Set<Integer> systems = new TreeSet<>();
+    private final @Nullable PositionCollector collector;
+    private final @Nullable GmlPositions positions;
     private boolean hasContent;
 
-    Geometry(GeometryType type, int depth, int system) {
+    Geometry(
+        GeometryType type,
+        int depth,
+        int system,
+        Positions positions,
+        Supplier<StopReading> damaged) {
       this.type = type;
       this.depth = depth;
       this.system = system;
+      this.collector =
+          positions == Positions.IGNORED
+              ? null
+              : new PositionCollector(type, positions == Positions.CONVERTED, damaged);
+      this.positions = collector == null ? null : new GmlPositions(collector, damaged);
     }
   }
 
@@ -184,6 +202,7 @@ final class GmlFile implements DataFile {
     private int column;
     private int keptText;
     private @Nullable Geometry geometry;
+    private int geometries;
 
     Scan(Set<TypeReading> wanted, Objects objects) {
       this.wanted = wanted;
@@ -338,11 +357,27 @@ final class GmlFile implements DataFile {
       GeometryType shape =
           qname.getNamespaceURI().equals(Xml.GML_32) ? GEOMETRIES.get(qname.getLocalPart()) : null;
       if (geometry == null && shape != null && depth > objectDepth + 1 && node != null) {
-        geometry = new Geometry(shape, depth, system);
+        geometry = geometry(shape, depth, system, contents.getFirst().node, current);
+      }
+      if (geometry != null && geometry.positions != null) {
+        geometry.positions.start(reader, qname.getNamespaceURI().equals(Xml.GML_32), system);
       }
       boolean holdsCoordinates =
           qname.getNamespaceURI().equals(Xml.GML_32) && COORDINATES.contains(qname.getLocalPart());
       return new Frame(node, content, system, holdsCoordinates);
+    }
+
+    private Geometry geometry(
+        GeometryType shape, int depth, int system, GmlNode property, GmlType current)
+        throws StopReading {
+      if (positions != Positions.IGNORED && ++geometries > MAX_GEOMETRIES) {
+        throw new StopReading(DataRule.LIMIT_GEOMETRIES, line, column);
+      }
+      Supplier<StopReading> damaged =
+          () ->
+              new StopReading(
+                  DataRule.POSITION, line, column, current.source(), property.path(), null);
+      return new Geometry(shape, depth, system, positions, damaged);
     }
 
     /**
@@ -404,6 +439,9 @@ final class GmlFile implements DataFile {
           content.text.append(chars, start, length);
         }
       }
+      if (geometry != null && geometry.positions != null) {
+        geometry.positions.text(chars, start, length);
+      }
       if (geometry != null && !isBlank) {
         geometry.hasContent = true;
         Frame frame = frames.getLast();
@@ -423,6 +461,9 @@ final class GmlFile implements DataFile {
       if (type == null) {
         return;
       }
+      if (geometry != null && geometry.positions != null) {
+        geometry.positions.end();
+      }
       if (geometry != null && geometry.depth == depth) {
         endGeometry(geometry, contents.getFirst().node);
         geometry = null;
@@ -439,8 +480,12 @@ final class GmlFile implements DataFile {
     private static void endGeometry(Geometry geometry, GmlNode property) {
       property.expectGeometry();
       if (geometry.hasContent) {
-        property.addGeometry(
-            geometry.type, geometry.systems.isEmpty() ? Set.of(geometry.system) : geometry.systems);
+        Set<Integer> systems =
+            geometry.systems.isEmpty() ? Set.of(geometry.system) : geometry.systems;
+        property.addGeometry(geometry.type, systems);
+        if (geometry.collector != null) {
+          property.addLocated(geometry.collector.result(systems));
+        }
       }
     }
 
@@ -478,6 +523,7 @@ final class GmlFile implements DataFile {
       objectDepth = 0;
       keptText = 0;
       geometry = null;
+      geometries = 0;
       contents.clear();
     }
   }

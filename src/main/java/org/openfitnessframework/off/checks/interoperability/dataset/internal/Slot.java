@@ -42,6 +42,7 @@ abstract class Slot {
   private final Set<GeometryType> geometries = EnumSet.noneOf(GeometryType.class);
   private final Set<Fingerprint> current = new HashSet<>();
   private final Map<Set<Integer>, Integer> systems = new LinkedHashMap<>();
+  private final List<LocatedGeometry> located = new ArrayList<>();
 
   // all objects so far
   private boolean found;
@@ -142,6 +143,7 @@ abstract class Slot {
     keys.clear();
     geometries.clear();
     systems.clear();
+    located.clear();
     current.clear();
   }
 
@@ -203,6 +205,16 @@ abstract class Slot {
    */
   Map<Set<Integer>, Integer> systems() {
     return systems;
+  }
+
+  /** A geometry of {@link #addGeometry} with its positions, if they are read. */
+  void addLocated(LocatedGeometry geometry) {
+    located.add(geometry);
+  }
+
+  /** The geometries that the object has here, in the order of the data. */
+  List<LocatedGeometry> located() {
+    return located;
   }
 
   List<String> texts() {
