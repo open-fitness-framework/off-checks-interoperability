@@ -6,6 +6,7 @@ All notable changes to off-checks-interoperability. The format follows [Keep a C
 
 | Release | Lowest OFF Engine (OFE) | Tested with |
 |---|---|---|
+| 0.2.0 | 0.4.0 | 0.4.0 |
 | 0.1.0 | 0.4.0 | 0.4.0 |
 
 ## [Unreleased]
@@ -15,6 +16,11 @@ All notable changes to off-checks-interoperability. The format follows [Keep a C
 - The check `connected-crossings` for two road networks: at how many agreed crossings the roads of both really meet. It names each crossing where they do not, the roads on both sides and how far their ends are apart.
 - The check `comparable-crossing-classes`: at how many agreed crossings the road classes of both sides have a shared meaning, so that one can tell what kind of road goes on. It names each code that nobody abroad can understand and the crossing where that matters. Different classes are only a hint.
 - A GeoJSON format for lists of agreed crossings, with its JSON Schema, and the list of the ten crossings of Auria and Borea.
+- Two example profiles for both countries together, *INSPIRE Seamless Use – Cross-Border Roads (proposal)* and *Cross-Border Overview Map of Roads (proposal)*. They need the same four measurements and set different limits, so one report can be enough for an overview map and not yet for routing.
+- Four ready-made orders that assess Auria and Borea together, one for each combination of their versions.
+- A guide, [Check two road networks together](docs/cross-border.md): how to assess two datasets, how to read the gaps, and how to use the profiles at another border.
+
+Everything of release 0.1.0 stays as it is: definitions, profile, models, schema and example data. Reports made with it can still be evaluated.
 
 ## [0.1.0] - 2027-01-02
 
