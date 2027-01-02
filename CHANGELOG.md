@@ -18,7 +18,7 @@ All notable changes to off-checks-interoperability. The format follows [Keep a C
 - A GeoJSON format for lists of agreed crossings, with its JSON Schema, and the list of the ten crossings of Auria and Borea.
 - Two example profiles for both countries together, *INSPIRE Seamless Use – Cross-Border Roads (proposal)* and *Cross-Border Overview Map of Roads (proposal)*. They need the same four measurements and set different limits, so one report can be enough for an overview map and not yet for routing.
 - Four ready-made orders that assess Auria and Borea together, one for each combination of their versions.
-- A guide, [Check two road networks together](docs/cross-border.md): how to assess two datasets, how to read the gaps, and how to use the profiles at another border.
+- A guide, *Check two road networks together* (`docs/cross-border.md`): how to assess two datasets, how to read the gaps, and how to use the profiles at another border.
 
 Everything of release 0.1.0 stays as it is: definitions, profile, models, schema and example data. Reports made with it can still be evaluated.
 
