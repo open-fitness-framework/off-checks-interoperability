@@ -87,3 +87,10 @@ At the load from the spec (about 690 links together):
 - **Decision:** the orders are generated completely | **Simpler alternative:** write them by hand and only refresh the digest | **Why not enough:** 32 paths and addresses by hand, and the spec wants examples from the generator (2027-01-02)
 - **Decision:** the version in the orders comes from the README | **Simpler alternative:** always the version in `pom.xml` | **Why not enough:** between releases that is a snapshot without a tag, so the addresses would lead nowhere (AC-14) (2027-01-02)
 - **Decision:** the profiles have "auria-borea" in their file names | **Simpler alternative:** the names without it | **Why not enough:** every border needs its own profile, and the files would clash (2027-01-02)
+
+## Implementation
+Built as designed. In addition:
+- The table of supported OFE versions in `CHANGELOG.md` already has the row for 0.2.0 (AC-20). The preparation of the release writes the same row again.
+- The README says "new in 0.2" about the four checks, which stays true before and after the release.
+- The limit for the length of the README in the tests is now that of AC-16 (below 180 lines, before: 150).
+- The guide needs a release of 0.2 or a build of this repository, like the README.

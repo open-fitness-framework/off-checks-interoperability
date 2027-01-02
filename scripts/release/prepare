@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # scripts/release/prepare X.Y.Z [--date YYYY-MM-DD]: prepares a release, on a branch (PROJ-10 AC-8).
 #
-# 1. Checks that step 3 can run, so that a problem stops before anything has changed.
+# 1. Checks that steps 3 and 4 can run, so that a problem stops before anything has changed.
 # 2. Runs the preparation of the release component, in the version that .github/workflows/release.yml
 #    calls: date in CHANGELOG.md, version and time stamp in pom.xml.
-# 3. Sets the versions in README.md, in the README of the examples and in the orders, the row in the table "Supported OFE versions" of CHANGELOG.md, and
-#    records every definition, profile, core model, list of crossings and schema that is new. They never change again.
+# 3. Sets the versions in README.md, in the README of the examples and in the orders for both countries,
+#    and the row in the table "Supported OFE versions" of CHANGELOG.md.
+# 4. Records every definition, profile, core model, list of crossings and schema that is new. They never change again.
 #
 # Then commit, open a pull request, have it merged, and tag (docs/operations.md, section 10).
 # RELEASE_COMPONENT_DIR names an unpacked factory-pipelines to use instead of the download (tests).
