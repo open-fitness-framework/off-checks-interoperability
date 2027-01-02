@@ -88,6 +88,8 @@ sequenceDiagram
 
 The checks end at the value. Only the profile has limits, and only the evaluator decides.
 
+**Two datasets together, with two decisions** (PROJ-14): the same way, with the files of both countries in two folders of one dataset version. The profiles for cross-border roads and for an overview map have the same four statements and other limits, so the evaluator decides twice from one report. It finds each profile by its purpose, so every profile has a purpose of its own.
+
 **A release, from tag to published files** (PROJ-10):
 
 ```mermaid
@@ -107,8 +109,6 @@ sequenceDiagram
 
 A rehearsal (`vX.Y.Z-rc.N`) goes the same way without publishing on Maven Central. A dry run ends before the approval.
 
-Planned: two datasets together (PROJ-14).
-
 ## 4. Data and state
 
 No state. Input and output belong to the job of the OFE.
@@ -118,7 +118,7 @@ No state. Input and output belong to the job of the OFE.
 | dataset descriptions and model files | snapshot of the job, read-only | data provider | `description` |
 | data files | snapshot of the job, read-only | data provider | `dataset` |
 | pinned artifacts: models that parameters name, for example the road core model | `artifacts/models/` here, artifact directory of the OFE | this repository | `description` |
-| index of the pinned artifacts: id, digest and path of profile, core models and list of crossings | `artifacts/artifacts.json` | the generator of PROJ-9 | OFE |
+| index of the pinned artifacts: id, digest and path of profiles, core models and list of crossings | `artifacts/artifacts.json` | the generator of PROJ-9 | OFE |
 | pinned artifacts: lists of crossings that parameters name | `artifacts/crossings/` here, artifact directory of the OFE | the generator of PROJ-9 | `crossing` |
 | record of documents that never change again: id, version, digest, release | `src/build/recorded-documents.json` | `scripts/release/prepare` | the build |
 | evidence (`evidence.json`) | output directory of the check | `evidence` | OFE |
@@ -135,9 +135,10 @@ No state. Input and output belong to the job of the OFE.
 | descriptions for INSPIRE roads in GML 4.0 and 5.0, with test data | JSON and GML | data providers, tests | `artifacts/descriptions/`, `artifacts/examples/inspire-roads/` |
 | example of parks and trees | descriptions and models as JSON; the data is generated in the tests | data providers, tests | `artifacts/examples/` |
 | profile *INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)* 0.1 | `FitnessProfile` of OFF 0.3 | evaluators, profile authors | `artifacts/profiles/` |
-| example countries Auria and Borea, two versions each | INSPIRE GML 4.0 and GeoPackage with descriptions, one address per file; `scripts/generate-road-examples` writes them, the index and the digests in the profile | data providers, demonstrations, tests | `artifacts/examples/roads/`, [README](../artifacts/examples/roads/README.md) |
+| example countries Auria and Borea, two versions each | INSPIRE GML 4.0 and GeoPackage with descriptions, one address per file; `scripts/generate-road-examples` writes them, the index, the orders and the digests in the profiles | data providers, demonstrations, tests | `artifacts/examples/roads/`, [README](../artifacts/examples/roads/README.md) |
 | list of crossings | GeoJSON, format `crossings/0.1` with schema; the list of Auria and Borea | bodies that coordinate two networks, profile authors, demonstrations | `artifacts/schemas/`, `artifacts/crossings/` |
-| cross-border profiles (planned) | JSON documents | evaluators, demonstrations | `artifacts/` |
+| cross-border profiles 0.1, example Auria–Borea: *INSPIRE Seamless Use – Cross-Border Roads (proposal)* and *Cross-Border Overview Map of Roads (proposal)* | `FitnessProfile` of OFF 0.3 | evaluators, demonstrations, bodies that coordinate two networks | `artifacts/profiles/`, [guide](cross-border.md) |
+| four orders for both countries together, with addresses at the tag of the release | order format v1 of the OFE | demonstrations, portals, operators | `artifacts/examples/roads/orders/` |
 | check pack: plug-in JAR, artifacts archive, definitions, descriptor, `SHA256SUMS` with attestation | files of a GitHub Release, format 1 of `off-deploy` | `off-deploy`, operators | `scripts/release/pack.py`, [runbook](operations.md) |
 | plug-in `org.open-fitness-framework:off-checks-interoperability` | Maven Central | plug-in and tool developers | `pom.xml`, `.factory/release.json` |
 
@@ -166,7 +167,7 @@ No state. Input and output belong to the job of the OFE.
 - **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
 - **Configuration:** only limits of the evidence (`maxGroups`, `maxOccurrencesPerGroup`), through the OFE's check configuration. Anything else in it gives no value and `CHECK_CONFIGURATION_INVALID`.
 - **Versions:** checks and plug-in manifest take their version from `pom.xml` at build time.
-- **Testing:** unit, integration with the packaged JAR through the engine's registry, end-to-end with the released OFE on the command line and, in a CI job with Docker, in the check runner. A sample plug-in built by the tests proves the wiring; each check also runs from the packaged JAR. The example countries go the whole way to a decision, with off-core and a trust policy made at test time, and the commands of the README run as written. The generator of the examples is test code (`src/test/java/…/example`), never in the JAR. CI runs the checks of `.factory/setup.json` on Java 21 and 25. Before a release, the tests from data to decision run again with its files. The release scripts have tests of their own (`scripts/release/tests`).
+- **Testing:** unit, integration with the packaged JAR through the engine's registry, end-to-end with the released OFE on the command line and, in a CI job with Docker, in the check runner. A sample plug-in built by the tests proves the wiring; each check also runs from the packaged JAR. The example countries go the whole way to a decision, with off-core and a trust policy made at test time, and the commands of the README and of the guide for two datasets run as written. The generator of the examples is test code (`src/test/java/…/example`), never in the JAR. CI runs the checks of `.factory/setup.json` on Java 21 and 25. Before a release, the tests from data to decision run again with its files. The release scripts have tests of their own (`scripts/release/tests`).
 
 ## 7. Deployment
 

@@ -2,7 +2,7 @@
 
 **Spec:** [spec.md](spec.md)
 
-**Architecture impact:** Key flows: the way from data to decision also for two datasets, with two decisions from one report; Interfaces: two cross-border profiles and four ready-made orders, both planned until now or new; Cross-cutting: the commands of the guide run in a test; records: no new one, `docs/decisions/PROJ-9-examples-and-digests-only-from-the-generator.md` extended for the new profiles and the orders
+**Architecture impact:** Key flows: the way from data to decision also for two datasets, with two decisions from one report; Interfaces: two cross-border profiles and four ready-made orders, the profiles planned until now; Cross-cutting: the commands of the guide run in a test; records: no new one, `docs/decisions/PROJ-9-examples-and-digests-only-from-the-generator.md` extended for the new profiles and the orders
 
 ## A) Components
 ```
