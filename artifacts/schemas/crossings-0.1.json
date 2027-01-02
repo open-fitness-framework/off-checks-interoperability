@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-fitness-framework.org/formats/crossings/0.1/schema.json",
+  "title": "List of crossings 0.1",
+  "description": "A GeoJSON file (RFC 7946) with the points at which two networks have been agreed to meet. It can be opened as it is in GIS software and web maps. Other members are allowed and ignored. Some rules cannot be expressed here: no two crossings have the same id, and the file has at most 1 MiB.",
+  "type": "object",
+  "required": [
+    "type",
+    "format",
+    "id",
+    "title",
+    "features"
+  ],
+  "properties": {
+    "type": {
+      "description": "The kind of GeoJSON object. Always this word.",
+      "const": "FeatureCollection"
+    },
+    "format": {
+      "description": "The format and version of this file. Always this address.",
+      "const": "https://open-fitness-framework.org/formats/crossings/0.1"
+    },
+    "id": {
+      "description": "The address of this list, with its version. Whoever uses the list names it by this address and the SHA-256 of the file; a changed list gets a new address.",
+      "type": "string",
+      "format": "uri",
+      "minLength": 1
+    },
+    "title": {
+      "description": "The name of the list for people.",
+      "type": "string",
+      "minLength": 1
+    },
+    "features": {
+      "description": "The crossings. Of several at the same position, the first one counts.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/$defs/crossing"
+      }
+    }
+  },
+  "$defs": {
+    "crossing": {
+      "description": "An agreed crossing.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "geometry",
+        "properties"
+      ],
+      "properties": {
+        "type": {
+          "description": "The kind of GeoJSON object. Always this word.",
+          "const": "Feature"
+        },
+        "id": {
+          "description": "A short name or number, the only one of its kind in the list. It appears in results.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,50}$"
+        },
+        "geometry": {
+          "description": "Where the crossing is.",
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "description": "The kind of geometry. Always this word.",
+              "const": "Point"
+            },
+            "coordinates": {
+              "description": "Longitude, then latitude, in degrees of WGS 84. The position only says where to look for the ends of both networks.",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                }
+              ]
+            }
+          }
+        },
+        "properties": {
+          "description": "What else is known about the crossing, or null.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "title": {
+              "description": "The name of the crossing for people. It does not appear in results.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

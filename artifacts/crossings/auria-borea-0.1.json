@@ -1,0 +1,68 @@
+{
+  "type": "FeatureCollection",
+  "format": "https://open-fitness-framework.org/formats/crossings/0.1",
+  "id": "https://open-fitness-framework.org/crossings/auria-borea/0.1",
+  "title": "Agreed road crossings of Auria and Borea",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "1",
+      "geometry": { "type": "Point", "coordinates": [7.8260614, 55.6130841] },
+      "properties": { "title": "Crossing 1" }
+    },
+    {
+      "type": "Feature",
+      "id": "2",
+      "geometry": { "type": "Point", "coordinates": [7.5229031, 55.5261808] },
+      "properties": { "title": "Crossing 2" }
+    },
+    {
+      "type": "Feature",
+      "id": "3",
+      "geometry": { "type": "Point", "coordinates": [7.3808694, 55.4857696] },
+      "properties": { "title": "Crossing 3" }
+    },
+    {
+      "type": "Feature",
+      "id": "4",
+      "geometry": { "type": "Point", "coordinates": [7.0876612, 55.4187944] },
+      "properties": { "title": "Crossing 4" }
+    },
+    {
+      "type": "Feature",
+      "id": "5",
+      "geometry": { "type": "Point", "coordinates": [6.9910294, 55.3848268] },
+      "properties": { "title": "Crossing 5" }
+    },
+    {
+      "type": "Feature",
+      "id": "6",
+      "geometry": { "type": "Point", "coordinates": [6.7947802, 55.3701962] },
+      "properties": { "title": "Crossing 6" }
+    },
+    {
+      "type": "Feature",
+      "id": "7",
+      "geometry": { "type": "Point", "coordinates": [6.6214012, 55.3603358] },
+      "properties": { "title": "Crossing 7" }
+    },
+    {
+      "type": "Feature",
+      "id": "8",
+      "geometry": { "type": "Point", "coordinates": [6.3251701, 55.4154397] },
+      "properties": { "title": "Crossing 8" }
+    },
+    {
+      "type": "Feature",
+      "id": "9",
+      "geometry": { "type": "Point", "coordinates": [6.2208151, 55.3661666] },
+      "properties": { "title": "Crossing 9" }
+    },
+    {
+      "type": "Feature",
+      "id": "10",
+      "geometry": { "type": "Point", "coordinates": [6.0982777, 55.3459143] },
+      "properties": { "title": "Crossing 10" }
+    }
+  ]
+}

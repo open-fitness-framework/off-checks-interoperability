@@ -53,6 +53,23 @@
       ]
     },
     {
+      "id": "https://open-fitness-framework.org/ofe/checks/connected-crossings",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/connected-crossings/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "8346f0efb603a6b65d6c233aa6272f615deb60a652719a8b0c3e461011ccb4bf"
+            }
+          },
+          "path": "definitions/connected-crossings-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
       "id": "https://open-fitness-framework.org/ofe/checks/element-documentation",
       "version": "${project.version}",
       "definitions": [

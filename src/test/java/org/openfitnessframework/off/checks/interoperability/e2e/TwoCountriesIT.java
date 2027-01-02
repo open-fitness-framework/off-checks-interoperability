@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.openfitnessframework.off.checks.interoperability.example.RoadExamples;
 import org.openfitnessframework.off.checks.interoperability.example.TwoCountries;
 import org.openfitnessframework.off.checks.interoperability.plugin.EngineHarness;
 import org.openfitnessframework.off.checks.interoperability.plugin.EngineHarness.Artifact;
@@ -33,18 +34,24 @@ import org.openfitnessframework.off.core.model.ArtifactRef;
 import org.openfitnessframework.off.core.model.ExecutionStatus;
 
 /**
- * Auria and Borea in one dataset version: the seven checks of release 0.1 and the two that look at
- * several datasets, from the packaged JAR through the engine (PROJ-11 AC-1, AC-2, AC-10, AC-15).
+ * Auria and Borea in one dataset version: the seven checks of release 0.1 and the three that look
+ * at several datasets, from the packaged JAR through the engine (PROJ-11 AC-1, AC-2, AC-10, AC-15,
+ * PROJ-12 AC-15).
  */
 class TwoCountriesIT {
 
-  /** 14 of 15: Auria explains all 10 of its codes, Borea 4 of 5. */
-  private static final String CODES_OF_VERSION_1 = "0.933333333333";
+  /**
+   * The values of version 1 that are not 1. Codes: 14 of 15, because Auria explains all 10 of its
+   * codes, Borea 4 of 5. Crossings: 9 of 10.
+   */
+  private static final Map<String, String> VERSION_1 =
+      Map.of("code-documentation", "0.933333333333", "connected-crossings", "0.9");
 
   private static final Pattern FILE = Pattern.compile("\"file\":\"([^\"]*)\"");
 
   private static EngineHarness harness;
   private static final List<Artifact> MODELS = new ArrayList<>();
+  private static final List<Artifact> PINNED = new ArrayList<>();
 
   @TempDir Path dir;
 
@@ -57,6 +64,8 @@ class TwoCountriesIT {
               "https://open-fitness-framework.org/models/road-core/0.1/" + model.getFileName(),
               Files.readAllBytes(model)));
     }
+    PINNED.addAll(MODELS);
+    PINNED.add(new Artifact(RoadExamples.CROSSINGS_ID, Files.readAllBytes(RoadExamples.CROSSINGS)));
   }
 
   @AfterAll
@@ -74,18 +83,27 @@ class TwoCountriesIT {
         MODELS.stream()
             .map(Artifact::refJson)
             .collect(Collectors.joining(", ", "{\"models\": [", "]}"));
+    Artifact links =
+        MODELS.stream().filter(m -> m.refJson().contains("road-link")).findFirst().orElseThrow();
+    String crossings =
+        "{\"crossings\": %s, \"links\": %s, \"toleranceMetres\": 5, \"searchRadiusMetres\": 50}"
+            .formatted(PINNED.getLast().refJson(), links.refJson());
     List<ArtifactRef> definitions =
         PinnedDefinitions.MAIN.stream().sorted(Comparator.comparing(ArtifactRef::id)).toList();
     Statement[] statements =
         definitions.stream()
             .map(d ->
-                name(d).startsWith("mandatory") ? Statement.of(d, parameters) : Statement.of(d))
+                switch (name(d)) {
+                  case "mandatory-element-completeness" -> Statement.of(d, parameters);
+                  case "connected-crossings" -> Statement.of(d, crossings);
+                  default -> Statement.of(d);
+                })
             .toArray(Statement[]::new);
     List<RecordResult> records =
         harness
             .assess(
                 Assessment.of(Snapshot.directory(folder, files(folder)), statements)
-                    .withArtifacts(MODELS.toArray(Artifact[]::new)))
+                    .withArtifacts(PINNED.toArray(Artifact[]::new)))
             .records();
     Map<String, RecordResult> byName = new LinkedHashMap<>();
     for (int i = 0; i < records.size(); i++) {
@@ -124,7 +142,7 @@ class TwoCountriesIT {
     Map<String, RecordResult> borea = assess(TwoCountries.published("borea", version));
     Map<String, RecordResult> both = assess(TwoCountries.together(dir, version));
 
-    assertThat(both).hasSize(9);
+    assertThat(both).hasSize(10);
     for (Map.Entry<String, RecordResult> e : both.entrySet()) {
       String name = e.getKey();
       Map<String, Long> details = details(e.getValue());
@@ -134,6 +152,12 @@ class TwoCountriesIT {
             .isEqualTo(details(both, "identifier-uniqueness").get("mainIdentifiers"));
         assertThat(Objects.requireNonNull(auria.get(name)).limitations())
             .containsExactly("SECOND_DATASET_MISSING");
+      } else if (name.equals("connected-crossings")) {
+        assertThat(details)
+            .isEqualTo(
+                Map.of("connectedCrossings", version.equals("1") ? 9L : 10L, "crossings", 10L));
+        assertThat(Objects.requireNonNull(auria.get(name)).limitations())
+            .containsExactly("TWO_NETWORKS_NEEDED");
       } else {
         // every definition counts all datasets together
         Map<String, Long> sum = details(auria, name);
@@ -144,8 +168,9 @@ class TwoCountriesIT {
         }
         assertThat(details).as(name).isEqualTo(sum);
       }
-      boolean hasGap = version.equals("1") && name.equals("code-documentation");
-      assertThat(value(e.getValue())).as(name).isEqualTo(hasGap ? CODES_OF_VERSION_1 : "1");
+      String expected = version.equals("1") ? VERSION_1.getOrDefault(name, "1") : "1";
+      boolean hasGap = !expected.equals("1");
+      assertThat(value(e.getValue())).as(name).isEqualTo(expected);
       String evidence = evidence(e.getValue());
       assertThat(evidence.contains("\"gaps\":[]")).as(name).isEqualTo(!hasGap);
       assertThat(FILE.matcher(evidence).results().map(m -> m.group(1)))

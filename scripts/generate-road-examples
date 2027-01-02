@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Writes the generated files of the example countries again (PROJ-9): the four datasets and the map in
-# artifacts/examples/roads, the index artifacts/artifacts.json and the digests in the profile. Uses only
+# artifacts/examples/roads, the list of crossings in artifacts/crossings, the index artifacts/artifacts.json and the digests in the profile. Uses only
 # files of this repository. Afterwards, look at the changes with "git diff --stat" and commit them.
 set -euo pipefail
 
