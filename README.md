@@ -20,7 +20,7 @@ Each check gives a number from 0 to 1, the counts behind it, and a list of what 
 | `code-documentation` | codes in the data that are explained |
 | `mandatory-element-completeness` | mandatory values of a core model that are there |
 
-The profile [*INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)*](artifacts/profiles/inspire-seamless-use-roads-proposal-0.1.json) uses six of them and asks for 1 in each. Every requirement says why, and where it comes from.
+The profile [*INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)*](artifacts/profiles/inspire-seamless-use-roads-proposal-0.1.json) uses six of them and asks for 1 in each. Every requirement says why, and where it comes from. Two more checks, not in a release yet, are for two or more datasets that stand side by side in one folder: `common-reference-system`, the share of geometries whose coordinates can be brought into one reference system (ETRS89), and `combined-identifier-uniqueness`, the share of identifiers that no other dataset uses.
 
 ## Describe your GeoPackage
 
@@ -136,9 +136,9 @@ These addresses always give the same files. An order names all four files of a d
 
 Data and descriptions are treated as untrusted. The plug-in opens only the files that a description names, uses no network and starts no processes.
 
-- **GeoPackage** is opened read-only, without extensions, attached databases or trusted schema. Images and coordinates are not loaded.
+- **GeoPackage** is opened read-only, without extensions, attached databases or trusted schema. Images are never loaded, coordinates only by `common-reference-system`.
 - **GML** is read as a stream. A document type declaration is refused, and no address in the file is opened.
-- **Limits:** 100,000 described objects per dataset; 1,000 elements per object type, and in GML 1,000 more nested names; 10,000 different codes per element; 1,000,000 links; 1,000 object types without description in a GML file; 16 MiB per text and for the needed texts of an object; in GML 100 levels, 100 attributes per element and 1,000 characters per name. Above a limit, a check gives no value and names the limit.
+- **Limits:** 100,000 described objects per dataset; 1,000 elements per object type, and in GML 1,000 more nested names; 10,000 different codes per element; 1,000,000 links; 1,000 object types without description in a GML file; 16 MiB per text, for the needed texts of an object and for a geometry whose coordinates are read; 100,000 geometries per object in GML if coordinates are read; in GML 100 levels, 100 attributes per element and 1,000 characters per name. Above a limit, a check gives no value and names the limit.
 - **Results** contain no values from the data, with one exception: the evidence shows codes that are not explained, with at most 50 characters.
 
 ## More

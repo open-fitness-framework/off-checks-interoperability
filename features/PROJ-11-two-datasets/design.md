@@ -90,3 +90,14 @@ At the load from the spec (two datasets with 100,000 objects each, 20 positions 
 - **Decision:** straight distance between points on the ellipsoid | **Simpler alternative:** distance on the map | **Why not enough:** UTM changes lengths by up to 4 in 10,000 and more at the edge of a zone, which is more than 1 mm (AC-5) (2027-01-02)
 - **Decision:** conversion written again in the main code | **Simpler alternative:** use that of the example generator | **Why not enough:** the generator is test code, and its output must never change (record of PROJ-9) (2027-01-02)
 - **Decision:** both checks use the existing frame for shares, which now also answers `inapplicable` | **Simpler alternative:** copy the frame again | **Why not enough:** it would be the third copy of the same answers (EC-2, EC-6) (2027-01-02)
+
+## Implementation
+Built as designed. In detail:
+- Converted positions differ from PROJ 9.5.1 by at most 0.016 mm (42 points), distances by at most 0.006 mm (32 pairs). The bounds of a UTM zone and of the area have a tolerance of about 1 mm, so that a point exactly on the edge counts although it was rounded in the data.
+- Coordinates are read only if the system of the geometry is one of the seven. For another system the gap is `SYSTEM_NOT_SUPPORTED`, and its coordinates are not looked at.
+- Forms of coordinates that are not read (`gml:coordinates`, grids, extended geometries of GeoPackage) make a geometry not assessable, not a gap. The evidence counts them.
+- A curve that ends at a place its positions do not say (a circle, an arc by its centre, a B-spline) has no ends, but its positions are checked against the area.
+- Two new limits apply only where positions are read: 16 MiB for a geometry in a GeoPackage, and 100,000 geometries for an object in GML.
+- If several other datasets have the same identifier, the object is one gap. It names the folder of the first and the number of the others.
+- Whether the main identifier has a prefix is answered by the view, as the record of PROJ-6 asks.
+- The README has 150 lines, the most that PROJ-9 allows. The two checks are therefore named in a paragraph; PROJ-14 allows more lines and describes them.
