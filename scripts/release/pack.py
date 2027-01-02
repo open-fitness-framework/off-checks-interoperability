@@ -261,9 +261,9 @@ def document_key(document: dict) -> tuple[str, str]:
 
 
 def freezable(root: Path) -> list[dict]:
-    """Every definition, profile, core model and schema. RecordedDocuments.java knows the same folders."""
+    """Every definition, list of crossings, profile, core model and schema. RecordedDocuments.java knows the same folders."""
     found = []
-    for folder in ("src/main/resources/definitions", "artifacts/profiles", "artifacts/models", "artifacts/schemas"):
+    for folder in ("src/main/resources/definitions", "artifacts/crossings", "artifacts/profiles", "artifacts/models", "artifacts/schemas"):
         for path in sorted((root / folder).rglob("*.json")):
             data = path.read_bytes()
             identifier, version = document_key(json.loads(data))

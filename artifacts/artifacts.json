@@ -1,6 +1,11 @@
 {
   "artifacts": [
     {
+      "id": "https://open-fitness-framework.org/crossings/auria-borea/0.1",
+      "digest": { "algorithm": "sha-256", "value": "f39f45ae9e925495a05bfd6b3ad92b23bf1022d2dd1e07ad77f3e9801a52dd67" },
+      "path": "crossings/auria-borea-0.1.json"
+    },
+    {
       "id": "https://open-fitness-framework.org/models/road-core/0.1/road-link.json",
       "digest": { "algorithm": "sha-256", "value": "72d1046a7c9d6cd7053832532a3919a36f946490960ad588ae2b6fac46c86d0f" },
       "path": "models/road-core/0.1/road-link.json"

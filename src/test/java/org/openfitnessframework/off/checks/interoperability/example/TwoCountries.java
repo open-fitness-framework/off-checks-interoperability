@@ -39,4 +39,14 @@ public final class TwoCountries {
     }
     return folder;
   }
+
+  /** The name in the data of the only link that ends at a crossing: gml:id or number. */
+  public static String linkAt(String country, String version, int crossing) throws Exception {
+    Path folder = published(country, version);
+    Published network =
+        country.equals("auria")
+            ? Published.gml(folder.resolve(Auria.FILE))
+            : Published.geoPackage(folder.resolve(Borea.FILE));
+    return network.endsNear(Border.crossing(crossing), 20).keySet().iterator().next().id();
+  }
 }

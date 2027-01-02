@@ -20,16 +20,17 @@ import org.openfitnessframework.off.core.json.JsonValue;
 import org.openfitnessframework.off.core.json.OffJson;
 
 /**
- * Definitions, profiles, core models and schemas that the preparation of a release has recorded in
- * {@code src/build/recorded-documents.json} never change their bytes (PROJ-10 AC-12). Documents are
- * found by id and version, so another file name changes nothing. {@code scripts/release/pack.py}
- * writes the record and looks into the same folders.
+ * Definitions, lists of crossings, profiles, core models and schemas that the preparation of a
+ * release has recorded in {@code src/build/recorded-documents.json} never change their bytes
+ * (PROJ-10 AC-12). Documents are found by id and version, so another file name changes nothing.
+ * {@code scripts/release/pack.py} writes the record and looks into the same folders.
  */
 final class RecordedDocuments {
 
   private static final List<String> FOLDERS =
       List.of(
           "src/main/resources/definitions",
+          "artifacts/crossings",
           "artifacts/profiles",
           "artifacts/models",
           "artifacts/schemas");
