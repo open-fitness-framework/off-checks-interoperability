@@ -135,7 +135,7 @@ class CheckRunnerIT {
             "OFE_E2E_PLUGIN_DIR",
             ofe.plugins().toString(),
             "OFE_E2E_ARTIFACT_DIR",
-            InspireRoads.ARTIFACTS.toAbsolutePath().toString()),
+            CountryData.PINNED.toString()),
         port);
   }
 

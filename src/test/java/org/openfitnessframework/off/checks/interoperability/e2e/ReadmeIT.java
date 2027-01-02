@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
+import org.openfitnessframework.off.checks.interoperability.example.RoadExamples;
 import org.openfitnessframework.off.core.json.JsonArray;
 import org.openfitnessframework.off.core.json.JsonValue;
 import org.openfitnessframework.off.core.json.OffJson;
@@ -23,12 +25,18 @@ import org.openfitnessframework.off.core.json.OffJson;
 /**
  * Runs the commands of {@code README.md} as written, one after the other, in a folder that looks
  * like a copy of this repository after the build, with the released engine as {@code ofe.jar}
- * (PROJ-9 AC-20). Only {@code ./mvnw} is left out: it is the build that runs this test.
+ * (PROJ-9 AC-20). Left out are {@code ./mvnw}, which is the build that runs this test, and the
+ * section for operators, which installs a published release.
  */
 @DisabledOnOs(OS.WINDOWS)
 class ReadmeIT {
 
   private static final Pattern COMMANDS = Pattern.compile("```sh\n(.*?)```", Pattern.DOTALL);
+
+  /** Needs a published release and tools of an operator, so it cannot run here (PROJ-10 AC-15). */
+  private static final Pattern INSTALL =
+      Pattern.compile("^## Install$.*?(?=^## )", Pattern.MULTILINE | Pattern.DOTALL);
+
   private static final List<String> BUILDS = List.of("./mvnw -B package", "./mvnw -B verify");
 
   private static String run(Path folder, String script) throws IOException, InterruptedException {
@@ -57,20 +65,23 @@ class ReadmeIT {
       for (Path file : files.filter(Files::isRegularFile).toList()) {
         Path target = to.resolve(from.relativize(file).toString());
         Files.createDirectories(target.getParent());
-        Files.copy(file, target);
+        Files.copy(file, target, StandardCopyOption.REPLACE_EXISTING);
       }
     }
   }
 
   @Test
   void everyCommandOfTheReadmeWorksWithBorea(@TempDir Path folder) throws Exception {
-    copy(InspireRoads.ARTIFACTS, folder.resolve("artifacts"));
+    copy(RoadExamples.ROADS, folder.resolve("artifacts/examples/roads"));
+    copy(CountryData.PINNED, folder.resolve("artifacts"));
     Files.copy(Path.of(Ofe.property("ofe.jar")), folder.resolve("ofe.jar"));
     Path jar = Path.of(Ofe.property("plugin.jar"));
     Files.copy(jar, Files.createDirectories(folder.resolve("target")).resolve(jar.getFileName()));
 
     StringBuilder output = new StringBuilder();
-    Matcher blocks = COMMANDS.matcher(Files.readString(Path.of("README.md"), UTF_8));
+    String readme = Files.readString(Path.of("README.md"), UTF_8);
+    assertThat(readme).containsPattern(INSTALL);
+    Matcher blocks = COMMANDS.matcher(INSTALL.matcher(readme).replaceFirst(""));
     while (blocks.find()) {
       String script = blocks.group(1);
       for (String build : BUILDS) {
