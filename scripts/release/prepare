@@ -4,7 +4,7 @@
 # 1. Checks that step 3 can run, so that a problem stops before anything has changed.
 # 2. Runs the preparation of the release component, in the version that .github/workflows/release.yml
 #    calls: date in CHANGELOG.md, version and time stamp in pom.xml.
-# 3. Sets the versions in README.md, the row in the table "Supported OFE versions" of CHANGELOG.md, and
+# 3. Sets the versions in README.md, in the README of the examples and in the orders, the row in the table "Supported OFE versions" of CHANGELOG.md, and
 #    records every definition, profile, core model, list of crossings and schema that is new. They never change again.
 #
 # Then commit, open a pull request, have it merged, and tag (docs/operations.md, section 10).

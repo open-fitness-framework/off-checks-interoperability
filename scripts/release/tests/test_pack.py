@@ -109,6 +109,26 @@ class AssetsTest(Case):
         with tarfile.open(self.out / descriptor["artifacts"]) as tar:
             self.assertLessEqual(published, set(tar.getnames()))
 
+    def test_the_files_of_release_0_2(self) -> None:
+        """PROJ-14 AC-17: eleven checks and definitions, three profiles, the list of crossings and its schema."""
+        self.build()
+        with zipfile.ZipFile(self.root / f"target/{NAME}-{VERSION}.jar") as jar:
+            self.assertEqual(len(json.loads(jar.read(pack.MANIFEST))["checks"]), 11)
+        descriptor = json.loads((self.out / "off-deploy-pack.json").read_bytes())
+        self.assertEqual((len(descriptor["definitions"]), len(descriptor["profiles"])), (11, 3))
+        with tarfile.open(self.out / f"{TOP}.tar.gz") as tar:
+            self.assertLessEqual({f"{TOP}/crossings/auria-borea-0.1.json", f"{TOP}/schemas/crossings-0.1.json"}, set(tar.getnames()))
+
+    def test_every_recorded_document_is_in_the_release(self) -> None:
+        """PROJ-14 AC-18: what earlier releases published is in the files again, byte for byte."""
+        self.build()
+        digests = {hashlib.sha256(p.read_bytes()).hexdigest() for p in self.out.iterdir()}
+        with tarfile.open(self.out / f"{TOP}.tar.gz") as tar:
+            digests |= {hashlib.sha256(tar.extractfile(m).read()).hexdigest() for m in tar.getmembers() if m.isfile()}
+        recorded = json.loads((REPOSITORY / pack.RECORD).read_bytes())["documents"]
+        self.assertGreaterEqual(len(recorded), 11)
+        self.assertEqual([d["id"] for d in recorded if d["sha256"] not in digests], [])
+
     def test_too_many_bytes_fail(self) -> None:
         self.write("artifacts/schemas/noise.bin", "")
         (self.root / "artifacts/schemas/noise.bin").write_bytes(os.urandom(pack.MAX_BYTES))
@@ -164,9 +184,9 @@ class NotesTest(Case):
             self.assertIn(f"\n{statement}\n", section)
         self.assertIn("0.4.0 or later", section)
         rows = re.findall(r"^\| ([A-Z][a-z ]+) \| `(\S+)` \| (\S+) \| `([0-9a-f]{64})` \|$", section, re.M)
-        frozen = [d for d in pack.freezable(self.root) if "/formats/" not in d["id"]]
+        frozen = pack.freezable(self.root)
         self.assertEqual(sorted(r[1:] for r in rows), sorted((d["id"], d["version"], d["sha256"]) for d in frozen))
-        self.assertEqual({r[0] for r in rows}, {"Definition", "Profile", "Core model", "List of crossings"})
+        self.assertEqual({r[0] for r in rows}, {"Definition", "Profile", "Core model", "List of crossings", "Schema"})
         addresses = re.findall(r"^- (https://\S+)$", section, re.M)
         prefix = f"https://raw.githubusercontent.com/open-fitness-framework/{NAME}/v{VERSION}/"
         self.assertEqual(len(addresses), 16)
@@ -209,7 +229,8 @@ class PrepareTest(Case):
 
     def contents(self) -> dict[Path, str]:
         paths = [self.root / name for name in ("README.md", "CHANGELOG.md", "pom.xml", pack.RECORD)]
-        return {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
+        paths += (self.root / "artifacts/examples/roads").rglob("*.*")
+        return {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths if path.is_file()}
 
     def test_versions_table_and_record(self) -> None:
         done = self.prepare("0.1.1", "--date", "2027-01-08")
@@ -220,10 +241,17 @@ class PrepareTest(Case):
         self.assertIn("\nVERSION=0.1.1\n", readme)
         self.assertIn(f"off-deploy pack install {NAME}@0.1.1\n", readme)
         self.assertEqual(readme.count(f"{NAME}/v0.1.1/artifacts/examples/roads/"), 16)
+        addresses = f"{NAME}/v0.1.1/artifacts/examples/roads/"
+        examples = self.read("artifacts/examples/roads/README.md")
+        self.assertEqual((examples.count(addresses), examples.count(f"{NAME}/v")), (16, 16))
+        orders = list((self.root / "artifacts/examples/roads/orders").iterdir())
+        self.assertEqual(len(orders), 4)
+        for order in orders:
+            self.assertEqual([f["url"].split(f"{NAME}/v")[1].split("/")[0] for f in json.loads(order.read_bytes())["snapshot"]["location"]["files"]], ["0.1.1"] * 8)
         self.assertNotIn("0.1.0", readme.replace("dataset-description/0.1", ""))
         self.assertIn("|---|---|---|\n| 0.1.1 | 0.4.0 | 0.4.0 |\n| 0.1.0 | 0.3.0 | 0.3.0 |\n\n", self.read("CHANGELOG.md"))
         documents = json.loads(self.read(pack.RECORD))["documents"]
-        self.assertEqual(len(documents), 11 + 1 + 1 + 2 + 2)
+        self.assertEqual(len(documents), 11 + 1 + 3 + 2 + 2)
         self.assertEqual({d["recordedBy"] for d in documents}, {"0.1.1"})
 
     def test_a_second_time_changes_nothing_more(self) -> None:
@@ -248,6 +276,12 @@ class PrepareTest(Case):
         self.write(schema, original + "\n")
         self.assertIn("a change needs a new version", self.prepare("0.2.0").stderr)
         self.write(schema, original)
+        self.assertEqual(self.contents(), before)
+        order = "artifacts/examples/roads/orders/auria-1-borea-1.json"
+        text = self.read(order)
+        self.write(order, text.replace(f"{NAME}/v", f"{NAME}/"))
+        self.assertIn("auria-1-borea-1.json has no place for the version", self.prepare("0.2.0").stderr)
+        self.write(order, text)
         self.assertEqual(self.contents(), before)
         self.write("CHANGELOG.md", self.read("CHANGELOG.md").replace("Unreleased", "0.1.0"))
         before = self.contents()
