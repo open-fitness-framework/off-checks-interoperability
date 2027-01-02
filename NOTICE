@@ -27,6 +27,21 @@ org.openfitnessframework.off.checks.inspire.tn.e2e and org.example.ofe.sample:
   org.example.ofe.sample (sample plug-in of the tests)
   the script .github/scripts/docs-only
 
+Only in the sources, from commit d857890f5424 (release 0.1.1):
+  .github/workflows/release.yml, .github/scripts/release-config, .factory/release.json
+  scripts/release/prepare, scripts/release/pack.py and their tests
+  the profile "release" in pom.xml
+
+-------------------------------------------------------------------------------------------------
+Schema of the check pack descriptor
+-------------------------------------------------------------------------------------------------
+
+Only in the sources.
+
+File:      scripts/release/off-deploy-pack-1.schema.json, unchanged
+Source:    https://github.com/open-fitness-framework/off-deploy, release 0.1.0
+Terms:     Apache License, Version 2.0
+
 -------------------------------------------------------------------------------------------------
 Road shapes of the example countries Auria and Borea
 -------------------------------------------------------------------------------------------------

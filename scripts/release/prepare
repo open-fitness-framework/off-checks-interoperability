@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# scripts/release/prepare X.Y.Z [--date YYYY-MM-DD]: prepares a release, on a branch (PROJ-10 AC-8).
+#
+# 1. Checks that step 3 can run, so that a problem stops before anything has changed.
+# 2. Runs the preparation of the release component, in the version that .github/workflows/release.yml
+#    calls: date in CHANGELOG.md, version and time stamp in pom.xml.
+# 3. Sets the versions in README.md, the row in the table "Supported OFE versions" of CHANGELOG.md, and
+#    records every definition, profile, core model and schema that is new. They never change again.
+#
+# Then commit, open a pull request, have it merged, and tag (docs/operations.md, section 10).
+# RELEASE_COMPONENT_DIR names an unpacked factory-pipelines to use instead of the download (tests).
+set -euo pipefail
+
+[ $# -ge 1 ] || { echo "usage: scripts/release/prepare X.Y.Z [--date YYYY-MM-DD]" >&2; exit 2; }
+root=$(git rev-parse --show-toplevel)
+python3 "$root/scripts/release/pack.py" prepare-check "$1"
+
+component=${RELEASE_COMPONENT_DIR:-}
+if [ -z "$component" ]; then
+  ref=$(sed -nE 's#.*factory-pipelines/\.github/workflows/java-release-build\.yml@([^[:space:]]+).*#\1#p' "$root/.github/workflows/release.yml" | head -n 1)
+  [ -n "$ref" ] || { echo "release.yml calls no java-release-build.yml" >&2; exit 1; }
+  component=$(mktemp -d)
+  trap 'rm -rf "$component"' EXIT
+  curl -fsSL --retry 3 "https://github.com/thorsten-reitz/factory-pipelines/archive/$ref.tar.gz" | tar -xz -C "$component" --strip-components=1
+fi
+python3 "$component/java-release/release.py" --project "$root" prepare-version "$@"
+python3 "$root/scripts/release/pack.py" prepare-finish "$1"
+echo "Prepared $1. Look at the changes, commit them and open a pull request." >&2
