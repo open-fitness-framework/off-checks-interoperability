@@ -20,7 +20,9 @@ Each check gives a number from 0 to 1, the counts behind it, and a list of what 
 | `code-documentation` | codes in the data that are explained |
 | `mandatory-element-completeness` | mandatory values of a core model that are there |
 
-The profile [*INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)*](artifacts/profiles/inspire-seamless-use-roads-proposal-0.1.json) uses six of them and asks for 1 in each. Every requirement says why, and where it comes from. Four more checks, not in a release yet, are for datasets that stand side by side in one folder: `common-reference-system`, the share of geometries whose coordinates can be brought into one reference system (ETRS89), `combined-identifier-uniqueness`, the share of identifiers that no other dataset uses, `connected-crossings`, the share of [agreed crossings](artifacts/crossings/auria-borea-0.1.json) at which the roads of two networks meet, and `comparable-crossing-classes`, the share of these crossings at which the road classes of both sides have a shared meaning.
+The profile [*INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)*](artifacts/profiles/inspire-seamless-use-roads-proposal-0.1.json) uses six of them and asks for 1 in each. Every requirement says why, and where it comes from.
+
+Four more checks, new in 0.2, are for two datasets that stand side by side in one folder, for example the road networks of two countries: `common-reference-system`, the share of geometries whose coordinates can be brought into one reference system (ETRS89), `combined-identifier-uniqueness`, the share of identifiers that no other dataset uses, `connected-crossings`, the share of [agreed crossings](artifacts/crossings/auria-borea-0.1.json) at which the roads of two networks meet, and `comparable-crossing-classes`, the share of these crossings at which the road classes of both sides have a shared meaning. Two example profiles use them with different limits, [cross-border roads](artifacts/profiles/seamless-use-cross-border-roads-proposal-auria-borea-0.1.json) and an [overview map](artifacts/profiles/cross-border-overview-map-proposal-auria-borea-0.1.json), so one report can be enough for a map and not yet for routing. [Check two road networks together](docs/cross-border.md) shows how to run them and how to use them at your border.
 
 ## Describe your GeoPackage
 
@@ -101,7 +103,7 @@ The engine measures, it does not decide. With this profile a dataset is FIT if a
 
 ## Install
 
-With [off-deploy](https://github.com/open-fitness-framework/off-deploy), which verifies the origin, and installs definitions and profile too:
+With [off-deploy](https://github.com/open-fitness-framework/off-deploy), which verifies the origin, and installs definitions and profiles too:
 
 ```sh
 off-deploy pack install off-checks-interoperability@0.1.0
@@ -123,7 +125,7 @@ The last check works for every other file of the release too. Put the JAR into t
 
 ## Example data to order a check on
 
-These addresses always give the same files. An order names all four files of a dataset, with the paths shown here.
+These addresses always give the same files. An order names all four files of a dataset, with the paths shown here. Ready-made orders for both countries together are in the [examples](artifacts/examples/roads/README.md#both-countries-together).
 
 | Dataset | Files |
 |---|---|
@@ -144,6 +146,7 @@ Data and descriptions are treated as untrusted. The plug-in opens only the files
 ## More
 
 - [The examples Auria and Borea](artifacts/examples/roads/README.md): two road networks, one in INSPIRE GML and one in a national model, with a map
+- [Check two road networks together](docs/cross-border.md): the cross-border checks and profiles, also for other borders
 - [Describe your dataset](docs/dataset-description.md): the whole format, and what each gap asks you to do
 - [The road core model](docs/road-core-model.md), with ready-made descriptions for INSPIRE road data
 - [Background](docs/briefing.md), [goals](docs/PRD.md), [planned features](features/INDEX.md) and [changes](CHANGELOG.md)

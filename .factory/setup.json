@@ -4,7 +4,7 @@
   "preview": false,
   "docs": {
     "paths": ["docs/**", "features/**", "*.md"],
-    "except": ["README.md", "CHANGELOG.md"]
+    "except": ["README.md", "CHANGELOG.md", "docs/cross-border.md"]
   },
   "checks": {
     "format": "./mvnw -B -q spotless:check",

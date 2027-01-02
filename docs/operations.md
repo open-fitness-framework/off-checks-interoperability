@@ -116,7 +116,7 @@ The component and its rules: [`java-release/README.md` of factory-pipelines v0.5
 scripts/release/prepare 0.1.0 --date 2027-01-08
 ```
 
-It sets version, date, `CHANGELOG.md` and the versions in `README.md`, and records definitions, profiles, core models, lists of crossings and schemas in `src/build/recorded-documents.json`. From then on the build fails if one of them changes under the same version. Commit as `chore(PROJ-10): prepare the release 0.1.0`, open a pull request, and have it merged when its checks and its dry run are green. The README then names the version a little before it exists, so go on soon.
+It sets version, date, `CHANGELOG.md` and the versions in `README.md`, in the README of the examples and in the orders for both countries, and records definitions, profiles, core models, lists of crossings and schemas in `src/build/recorded-documents.json`. From then on the build fails if one of them changes under the same version. Commit as `chore(PROJ-10): prepare the release 0.1.0`, open a pull request, and have it merged when its checks and its dry run are green. The READMEs and the orders then name the version a little before it exists, so go on soon.
 
 **2. Rehearse,** before the first release and after every larger change of the release setup. On the merged commit of `main`:
 
@@ -173,7 +173,7 @@ Expected: no warning `RUNNER_MEMORY_LOW`, and both packs in the list.
 umask 077
 mkdir -p ../quick-start
 raw=https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/$tag/artifacts
-profile=$(curl -fsSL "$raw/artifacts.json" | jq '.artifacts[] | select(.id | contains("/profiles/")) | {id, digest}')
+profile=$(curl -fsSL "$raw/artifacts.json" | jq '.artifacts[] | select(.id | contains("/profiles/inspire-seamless-use-roads-proposal/")) | {id, digest}')
 for data in auria/1/auria-roads.gml borea/1/borea-roads.gpkg; do
   name=${data%%/*}
   jq -n --argjson profile "$profile" --arg id "https://example.org/rehearsal/$name" \
@@ -217,7 +217,68 @@ done
 
 Expected: six times `1` for Auria. For Borea `0.8` for `code-documentation` and `1` for the five others. With the profile that is FIT for Auria and NOT_FIT for Borea.
 
-**5. Remove** the pack, and check that the other one is still there:
+**5. Order both countries together,** from release 0.2 on, as an upgrade of a stack that has 0.1.0. First do steps 1 to 4 with `tag=v0.1.0`, if the stack does not have that release yet, and keep the reports. Then set the tag of the rehearsal and install it over the old version:
+
+```sh
+tag=v0.2.0-rc.1
+off-deploy pack install "off-checks-interoperability@${tag#v}"
+off-deploy pack list
+```
+
+Expected: the list has `off-checks-interoperability` once, with the new version.
+
+Order all four combinations with the ready-made orders. They carry the tag of the release that is being prepared, which does not exist yet, so `sed` puts the tag of the rehearsal in its place. The tokens are valid for 15 minutes; repeat step 6 of the quick start first, which also writes `ova.token`.
+
+```sh
+raw=https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/$tag/artifacts
+ofe() { curl -K ../quick-start/curl.conf -H @../quick-start/ofe.token "$@"; }
+decide() {
+  cut -d. -f2 "../quick-start/$1.jws" | tr '_-' '/+' | base64 -di 2>/dev/null |
+    jq --arg purpose "https://open-fitness-framework.org/purposes/$2" \
+      '{subject: .credentialSubject.offReport.subject, purpose: $purpose, trust: "open"}' |
+    curl -K ../quick-start/curl.conf -H @../quick-start/ova.token -H 'Content-Type: application/json' \
+      -d @- https://ova.localhost/v1/evaluations:build | grep -Eo '"result":"[A-Z_]+"' | head -n 1
+}
+for name in auria-1-borea-1 auria-2-borea-1 auria-1-borea-2 auria-2-borea-2; do
+  job=../quick-start/$name.job
+  curl -fsSL "$raw/examples/roads/orders/$name.json" |
+    sed "s#/off-checks-interoperability/v[^/]*/#/off-checks-interoperability/$tag/#" > "../quick-start/job-$name.json"
+  ofe -H 'Content-Type: application/json' -d "@../quick-start/job-$name.json" -o "$job" https://ofe.localhost/v1/jobs
+  url=$(sed -n 's/.*"self":"\([^"]*\)".*/\1/p' "$job")
+  for try in $(seq 60); do
+    ofe -o "$job" "$url"
+    grep -Eq '"status":"(published|failed|cancelled)"' "$job" && break
+    sleep 2
+  done
+  ofe -o "../quick-start/$name.jws" "$url/report"
+  echo "$name"
+  cut -d. -f2 "../quick-start/$name.jws" | tr '_-' '/+' | base64 -di 2>/dev/null |
+    jq -r '[.credentialSubject.offReport.assertions[].value.value] | join("  ")'
+  echo "roads $(decide "$name" cross-border-use-of-roads)"
+  echo "map   $(decide "$name" cross-border-overview-map-of-roads)"
+done
+```
+
+Expected, as in AC-6 of [PROJ-14](../features/PROJ-14-cross-border-profiles/spec.md):
+
+| Order | Values | Roads | Overview map |
+|---|---|---|---|
+| `auria-1-borea-1` | 1, 1, 0.9, 0.9 | NOT_FIT | FIT |
+| `auria-2-borea-1` | 1, 1, 1, 0.9 | NOT_FIT | FIT |
+| `auria-1-borea-2` | 1, 1, 0.9, 1 | NOT_FIT | FIT |
+| `auria-2-borea-2` | 1, 1, 1, 1 | FIT | FIT |
+
+Last, the reports that 0.1.0 made before the upgrade can still be evaluated:
+
+```sh
+for name in auria borea; do
+  echo "$name $(decide "$name" seamless-use-of-roads)"
+done
+```
+
+Expected: FIT for Auria and NOT_FIT for Borea.
+
+**6. Remove** the pack, and check that the other one is still there:
 
 ```sh
 off-deploy pack remove off-checks-interoperability --yes
@@ -235,6 +296,7 @@ What was published to the catalogue of the stack stays there.
 - [x] Tag ruleset "Release tags" for `refs/tags/v*`: "Restrict updates" and "Restrict deletions", no bypass (PROJ-10)
 - [x] GitHub Actions may create pull requests, for the next snapshot version (PROJ-10)
 - [ ] Rehearsal `v0.1.0-rc.1`, tried on a stack (section 10), then release 0.1.0 (PROJ-10)
+- [ ] Rehearsal `v0.2.0-rc.1`, tried on a stack that has 0.1.0, with both countries together (section 10, step 5 of "Try a rehearsal version"), then release 0.2.0 (PROJ-14)
 - [ ] Private vulnerability reporting switched on (before release 0.1)
 - [x] Shared road classes chosen (INSPIRE `FunctionalRoadClassValue`) and the terms of the code list clarified: CC BY 4.0, as in `NOTICE` of `off-checks-inspire-tn` (before PROJ-13)
 
