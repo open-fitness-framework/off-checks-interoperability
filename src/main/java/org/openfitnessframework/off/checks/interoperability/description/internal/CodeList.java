@@ -1,6 +1,8 @@
 package org.openfitnessframework.off.checks.interoperability.description.internal;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -57,6 +59,25 @@ public record CodeList(List<Code> codes, Optional<String> vocabulary) {
             ? value.startsWith(base()) && value.length() > base().length()
             : codes.stream().anyMatch(c -> c.value().equals(value));
     return known ? Optional.of(value) : Optional.empty();
+  }
+
+  /**
+   * Every way in which a description may name a listed code: the code itself, and with an address
+   * of the vocabulary also its other form, with or without that address.
+   *
+   * @return the listed code by each of its forms
+   */
+  public Map<String, String> spellings() {
+    Map<String, String> all = new LinkedHashMap<>();
+    codes.forEach(code -> all.put(code.value(), code.value()));
+    if (vocabulary.isPresent()) {
+      for (Code code : codes) {
+        String value = code.value();
+        String other = value.startsWith(base()) ? value.substring(base().length()) : base() + value;
+        all.putIfAbsent(other, value);
+      }
+    }
+    return all;
   }
 
   /**

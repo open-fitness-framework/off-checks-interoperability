@@ -53,6 +53,23 @@
       ]
     },
     {
+      "id": "https://open-fitness-framework.org/ofe/checks/comparable-crossing-classes",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/comparable-crossing-classes/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "f1e4314d4e3d110b5496db9601c506d8172978ae9c0a69b7b1e6a14751e1777c"
+            }
+          },
+          "path": "definitions/comparable-crossing-classes-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
       "id": "https://open-fitness-framework.org/ofe/checks/connected-crossings",
       "version": "${project.version}",
       "definitions": [

@@ -8,19 +8,21 @@ import java.util.Map;
 import org.openfitnessframework.off.core.canon.Digests;
 import org.openfitnessframework.off.core.json.JsonNumber;
 import org.openfitnessframework.off.core.json.JsonObject;
+import org.openfitnessframework.off.core.json.JsonString;
 import org.openfitnessframework.off.core.model.ArtifactRef;
 import org.openfitnessframework.off.engine.spi.CheckResult;
 
-/** Runs the check in a process of its own and prints how long that took. */
+/** Runs a check of crossings in a process of its own and prints how long that took. */
 final class CrossingsSizeRun {
 
   private CrossingsSizeRun() {}
 
   public static void main(String[] args) throws Exception {
     byte[] list = Files.readAllBytes(Path.of(args[1]));
-    byte[] model = Crossings.MODEL.getBytes(UTF_8);
+    byte[] model = Crossings.CLASS_MODEL.getBytes(UTF_8);
     ArtifactRef listRef = new ArtifactRef(Crossings.LIST_ID, Digests.sha256(list));
     ArtifactRef modelRef = new ArtifactRef(Crossings.MODEL_ID, Digests.sha256(model));
+    boolean comparesClasses = args[3].equals("comparable-crossing-classes");
     JsonObject parameters =
         new JsonObject(
             Map.of(
@@ -28,8 +30,8 @@ final class CrossingsSizeRun {
                 listRef.toJson(),
                 "links",
                 modelRef.toJson(),
-                "toleranceMetres",
-                new JsonNumber("5"),
+                comparesClasses ? "codeList" : "toleranceMetres",
+                comparesClasses ? new JsonString(Crossings.CODE_LIST) : new JsonNumber("5"),
                 "searchRadiusMetres",
                 new JsonNumber("50")));
     long start = System.nanoTime();

@@ -19,7 +19,7 @@ import org.openfitnessframework.off.checks.interoperability.dataset.internal.Dat
 /**
  * Two networks with 100,000 links of 20 positions each, one as GML in degrees and one as GeoPackage
  * in UTM, and 1,000 crossings (PROJ-12 AC-19). Each network is one chain of links that comes to a
- * crossing 100 links later.
+ * crossing 100 links later. Each link has a class on itself (PROJ-13 AC-14).
  */
 class CrossingsSizeTest {
 
@@ -55,8 +55,8 @@ class CrossingsSizeTest {
 
   private Path folder(String name, String file, String source) throws Exception {
     Path folder = Files.createDirectories(root.resolve("data").resolve(name));
-    Data.write(folder.resolve("m.json"), Crossings.MODEL);
-    String entry = Crossings.entry(file, source);
+    Data.write(folder.resolve("m.json"), Crossings.CLASS_MODEL);
+    String entry = Crossings.classEntry(file, source);
     Data.description(folder, file.endsWith("gml") ? entry : entry.replace("t:", ""));
     return folder;
   }
@@ -75,7 +75,9 @@ class CrossingsSizeTest {
           out.write(String.format(Locale.ROOT, "%.8f %.8f ", latitude, longitude + j * 0.0002));
         }
         out.write("</gml:posList></gml:LineString></t:g><t:a xlink:href='#node-" + i + "'/>");
-        out.write("<t:b xlink:href='#node-" + (i + 1) + "'/></t:T></c:member>\n");
+        out.write("<t:b xlink:href='#node-" + (i + 1) + "'/><t:c>");
+        out.write(
+            (i % 2 == 0 ? "1" : "http://example.org/codes/low") + "</t:c></t:T></c:member>\n");
       }
       out.write("</c:C>");
     }
@@ -85,12 +87,12 @@ class CrossingsSizeTest {
     Path file = folder("two", "b.gpkg", "T").resolve("b.gpkg");
     Data.geoPackage(
         file,
-        "CREATE TABLE T (fid INTEGER PRIMARY KEY, a INTEGER, b INTEGER, g BLOB)",
+        "CREATE TABLE T (fid INTEGER PRIMARY KEY, a INTEGER, b INTEGER, c TEXT, g BLOB)",
         Data.listed("T"),
         "INSERT INTO gpkg_geometry_columns VALUES ('T', 'g', 7)");
     try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file);
         PreparedStatement insert =
-            connection.prepareStatement("INSERT INTO T VALUES (NULL, ?, ?, ?)")) {
+            connection.prepareStatement("INSERT INTO T VALUES (NULL, ?, ?, ?, ?)")) {
       connection.setAutoCommit(false);
       double[] line = new double[2 * POSITIONS];
       for (int i = 0; i < LINKS; i++) {
@@ -106,7 +108,9 @@ class CrossingsSizeTest {
         insert.setInt(1, i);
         insert.setInt(2, i + 1);
         String literal = Data.geometry(7, Data.line(line));
-        insert.setBytes(3, HexFormat.of().parseHex(literal, 2, literal.length() - 1));
+        // the class at every tenth crossing has no shared meaning
+        insert.setString(3, isLast && crossing % 10 == 0 ? "99" : "1");
+        insert.setBytes(4, HexFormat.of().parseHex(literal, 2, literal.length() - 1));
         insert.addBatch();
         if (i % 10_000 == 9_999) {
           insert.executeBatch();
@@ -139,9 +143,14 @@ class CrossingsSizeTest {
     gml();
     geoPackage();
     Path list = list();
+    measure("connected-crossings", "PROJ-12 AC-19", list);
+    measure("comparable-crossing-classes", "PROJ-13 AC-14", list);
+  }
+
+  private void measure(String check, String criterion, Path list) throws Exception {
     long[] times = new long[RUNS];
     for (int run = 0; run < RUNS; run++) {
-      Path output = Files.createDirectory(root.resolve("run" + run));
+      Path output = Files.createDirectory(root.resolve(check + run));
       Path log = output.resolve("log.txt");
       Process process =
           new ProcessBuilder(
@@ -152,7 +161,8 @@ class CrossingsSizeTest {
                   CrossingsSizeRun.class.getName(),
                   root.resolve("data").toString(),
                   list.toString(),
-                  output.toString())
+                  output.toString(),
+                  check)
               .redirectErrorStream(true)
               .redirectOutput(log.toFile())
               .start();
@@ -167,7 +177,7 @@ class CrossingsSizeTest {
               .findFirst()
               .orElseThrow();
     }
-    System.out.println("PROJ-12 AC-19: " + Arrays.toString(times) + " ms with 256 MiB of heap");
+    System.out.println(criterion + ": " + Arrays.toString(times) + " ms with 256 MiB of heap");
     Arrays.sort(times);
     assertThat(times[RUNS / 2]).isLessThanOrEqualTo(SECONDS * 1000L);
   }

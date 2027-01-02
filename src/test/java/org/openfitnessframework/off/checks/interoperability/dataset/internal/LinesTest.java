@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Part;
@@ -20,7 +22,10 @@ class LinesTest {
       """;
   private static final LineRequest REQUEST =
       new LineRequest(
-          "https://example.org/m", List.of("line"), List.of(List.of("from"), List.of("to")));
+          "https://example.org/m",
+          List.of("line"),
+          List.of(List.of("from"), List.of("to")),
+          Optional.of(List.of("code")));
 
   @TempDir Path dir;
 
@@ -35,7 +40,7 @@ class LinesTest {
           .getFirst()
           .lines(
               REQUEST,
-              (type, object, geometries, names) ->
+              (type, object, geometries, names, codes) ->
                   result.add(
                       type
                           + " "
@@ -43,7 +48,10 @@ class LinesTest {
                           + " "
                           + geometries.stream().filter(g -> g.ends().isPresent()).count()
                           + " "
-                          + names));
+                          + names
+                          + codes.stream()
+                              .map(c -> " " + c.code() + ">" + c.target().orElse(""))
+                              .collect(Collectors.joining())));
     }
     return result;
   }
@@ -99,5 +107,47 @@ class LinesTest {
         "<t:L gml:id='l2'><t:end xlink:href='https://example.org/?id=n3'/></t:L>",
         "<t:E gml:id='e1'><t:of xlink:href='#l1'/><t:start xlink:href='x.gml#n1'/><t:g/></t:E>");
     assertThat(lines()).containsExactly("0 l1 0 [n1, n2]", "0 l2 0 [n3]");
+  }
+
+  /** PROJ-13 AC-5, EC-2: also if the description does not say that the values are codes. */
+  @Test
+  void codesComeWithWhatTheDescriptionMapsThemTo() throws Exception {
+    String codes = ", \"codes\": { \"1\": \"one\", \"2\": \"\" }";
+    for (String kind : List.of(", \"enum\": [\"one\", \"3\"]", "")) {
+      Data.model(dir, MODEL + ", \"code\": { \"type\": \"string\"" + kind + " }");
+      String used = kind.isEmpty() ? "" : codes;
+      Data.description(
+          dir,
+          Data.type("a.gml", "t:L", properties("\"code\": { \"from\": \"t:c\"" + used + " }")));
+      Data.gml(
+          dir.resolve("a.gml"),
+          "<t:L gml:id='a'><t:c> 1 </t:c></t:L>",
+          "<t:L gml:id='b'><t:c>2</t:c></t:L>",
+          "<t:L gml:id='c'><t:c>3</t:c><t:c>1</t:c><t:c>3</t:c></t:L>",
+          "<t:L gml:id='d'><t:c/></t:L>");
+      String one = kind.isEmpty() ? "" : "one";
+      assertThat(lines())
+          .containsExactly("0 a 0 [] 1>" + one, "0 b 0 [] 2>", "0 c 0 [] 3> 1>" + one, "0 d 0 []");
+
+      // on linked objects: different ones are none
+      Data.description(
+          dir,
+          Data.type(
+              "a.gml",
+              "t:L",
+              properties(
+                  "\"code\": { \"from\": \"t:c\", \"linked\": { \"file\": \"a.gml\","
+                      + " \"source\": \"t:E\", \"via\": \"t:of\" }"
+                      + used
+                      + " }")));
+      Data.gml(
+          dir.resolve("a.gml"),
+          "<t:L gml:id='a'/>",
+          "<t:L gml:id='b'/>",
+          "<t:L gml:id='c'/>",
+          "<t:E><t:of xlink:href='#a'/><t:of xlink:href='#b'/><t:c>1</t:c></t:E>",
+          "<t:E><t:of xlink:href='#b'/><t:c>3</t:c></t:E>");
+      assertThat(lines()).containsExactly("0 a 0 [] 1>" + one, "0 b 0 []", "0 c 0 []");
+    }
   }
 }

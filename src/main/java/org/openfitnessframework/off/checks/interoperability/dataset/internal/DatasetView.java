@@ -3,11 +3,9 @@ package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.function.BiPredicate;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Dataset;
-import org.openfitnessframework.off.checks.interoperability.description.internal.Element;
-import org.openfitnessframework.off.checks.interoperability.description.internal.ObjectType;
 
 /**
  * One dataset as the checks see it, whatever its format.
@@ -79,10 +77,10 @@ public record DatasetView(
   }
 
   /**
-   * Goes through all objects that a model describes as lines, with their ends in ETRS89 and the
-   * names of what they connect. An object type that the description names with two prefixes is
-   * handed over once. The dataset must come from {@link DataReader#readWithPositions}. The order is
-   * the same in every run.
+   * Goes through all objects that a model describes as lines, with their ends in ETRS89, the names
+   * of what they connect and, if the request asks for it, their code. An object type that the
+   * description names with two prefixes is handed over once. The dataset must come from {@link
+   * DataReader#readWithPositions}. The order is the same in every run.
    *
    * @param request the model and its properties
    * @param visitor receives every object once
@@ -91,10 +89,7 @@ public record DatasetView(
    */
   public void lines(LineRequest request, LineVisitor visitor)
       throws IOException, InterruptedException {
-    again(
-        Positions.CONVERTED,
-        (type, element) -> request.references().contains(element.path()),
-        reading -> reading.lines(request, visitor));
+    again(Positions.CONVERTED, Optional.of(request), reading -> reading.lines(request, visitor));
   }
 
   /** What is done with the data when it is read again. */
@@ -103,14 +98,14 @@ public record DatasetView(
   }
 
   private void again(Positions positions, Step step) throws IOException, InterruptedException {
-    again(positions, (type, element) -> false, step);
+    again(positions, Optional.empty(), step);
   }
 
-  private void again(Positions positions, BiPredicate<ObjectType, Element> references, Step step)
+  private void again(Positions positions, Optional<LineRequest> lines, Step step)
       throws IOException, InterruptedException {
     DataErrors errors = new DataErrors();
     try (Reading reading =
-        new Reading(snapshot, description, errors, (t, e) -> false, positions, references)) {
+        new Reading(snapshot, description, errors, (t, e) -> false, positions, lines)) {
       reading.bind();
       step.run(reading);
     }

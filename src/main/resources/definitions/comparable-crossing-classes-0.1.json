@@ -1,0 +1,124 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://open-fitness-framework.org/defs/comparable-crossing-classes/0.1",
+  "version": "0.1",
+  "kind": "measurement",
+  "name": "Share of agreed crossings at which the classes of both networks are comparable",
+  "assessedProperty": "https://open-fitness-framework.org/properties/comparable-crossing-classes",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "crossings",
+      "links",
+      "searchRadiusMetres",
+      "codeList"
+    ],
+    "properties": {
+      "crossings": {
+        "description": "The list of agreed crossings as a pinned file: its id and its SHA-256.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "description": "The address of the file.",
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "algorithm",
+              "value"
+            ],
+            "properties": {
+              "algorithm": {
+                "const": "sha-256"
+              },
+              "value": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "links": {
+        "description": "The model whose objects are the links of a network, as a pinned file: its $id and its SHA-256.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "description": "The address of the file.",
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "algorithm",
+              "value"
+            ],
+            "properties": {
+              "algorithm": {
+                "const": "sha-256"
+              },
+              "value": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "searchRadiusMetres": {
+        "description": "How far from a crossing the ends that belong to it may be, in metres.",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "codeList": {
+        "description": "The address of a code list. The property to compare is the one whose x-ogc-codelistUri in the model of the links is this address; http and https count as the same.",
+        "type": "string",
+        "format": "uri",
+        "minLength": 1
+      }
+    }
+  },
+  "interpretation": "At how many agreed crossings one can tell from the data of both sides what kind of link goes on at the other side. It compares the classes of the two links that meet there, or should meet: whether both have a meaning that both sides share. INPUT: a folder with datasets, each in a folder of its own with its description, the file dataset-description.json in the format https://open-fitness-framework.org/formats/dataset-description/0.1. Read are the descriptions, the model files and the data files that they name: GeoPackage and GML 3.2, recognised by their content. No address is opened. PARAMETERS: crossings names the list of crossings and links the model of the links, each by its id and SHA-256; the engine hands them over as pinned files. searchRadiusMetres is a whole number. codeList is the address of a code list, which is never opened. There is no tolerance: how far apart the two ends are does not matter here. LIST: a GeoJSON file in the format https://open-fitness-framework.org/formats/crossings/0.1 with 1 to 1,000 points, longitude before latitude, and at most 1 MiB. Its positions are in WGS 84 and are compared with the data in ETRS89 as if both were the same, because a crossing only says where to look. LINKS: the objects of every object type whose model in the description has the $id of the named model. All such object types of a dataset are one network. Which property is what follows from the roles in the named model alone: the line is the one property with the role primary-geometry; the nodes are in the two properties with the role reference and the same x-ogc-collectionId. Only properties at the top of the model count, here and for the class. CLASS: the value of the property whose x-ogc-codelistUri in the named model is codeList, where http and https count as the same. Where it is in the data, also on linked objects, follows from the description. A value that stands for nothing (x-ogc-nullValues) is no value, and neither are several different values of one link. CONNECTED LINKS: two links of a dataset are connected if they name the same node. In GML the name is the text after the last # of a reference; without one it is the parameter ID of a web address, otherwise the whole text. In a GeoPackage it is the value, a whole number without decimals. The nodes may be in another file or missing. A link without one of its nodes is connected only through the other. MAIN NETWORK: the connected part of a network with the most links; of several with the same number, the one with the first link in the order of the data. ENDS: the first and the last position of the line, as in https://open-fitness-framework.org/defs/common-reference-system/0.1 converted to ETRS89. A line of several parts has ends if they follow each other. An end belongs to the nearest crossing if it is at most searchRadiusMetres away from it; of several crossings at the same distance, to the first of the list. If both ends of a link belong to the same crossing, only the one nearer to the crossing counts. DISTANCE: the straight line between two positions on the ellipsoid GRS 1980, without height. It is compared in whole millimetres. COMPARED LINKS: at each crossing one link of each network, those of the nearest two ends that belong to the crossing and are both on the main network of their side. If there is no such pair, each network has the end that is nearest to the crossing, on its main network if it has one there, otherwise any. SHARED MEANING: a class has a shared meaning if its code is one that the named model lists for the property, written exactly as there, or if the description of its dataset maps the code to one that the named model lists, written with or without the address codeList before it. If both apply, the mapping counts. The named model decides, not the copy next to the data: a code that only the copy lists has no shared meaning. WHAT IS MET: a crossing is comparable if the classes of both links have a shared meaning. They need not be the same. VALUE: comparableCrossings divided by crossings, the number of all crossings of the list, cut off after 12 decimal places and written without trailing zeros. equalClassCrossings is the number of comparable crossings at which both classes have the same meaning; it does not change the value. EVIDENCE: one JSON file with the definition, the parameters, the counts (total, met, notAssessable), the gaps and the hints. A crossing that is not comparable is one gap for each side that is a cause, so it can be two gaps. The counts of the evidence therefore count gaps: met is the number of comparable crossings, total is met plus all gaps, and total can be larger than the number of crossings. The value and the details count crossings, each once. Each gap has the id and the position of the crossing from the list, and one side. ROAD_MISSING: the network has no end that belongs to the crossing; the side is its folder. CLASS_MISSING: the link has no value, or several different ones. CLASS_NOT_EXPLAINED: the class has no shared meaning; codeInUse is the code of the data. For both, the side is the link, named by folder, file, object type and technical address, a row number or gml:id (or line and column without one). A code has at most 50 characters: a longer one is cut at its end, an address (http:, https: or urn:) at its beginning, with … at the cut. Hints change no result: CLASS_DIFFERS for a comparable crossing whose classes have different meanings, with both links in the order of their folders, each with sharedCode, the code of the named model, cut in the same way; SEPARATE_PARTS with the number of parts of a network that are not connected with its main network; LINE_WITHOUT_ENDS with the number of links whose ends cannot be used, because the line is missing, is on another object, has parts that do not follow each other, or is outside the area of ETRS89, and the first of them; FILE_NOT_DESCRIBED, OBJECT_TYPE_NOT_DESCRIBED, PATH_NEVER_FOUND and LINK_AMBIGUOUS say what a description leaves out, or that linked objects have different values for the same object. Both networks are treated alike. No coordinate and no other value from the data appears. The check configuration may set maxGroups and maxOccurrencesPerGroup, whole numbers from 1 to 10,000, 100 by default; they change what is listed, never the counts. NOT SAID: whether a class is right, and which side is right if they differ. A class is a rank within its own network, so equal classes do not mean equal links, and different ones are no mistake; the check does not judge differences. Also not said: whether both links meet, which https://open-fitness-framework.org/defs/connected-crossings/0.1 measures; whether there are crossings that are not on the list; and which share is enough.",
+  "indeterminateCases": [
+    "CROSSINGS_UNUSABLE: the list is missing, larger than 1 MiB, has no or more than 1,000 crossings, breaks the format, or has another id than the parameter says: inconclusive, no value. The evidence says what is wrong and where.",
+    "MODEL_UNUSABLE: the model of the links is missing, is no valid model, has another $id than the parameter says, does not have the properties that links need, has no property or several with the address codeList, or lists no codes for it: inconclusive, no value. The evidence says which.",
+    "DESCRIPTION_INVALID: a description or a model is missing or not valid, or names something that the data does not have: inconclusive, no value. The evidence lists the errors.",
+    "DATASET_UNREADABLE: a data file cannot be read, has another format, a damaged position or exceeds a limit: inconclusive, no value. The evidence lists the errors.",
+    "TWO_NETWORKS_NEEDED: not exactly two datasets have an object type with the model of the links: inapplicable, no value; all details are \"0\". The hint NETWORKS_FOUND has their number.",
+    "REFERENCE_SYSTEM_NOT_SUPPORTED: links are in a reference system other than ETRS89 in degrees (EPSG 4258) or ETRS89 / UTM zone 31 to 33 (EPSG 25831 to 25833, 3043 to 3045), or in one that is not stated or not recognised: inconclusive, no value. The evidence names each system with the object type and the number of links.",
+    "PARAMETERS_INVALID: the parameters do not have the form of the parameter schema: error, no value, no evidence.",
+    "CHECK_CONFIGURATION_INVALID: the check configuration has another member or a limit that is not a whole number from 1 to 10,000: error, no value, no evidence."
+  ],
+  "valueType": "decimal",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0",
+    "maximum": "1"
+  },
+  "requiredDetails": {
+    "comparableCrossings": "Number of crossings at which the classes of both links have a shared meaning (the numerator), as an integer string.",
+    "crossings": "Number of crossings of the list (the denominator), as an integer string.",
+    "equalClassCrossings": "Number of comparable crossings at which both classes have the same meaning, as an integer string."
+  }
+}

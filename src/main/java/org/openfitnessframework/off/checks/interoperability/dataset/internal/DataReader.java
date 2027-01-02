@@ -3,6 +3,7 @@ package org.openfitnessframework.off.checks.interoperability.dataset.internal;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiPredicate;
 import org.openfitnessframework.off.checks.interoperability.description.internal.Dataset;
 import org.openfitnessframework.off.checks.interoperability.description.internal.DescriptionReader;
@@ -85,8 +86,7 @@ public final class DataReader {
     List<DatasetView> views = new ArrayList<>();
     for (Dataset dataset : datasets) {
       try (Reading reading =
-          new Reading(
-              context.snapshot(), dataset, errors, wanted, positions, (type, element) -> false)) {
+          new Reading(context.snapshot(), dataset, errors, wanted, positions, Optional.empty())) {
         reading.bind();
         reading.link();
         reading.count();
