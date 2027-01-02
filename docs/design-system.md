@@ -20,8 +20,10 @@
   | Profile | Id ends with |
   |---|---|
   | INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal) | `inspire-seamless-use-roads-proposal/0.1` |
-  | Seamless Use – Cross-Border Roads (proposal) | `seamless-use-cross-border-roads-proposal/0.1` |
-  | Cross-Border Overview Map (proposal) | `cross-border-overview-map-proposal/0.1` |
+  | INSPIRE Seamless Use – Cross-Border Roads (proposal), example Auria–Borea | `seamless-use-cross-border-roads-proposal/auria-borea/0.1` |
+  | Cross-Border Overview Map of Roads (proposal), example Auria–Borea | `cross-border-overview-map-proposal/auria-borea/0.1` |
+
+  A cross-border profile names its list of crossings, so every border needs its own: the part before the version says which one.
 
 - The names must not clash with definitions of other OFF repositories; `attribute-completeness` of the OFE, for example, is something else.
 
