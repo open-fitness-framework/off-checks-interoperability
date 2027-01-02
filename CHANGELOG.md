@@ -13,6 +13,7 @@ All notable changes to off-checks-interoperability. The format follows [Keep a C
 ### Added
 - Two checks for two or more datasets in one version, each with its definition: `common-reference-system` measures which geometries can be brought together in ETRS89, and names positions outside the area and exchanged axes; `combined-identifier-uniqueness` measures which identifiers stay unambiguous across the datasets.
 - The check `connected-crossings` for two road networks: at how many agreed crossings the roads of both really meet. It names each crossing where they do not, the roads on both sides and how far their ends are apart.
+- The check `comparable-crossing-classes`: at how many agreed crossings the road classes of both sides have a shared meaning, so that one can tell what kind of road goes on. It names each code that nobody abroad can understand and the crossing where that matters. Different classes are only a hint.
 - A GeoJSON format for lists of agreed crossings, with its JSON Schema, and the list of the ten crossings of Auria and Borea.
 
 ## [0.1.0] - 2027-01-02

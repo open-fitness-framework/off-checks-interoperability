@@ -15,6 +15,9 @@ Evidence leaves the operator's system with the report, while the data may be con
 - It stands in the evidence as `codeInUse`, never in a sentence, a limitation, the details of a result or a log.
 - **Not from the data, and therefore allowed** (added with [PROJ-12](../../features/PROJ-12-connected-crossings/spec.md)): the id and the position of a crossing from the pinned list, which is public. They are passed as a `ListedPoint`, which only takes an id in the form of the format `crossings/0.1`. Titles of crossings are free text and stay out. A coordinate of the data stays out as before.
 
+- **Also not from the data** (added with [PROJ-13](../../features/PROJ-13-comparable-classes/design.md)): a code that the pinned model lists, as the `sharedCode` of a side. It is a `ShownCode` too and is cut in the same way.
+- Whether an element is of the kind `code` is said by the pinned model if a check has one for it, otherwise by the description.
+
 ## Alternatives considered
 - **Name only the place of the code:** no exception needed, but people would have to look into the data to know what to explain.
 - **Pass the code as a name:** simpler, but then nothing would stop a check from passing any other value, with up to 256 characters.
@@ -29,4 +32,4 @@ Evidence leaves the operator's system with the report, while the data may be con
 - The codes in the view of `dataset` ([PROJ-5](PROJ-5-data-only-through-one-view.md)) may now be written into evidence, in this way only.
 
 ## Check
-`git grep -n "ShownCode.of" -- src/main/java` finds only calls that pass a code of `ValueView.codes()` with the element of the same view. `git grep -n "new ListedPoint" -- src/main/java` finds only `CrossingList`. `CommandLineIT` and `DocumentationCommandLineIT` put a marker into every cell and look for it in evidence, report and log; only the marker of a code column may appear, and only in the evidence. Each new check repeats this with its own data.
+`git grep -n "ShownCode.of" -- src/main/java` finds only calls that pass a code of `ValueView.codes()` with the element of the same view, and in `SharedCodes` a `LineCode` or a listed code with the property of the pinned model. `git grep -n "new ListedPoint" -- src/main/java` finds only `CrossingList`. `CommandLineIT` and `DocumentationCommandLineIT` put a marker into every cell and look for it in evidence, report and log; only the marker of a code column may appear, and only in the evidence. Each new check repeats this with its own data.

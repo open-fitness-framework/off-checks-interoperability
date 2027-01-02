@@ -21,7 +21,7 @@ The requirements are those of the [roads profile](../../profiles/inspire-seamles
 
 ## The stories behind the gaps
 
-**Borea, class `99`.** Some years ago, Borea handed 24 sections of former main roads over to its regions. In the national road database they got the class `99`, so that nobody would plan works on them by mistake. In Borea everybody knows this. The description of version 1 does not say it, and abroad `99` could mean anything: a closed road, a motorway, or "unknown". One of these roads crosses the border at crossing 7. Version 2 has the same data, byte for byte. Its description says in one more line that `99` stands for `secondClass`.
+**Borea, class `99`.** Some years ago, Borea handed 24 sections of former main roads over to its regions. In the national road database they got the class `99`, so that nobody would plan works on them by mistake. In Borea everybody knows this. The description of version 1 does not say it, and abroad `99` could mean anything: a closed road, a motorway, or "unknown". One of these roads crosses the border at crossing 7, so the check `comparable-crossing-classes` gives 9 of 10 there. Version 2 has the same data, byte for byte. Its description says in one more line that `99` stands for `secondClass`.
 
 **Auria and Borea, crossing 4.** In version 1, the road of Auria ends 15 m before the point that both countries agreed on; the two road ends are 15 m apart. Each dataset is in good order by itself, so this only shows when both are used together. The check `connected-crossings` measures it, with the [list of the ten agreed crossings](../../crossings/auria-borea-0.1.json): 9 of 10 are connected. In version 2 both roads meet, and it is 10 of 10.
 

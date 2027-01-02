@@ -19,7 +19,8 @@ Several checks look at agreed crossings: whether both roads meet, and whether th
 
 ## Consequences
 - A change of these rules changes what every check of crossings measures, so it needs new versions of all their definitions.
-- A check that needs more of a link than its ends and nodes, such as its class, extends `LineRequest` and the end that `Network` keeps.
+- A check that needs more of a link than its ends and nodes extends `LineRequest` and the end that `Network` keeps, as PROJ-13 did for the class.
+- The steps before the comparison, and the answers to what cannot be used, are in `CrossingCheck`. A further check extends it.
 
 ## Check
-`git grep -lE "CrossingList\.read|new CrossingSearch|Network\.read" -- src/main/java` finds only files in `crossing/`. `git grep -ln "formats/crossings" -- src/main/java` finds only `CrossingList.java`. `ConnectedCrossingsCheckTest` and `ExampleCrossingsTest` compare the results of both orders of folders.
+`git grep -lE "CrossingList\.read|new CrossingSearch|Network\.read" -- src/main/java` finds only files in `crossing/`. `git grep -ln "formats/crossings" -- src/main/java` finds only `CrossingList.java`. `ConnectedCrossingsCheckTest`, `ComparableCrossingClassesCheckTest` and `ExampleCrossingsTest` compare the results of both orders of folders.
