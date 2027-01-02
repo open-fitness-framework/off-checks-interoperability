@@ -1,10 +1,40 @@
 {
   "documents": [
     {
+      "id": "https://open-fitness-framework.org/crossings/auria-borea/0.1",
+      "version": "0.1",
+      "sha256": "f39f45ae9e925495a05bfd6b3ad92b23bf1022d2dd1e07ad77f3e9801a52dd67",
+      "recordedBy": "0.2.0"
+    },
+    {
       "id": "https://open-fitness-framework.org/defs/code-documentation/0.1",
       "version": "0.1",
       "sha256": "317c92d5ee530e2a8c7ba6cd2597bda8f159286be14f185d5341d50463d4a350",
       "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/combined-identifier-uniqueness/0.1",
+      "version": "0.1",
+      "sha256": "533eb6a635bf79fa3c6748409f1c410deb2aa8748d10f2c7ab28b7858dc5d763",
+      "recordedBy": "0.2.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/common-reference-system/0.1",
+      "version": "0.1",
+      "sha256": "71bfb9bb230f1bd70bff59da37fe2b257dbbb2844c0c5d15edc8cd3c561a97ae",
+      "recordedBy": "0.2.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/comparable-crossing-classes/0.1",
+      "version": "0.1",
+      "sha256": "f1e4314d4e3d110b5496db9601c506d8172978ae9c0a69b7b1e6a14751e1777c",
+      "recordedBy": "0.2.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/connected-crossings/0.1",
+      "version": "0.1",
+      "sha256": "8346f0efb603a6b65d6c233aa6272f615deb60a652719a8b0c3e461011ccb4bf",
+      "recordedBy": "0.2.0"
     },
     {
       "id": "https://open-fitness-framework.org/defs/element-documentation/0.1",
@@ -43,6 +73,12 @@
       "recordedBy": "0.1.0"
     },
     {
+      "id": "https://open-fitness-framework.org/formats/crossings/0.1/schema.json",
+      "version": "0.1",
+      "sha256": "1fd8772e1872f35e68baf7f2cd6df54210900ff54144bf96840b1c810c247d6d",
+      "recordedBy": "0.2.0"
+    },
+    {
       "id": "https://open-fitness-framework.org/formats/dataset-description/0.1/schema.json",
       "version": "0.1",
       "sha256": "d54a727bb79b752e68ec2fe52452cc4d44d027f85b3e23bc1ecfb6a6fc218498",
@@ -61,10 +97,22 @@
       "recordedBy": "0.1.0"
     },
     {
+      "id": "https://open-fitness-framework.org/profiles/cross-border-overview-map-proposal/auria-borea/0.1",
+      "version": "0.1",
+      "sha256": "c5545510d9154781886e0c23d5e40cf85a9991ba70a2cfdbe5d48791883d0f46",
+      "recordedBy": "0.2.0"
+    },
+    {
       "id": "https://open-fitness-framework.org/profiles/inspire-seamless-use-roads-proposal/0.1",
       "version": "0.1",
       "sha256": "56e901894f598e06828d5b211629a0e86db07c682cf233f43eeac26169121f21",
       "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/profiles/seamless-use-cross-border-roads-proposal/auria-borea/0.1",
+      "version": "0.1",
+      "sha256": "f6ac3f6503f6bf4a6473d4093e56eefafa84911a53ae3431251d29256ecebe97",
+      "recordedBy": "0.2.0"
     }
   ]
 }
