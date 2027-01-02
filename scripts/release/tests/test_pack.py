@@ -223,7 +223,7 @@ class PrepareTest(Case):
         self.assertNotIn("0.1.0", readme.replace("dataset-description/0.1", ""))
         self.assertIn("|---|---|---|\n| 0.1.1 | 0.4.0 | 0.4.0 |\n| 0.1.0 | 0.3.0 | 0.3.0 |\n\n", self.read("CHANGELOG.md"))
         documents = json.loads(self.read(pack.RECORD))["documents"]
-        self.assertEqual(len(documents), 10 + 1 + 1 + 2 + 2)
+        self.assertEqual(len(documents), 11 + 1 + 1 + 2 + 2)
         self.assertEqual({d["recordedBy"] for d in documents}, {"0.1.1"})
 
     def test_a_second_time_changes_nothing_more(self) -> None:
