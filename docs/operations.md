@@ -80,7 +80,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 | Java versions | minimum 21, CI tests on 21 and 25 |
 | Check pack beside others | the release follows the rules of `off-deploy` for check packs and contains no check of `off-checks-inspire-tn`, because the runner refuses to start with duplicates (PROJ-10) |
 | Release approval and sign-off | every release waits for the approval on the environment `release`; with it the maintainer approves the content of every profile |
-| Published documents never change | the preparation of a release records definitions, profiles, core models and the schema of the dataset description; the build fails if one of them changes under the same version (PROJ-10). A catalogue refuses other content under the same id and version |
+| Published documents never change | the preparation of a release records definitions, profiles, core models, lists of crossings and the schemas of the formats; the build fails if one of them changes under the same version (PROJ-10). A catalogue refuses other content under the same id and version |
 | Maven Central | signed JAR, sources, Javadoc, SBOM and POM, as Central requires |
 | Supply chain | reproducible JARs, build provenance attestations, `SHA256SUMS`; `off-deploy` accepts a release only if a workflow of this repository itself attests `SHA256SUMS`; an attestation by a reusable workflow of another repository does not count (PROJ-10). Dependabot for Maven and Actions (PROJ-2); review by the owner for pipelines, build and artifacts (`CODEOWNERS`) |
 | Licence | Apache 2.0, as in `LICENSE`. The POM names it, and the build puts `LICENSE` into the plug-in JAR as `META-INF/LICENSE` (both set up in `pom.xml`) |
@@ -100,7 +100,7 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 ## 10. Runbooks
 
 - **Release:** see "Release" below.
-- **Wrong release:** a version on Maven Central can never be taken back, and tags are never moved or deleted. Prepare and publish the next patch version. Say at the top of the wrong version's release notes on GitHub what is wrong and which version replaces it, and note it in `CHANGELOG.md`. Definitions, profiles, core models and the schema of a release stay as they are; a correction gets a new version of its own.
+- **Wrong release:** a version on Maven Central can never be taken back, and tags are never moved or deleted. Prepare and publish the next patch version. Say at the top of the wrong version's release notes on GitHub what is wrong and which version replaces it, and note it in `CHANGELOG.md`. Definitions, profiles, core models, lists of crossings and schemas of a release stay as they are; a correction gets a new version of its own.
 - **A published profile or definition is wrong:** never change it. Publish a new version, name the error in the changelog and the release notes, and withdraw the old profile in the catalogue if it misleads.
 - **Vulnerability in a library of the OFE** (for example sqlite-jdbc): the fix comes with a release of the OFE; raise the pin and the minimum version here.
 
@@ -116,7 +116,7 @@ The component and its rules: [`java-release/README.md` of factory-pipelines v0.5
 scripts/release/prepare 0.1.0 --date 2027-01-08
 ```
 
-It sets version, date, `CHANGELOG.md` and the versions in `README.md`, and records definitions, profiles, core models and the schema in `src/build/recorded-documents.json`. From then on the build fails if one of them changes under the same version. Commit as `chore(PROJ-10): prepare the release 0.1.0`, open a pull request, and have it merged when its checks and its dry run are green. The README then names the version a little before it exists, so go on soon.
+It sets version, date, `CHANGELOG.md` and the versions in `README.md`, and records definitions, profiles, core models, lists of crossings and schemas in `src/build/recorded-documents.json`. From then on the build fails if one of them changes under the same version. Commit as `chore(PROJ-10): prepare the release 0.1.0`, open a pull request, and have it merged when its checks and its dry run are green. The README then names the version a little before it exists, so go on soon.
 
 **2. Rehearse,** before the first release and after every larger change of the release setup. On the merged commit of `main`:
 

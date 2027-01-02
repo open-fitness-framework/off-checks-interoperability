@@ -33,7 +33,7 @@ flowchart TD
   reference["reference"] --> dataset
   completeness["completeness"] --> dataset
   documentation["documentation"] --> dataset
-  crossing["crossing (planned)"] --> dataset
+  crossing["crossing"] --> dataset
   dataset --> description["description"]
   identifier --> evidence["evidence"]
   completeness --> evidence
@@ -49,13 +49,13 @@ An arrow means "may depend on". A dependency that is not drawn is not allowed; c
 | Building block | Path below `src/main/java/…/checks/interoperability/` | Responsible for | Public part |
 |---|---|---|---|
 | description | `description/internal/` | finding, reading and checking dataset descriptions and model files, also models that parameters name as pinned files; the view of them; the result of a check when one is invalid | none outside the plug-in |
-| dataset | `dataset/internal/` | one view of object types, elements, values, codes and reference systems, whatever the format; which object a reference names, references that lead nowhere and, if a check asks, the objects without a value; if a check asks, the positions of geometries in ETRS89: whether each fits the common system, and the ends of lines; the result of a check when a dataset cannot be read | none outside the plug-in |
+| dataset | `dataset/internal/` | one view of object types, elements, values, codes and reference systems, whatever the format; which object a reference names, references that lead nowhere and, if a check asks, the objects without a value; if a check asks, the positions of geometries in ETRS89: whether each fits the common system, and the ends of lines, also together with the names of the nodes that a line refers to; the result of a check when a dataset cannot be read | none outside the plug-in |
 | documentation | `documentation/`, `documentation/internal/` | the checks of documentation: which elements count, which are key, when an element or a code is explained | the `Check` classes |
 | identifier | `identifier/` | completeness and uniqueness of identifiers, within a dataset and across several | the `Check` classes |
 | completeness | `completeness/`, `completeness/internal/` | the check of mandatory values: which models count, what is missing | the `Check` class |
 | reference | `reference/` | the checks of reference systems: geometries in the stated one, and geometries that can be brought into a common one | the `Check` classes |
-| crossing (planned) | one folder | the checks | the `Check` classes |
-| evidence | `evidence/internal/` | the evidence file of a check, with groups, limits, places and codes in use; the share of what is met; the limits in the check configuration; the common frame of checks that give a share (`ShareCheck`) | none outside the plug-in |
+| crossing | `crossing/`, `crossing/internal/` | the check of crossings; reading the pinned list; which ends belong to a crossing, and the main network of a dataset | the `Check` classes |
+| evidence | `evidence/internal/` | the evidence file of a check, with groups, limits, places, codes in use, crossings of a pinned list and the sides of a gap; the share of what is met; the limits in the check configuration; the common frame of checks that give a share (`ShareCheck`) | none outside the plug-in |
 
 **Rules:**
 - Only `dataset` opens data files and knows formats. No other block mentions GeoPackage, SQLite or GML ([record](decisions/PROJ-5-data-only-through-one-view.md)).
@@ -64,7 +64,8 @@ An arrow means "may depend on". A dependency that is not drawn is not allowed; c
 - No block contains a name from a data model (`docs/stack.md`).
 - Only `description` reads dataset descriptions and model files ([record](decisions/PROJ-4-descriptions-only-through-the-reader.md)).
 - What a model demands comes only from the pinned model that the parameters name, never from the copy next to the data ([record](decisions/PROJ-23-pinned-model-decides.md)).
-- Only `evidence` writes evidence, and the only value from the data it accepts is a code of an element of the kind `code`, with at most 50 characters ([record](decisions/PROJ-8-evidence-shows-only-codes.md)).
+- Only `evidence` writes evidence, and the only value from the data it accepts is a code of an element of the kind `code`, with at most 50 characters. Id and position of a crossing come from the public list, not from the data, and may be shown ([record](decisions/PROJ-8-evidence-shows-only-codes.md)).
+- Checks of crossings share one way to read the list and to find the ends that belong to a crossing ([record](decisions/PROJ-12-one-way-to-find-ends-at-a-crossing.md)).
 
 ## 3. Key flows
 
@@ -117,8 +118,9 @@ No state. Input and output belong to the job of the OFE.
 | dataset descriptions and model files | snapshot of the job, read-only | data provider | `description` |
 | data files | snapshot of the job, read-only | data provider | `dataset` |
 | pinned artifacts: models that parameters name, for example the road core model | `artifacts/models/` here, artifact directory of the OFE | this repository | `description` |
-| index of the pinned artifacts: id, digest and path of profile and core models | `artifacts/artifacts.json` | the generator of PROJ-9 | OFE |
-| pinned artifacts: list of crossings, shared classes (planned) | `artifacts/` here, artifact directory of the OFE | this repository | `crossing` |
+| index of the pinned artifacts: id, digest and path of profile, core models and list of crossings | `artifacts/artifacts.json` | the generator of PROJ-9 | OFE |
+| pinned artifacts: lists of crossings that parameters name | `artifacts/crossings/` here, artifact directory of the OFE | the generator of PROJ-9 | `crossing` |
+| pinned artifacts: shared classes (planned) | `artifacts/` here, artifact directory of the OFE | this repository | `crossing` |
 | record of documents that never change again: id, version, digest, release | `src/build/recorded-documents.json` | `scripts/release/prepare` | the build |
 | evidence (`evidence.json`) | output directory of the check | `evidence` | OFE |
 
@@ -128,14 +130,15 @@ No state. Input and output belong to the job of the OFE.
 
 | Interface | Kind | For whom | Defined in |
 |---|---|---|---|
-| checks `identifier-completeness`, `identifier-uniqueness`, `key-element-documentation`, `element-documentation`, `code-documentation`, `spatial-reference-consistency`, `mandatory-element-completeness`, `common-reference-system`, `combined-identifier-uniqueness` and their definitions (version 0.1); others planned | plug-in for the OFE, JSON documents | OFE, evaluators, profile authors | `src/main/resources/` |
+| checks `identifier-completeness`, `identifier-uniqueness`, `key-element-documentation`, `element-documentation`, `code-documentation`, `spatial-reference-consistency`, `mandatory-element-completeness`, `common-reference-system`, `combined-identifier-uniqueness`, `connected-crossings` and their definitions (version 0.1); others planned | plug-in for the OFE, JSON documents | OFE, evaluators, profile authors | `src/main/resources/` |
 | dataset description | JSON format `dataset-description/0.1` with schema; models in OGC Schemas 1.0 | data providers | `artifacts/schemas/`, [guide](dataset-description.md) |
 | road core model 0.1, with the exports of its code lists from the INSPIRE registry | models in OGC Schemas 1.0; `scripts/update-road-core-codes` writes the codes | data providers, profile authors | `artifacts/models/`, `artifacts/codelists/`, [guide](road-core-model.md) |
 | descriptions for INSPIRE roads in GML 4.0 and 5.0, with test data | JSON and GML | data providers, tests | `artifacts/descriptions/`, `artifacts/examples/inspire-roads/` |
 | example of parks and trees | descriptions and models as JSON; the data is generated in the tests | data providers, tests | `artifacts/examples/` |
 | profile *INSPIRE Seamless Use – Roads – Minimum Interoperability Profile (proposal)* 0.1 | `FitnessProfile` of OFF 0.3 | evaluators, profile authors | `artifacts/profiles/` |
 | example countries Auria and Borea, two versions each | INSPIRE GML 4.0 and GeoPackage with descriptions, one address per file; `scripts/generate-road-examples` writes them, the index and the digests in the profile | data providers, demonstrations, tests | `artifacts/examples/roads/`, [README](../artifacts/examples/roads/README.md) |
-| cross-border profiles, list of crossings (planned) | JSON documents | evaluators, demonstrations | `artifacts/` |
+| list of crossings | GeoJSON, format `crossings/0.1` with schema; the list of Auria and Borea | bodies that coordinate two networks, profile authors, demonstrations | `artifacts/schemas/`, `artifacts/crossings/` |
+| cross-border profiles (planned) | JSON documents | evaluators, demonstrations | `artifacts/` |
 | check pack: plug-in JAR, artifacts archive, definitions, descriptor, `SHA256SUMS` with attestation | files of a GitHub Release, format 1 of `off-deploy` | `off-deploy`, operators | `scripts/release/pack.py`, [runbook](operations.md) |
 | plug-in `org.open-fitness-framework:off-checks-interoperability` | Maven Central | plug-in and tool developers | `pom.xml`, `.factory/release.json` |
 
@@ -152,13 +155,14 @@ No state. Input and output belong to the job of the OFE.
 ## 6. Cross-cutting
 
 - **Errors:** a check that cannot measure gives no value and a fixed code as limitation; never a stack trace or a value from the data.
-- **Nothing to measure:** no value and `NOTHING_TO_ASSESS`, never a full score, with the counts and the evidence. The checks of identifiers and of reference systems are then `inapplicable`, those of documentation and of mandatory values `inconclusive`, as their definitions say. `combined-identifier-uniqueness` with a single dataset is `inapplicable` with `SECOND_DATASET_MISSING`.
+- **Nothing to measure:** no value and `NOTHING_TO_ASSESS`, never a full score, with the counts and the evidence. The checks of identifiers and of reference systems are then `inapplicable`, those of documentation and of mandatory values `inconclusive`, as their definitions say. `combined-identifier-uniqueness` with a single dataset is `inapplicable` with `SECOND_DATASET_MISSING`, `connected-crossings` with other than two networks with `TWO_NETWORKS_NEEDED`.
 - **Several datasets:** every check reads all datasets of a version, each in a folder of its own, and counts them together. Places in the evidence start with the folder.
 - **Coordinates:** read only for checks that ask for positions, so a damaged coordinate takes the value from these alone. Calculated with `StrictMath`.
 - **Invalid descriptions:** every check gives no value, `DESCRIPTION_INVALID` and the list of errors in its evidence.
 - **Unreadable datasets:** every check gives no value, `DATASET_UNREADABLE` and the errors. If only names in the description do not match the data, it is `DESCRIPTION_INVALID`.
 - **Shares:** calculated from the counts of the evidence, cut off after 12 decimal places.
-- **Unusable models and parameters:** a pinned model that is missing or not valid gives no value, `MODEL_UNUSABLE` and its address in the evidence; parameters that the schema of a definition cannot refuse give `PARAMETERS_INVALID`.
+- **Unusable models and parameters:** a pinned model that is missing or not valid gives no value, `MODEL_UNUSABLE` and its address in the evidence; parameters that the schema of a definition cannot refuse give `PARAMETERS_INVALID`. An unusable list of crossings gives `CROSSINGS_UNUSABLE`, with what is wrong and where.
+- **Links that cannot be converted:** `connected-crossings` gives no value and `REFERENCE_SYSTEM_NOT_SUPPORTED`; `common-reference-system` measures the same as a gap.
 - **Logging:** none; checks report through results and evidence.
 - **Security:** data and descriptions are untrusted; no network, no processes, fixed limits.
 - **Configuration:** only limits of the evidence (`maxGroups`, `maxOccurrencesPerGroup`), through the OFE's check configuration. Anything else in it gives no value and `CHECK_CONFIGURATION_INVALID`.
@@ -171,6 +175,7 @@ Not a service. Releases go to GitHub and Maven Central through `.github/workflow
 
 ## 8. Decisions
 
+- [PROJ-12: ends at a crossing are found in one way only](decisions/PROJ-12-one-way-to-find-ends-at-a-crossing.md), in force
 - [PROJ-11: positions only from the view, in ETRS89](decisions/PROJ-11-positions-only-from-the-view.md)
 - [PROJ-10: recorded documents never change](decisions/PROJ-10-recorded-documents-never-change.md)
 - [PROJ-9: examples, index and digests only from the generator](decisions/PROJ-9-examples-and-digests-only-from-the-generator.md)

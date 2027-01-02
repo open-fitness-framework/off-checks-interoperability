@@ -13,6 +13,7 @@ Evidence leaves the operator's system with the report, while the data may be con
 - When it reports one, it passes only names (file, object type, property), numbers it has counted or measured, and technical addresses (`gml:id` or row number). There is no parameter for free text, and none may be added.
 - **Exception:** a code in use may be shown, as a `ShownCode`. It can only be made for an element of the kind `code` and has at most 50 characters. A longer one is cut at its end, an address at its beginning, with `…` at the cut.
 - It stands in the evidence as `codeInUse`, never in a sentence, a limitation, the details of a result or a log.
+- **Not from the data, and therefore allowed** (added with [PROJ-12](../../features/PROJ-12-connected-crossings/spec.md)): the id and the position of a crossing from the pinned list, which is public. They are passed as a `ListedPoint`, which only takes an id in the form of the format `crossings/0.1`. Titles of crossings are free text and stay out. A coordinate of the data stays out as before.
 
 ## Alternatives considered
 - **Name only the place of the code:** no exception needed, but people would have to look into the data to know what to explain.
@@ -28,4 +29,4 @@ Evidence leaves the operator's system with the report, while the data may be con
 - The codes in the view of `dataset` ([PROJ-5](PROJ-5-data-only-through-one-view.md)) may now be written into evidence, in this way only.
 
 ## Check
-`git grep -n "ShownCode.of" -- src/main/java` finds only calls that pass a code of `ValueView.codes()` with the element of the same view. `CommandLineIT` and `DocumentationCommandLineIT` put a marker into every cell and look for it in evidence, report and log; only the marker of a code column may appear, and only in the evidence. Each new check repeats this with its own data.
+`git grep -n "ShownCode.of" -- src/main/java` finds only calls that pass a code of `ValueView.codes()` with the element of the same view. `git grep -n "new ListedPoint" -- src/main/java` finds only `CrossingList`. `CommandLineIT` and `DocumentationCommandLineIT` put a marker into every cell and look for it in evidence, report and log; only the marker of a code column may appear, and only in the evidence. Each new check repeats this with its own data.

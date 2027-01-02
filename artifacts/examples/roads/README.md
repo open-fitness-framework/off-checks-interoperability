@@ -23,7 +23,7 @@ The requirements are those of the [roads profile](../../profiles/inspire-seamles
 
 **Borea, class `99`.** Some years ago, Borea handed 24 sections of former main roads over to its regions. In the national road database they got the class `99`, so that nobody would plan works on them by mistake. In Borea everybody knows this. The description of version 1 does not say it, and abroad `99` could mean anything: a closed road, a motorway, or "unknown". One of these roads crosses the border at crossing 7. Version 2 has the same data, byte for byte. Its description says in one more line that `99` stands for `secondClass`.
 
-**Auria and Borea, crossing 4.** In version 1, the road of Auria ends 15 m before the point that both countries agreed on; the two road ends are 15 m apart. Each dataset is in good order by itself, so this only shows when both are used together. Checks for that follow in a later version. In version 2 both roads meet.
+**Auria and Borea, crossing 4.** In version 1, the road of Auria ends 15 m before the point that both countries agreed on; the two road ends are 15 m apart. Each dataset is in good order by itself, so this only shows when both are used together. The check `connected-crossings` measures it, with the [list of the ten agreed crossings](../../crossings/auria-borea-0.1.json): 9 of 10 are connected. In version 2 both roads meet, and it is 10 of 10.
 
 At all other crossings the roads of both countries end at the same point and have the same class.
 
@@ -43,4 +43,4 @@ At all other crossings the roads of both countries end at the same point and hav
 
 ## Making the files again
 
-`scripts/generate-road-examples` writes the four datasets and the map from the two extracts in [`sources`](sources), without network access and always with the same bytes. Never change them by hand.
+`scripts/generate-road-examples` writes the four datasets, the map and the list of crossings from the two extracts in [`sources`](sources), without network access and always with the same bytes. Never change them by hand.

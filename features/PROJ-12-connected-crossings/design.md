@@ -92,3 +92,13 @@ At the load from the spec (two networks with 100,000 links each, 1,000 crossings
 - **Decision:** a list of sides for each gap | **Simpler alternative:** the folders in the sentence | **Why not enough:** a gap needs the address of a link for each side (AC-11), and each crossing would be a group of its own (2027-01-02)
 - **Decision:** the list is read in `crossing` | **Simpler alternative:** the reader for descriptions in `description` | **Why not enough:** that reader is for descriptions and models, and its errors have other codes (AC-3) (2027-01-02)
 - **Decision:** a network finds its parts while it is read, without a graph library | **Simpler alternative:** none needed; joining sets is a few lines (AC-7) (2027-01-02)
+
+## Implementation
+Built as designed. In detail:
+- At crossing 4 of version 1 the ends are just under 14.995 m apart, which the evidence shows as 14.99 m (AC-15).
+- Two limitations can apply at once, for example an unusable list and an unreadable dataset. Only the first is reported, in the order of section C.
+- If not exactly two datasets have links, the hint `NETWORKS_FOUND` says how many have.
+- Links whose reference system is not stated or not recognised also give `REFERENCE_SYSTEM_NOT_SUPPORTED`; their position is not known.
+- Only properties at the top of the model of the links are looked at.
+- A point of the list has exactly two numbers. A height is refused, because it would be ignored without a word.
+- The release scripts now also record lists of crossings and name them in the release notes, as the record of PROJ-10 asks for a new kind of document.
