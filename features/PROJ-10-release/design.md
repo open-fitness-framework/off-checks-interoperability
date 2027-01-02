@@ -79,3 +79,10 @@ The spec expects a few releases; assumed besides: some pull requests a week that
 - **Decision:** two jobs for the notes, one that reads and one that writes | **Simpler alternative:** one job after publishing, as in the model | **Why not enough:** in a dry run it would have the right to change releases (AC-14), and mistakes would show only after the approval (2027-01-02)
 - **Decision:** a recorded document never changes, and only the preparation records | **Simpler alternative:** rely on the digests pinned in the tests | **Why not enough:** they are changed together with a document, and nothing says what is released (AC-12) (2027-01-02) → record docs/decisions/PROJ-10-recorded-documents-never-change.md
 - **Decision:** a small schema check of our own in the release script | **Simpler alternative:** a Python package for JSON Schema | **Why not enough:** the scripts run without installing anything, in the build stage of the component too (AC-4) (2027-01-02)
+
+## Implementation
+Built as designed. In addition:
+- `.github/CODEOWNERS` covers `scripts/release/` and `src/build/`, so that changes to the scripts and the record need the maintainer's review.
+- `release-config` also compares the versions of both calls and of `$schema` with the one `ci.yml` uses.
+- `README.md` and `CHANGELOG.md` count as code in CI (`docs.except`), because tests and the release read them.
+- The README lists the example addresses already, at `v0.1.0`. They deliver files once that tag exists.

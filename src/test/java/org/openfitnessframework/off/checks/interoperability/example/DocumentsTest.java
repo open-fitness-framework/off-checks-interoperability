@@ -5,21 +5,32 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.openfitnessframework.off.core.definition.internal.CompiledSchema;
 import org.openfitnessframework.off.core.json.JsonObject;
 import org.openfitnessframework.off.core.json.OffJson;
 import org.w3c.dom.Element;
 
-/** Credits, map and README (PROJ-9 AC-18 to AC-20). The commands run in {@code ReadmeIT}. */
+/**
+ * Credits, map and README (PROJ-9 AC-18 to AC-20, PROJ-10 AC-6). The commands run in {@code
+ * ReadmeIT}.
+ */
 class DocumentsTest {
 
   private static final Path README = Path.of("README.md");
   private static final Path EXAMPLES = RoadExamples.ROADS.resolve("README.md");
   private static final Pattern LINK = Pattern.compile("\\]\\(([^)#\\s]+)[^)]*\\)");
+  private static final Pattern ADDRESS =
+      Pattern.compile(
+          "https://raw\\.githubusercontent\\.com/open-fitness-framework/off-checks-interoperability"
+              + "/v([^/]+)/([^)\\s]+)");
   private static final Pattern JSON = Pattern.compile("```json\n(.*?)```", Pattern.DOTALL);
 
   private static JsonObject json(String text) {
@@ -69,6 +80,28 @@ class DocumentsTest {
         }
       }
     }
+  }
+
+  @Test
+  void theReadmeHasTheAddressOfEveryExampleFile() throws Exception {
+    List<String> paths = new ArrayList<>();
+    Set<String> versions = new HashSet<>();
+    Matcher address = ADDRESS.matcher(Files.readString(README));
+    while (address.find()) {
+      versions.add(address.group(1));
+      paths.add(address.group(2));
+    }
+    List<String> files = new ArrayList<>();
+    for (String dataset : List.of("auria/1", "auria/2", "borea/1", "borea/2")) {
+      try (Stream<Path> found = Files.walk(RoadExamples.ROADS.resolve(dataset))) {
+        found
+            .filter(Files::isRegularFile)
+            .map(f -> RoadExamples.ARTIFACTS.relativize(f).toString().replace('\\', '/'))
+            .forEach(f -> files.add("artifacts/" + f));
+      }
+    }
+    assertThat(paths).containsExactlyInAnyOrderElementsOf(files);
+    assertThat(versions).as("one version in all addresses").hasSize(1);
   }
 
   @Test

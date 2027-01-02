@@ -4,7 +4,7 @@ Checks for the [OFF Engine](https://github.com/open-fitness-framework/off-engine
 
 The checks come with proposed fitness profiles for the goals of the revised INSPIRE Directive. The Directive is not adopted yet. The profiles are proposals, their limits are ours, and a decision of FIT is not a statement of legal compliance.
 
-**Status:** in development, no release yet. Scope and background: [docs/briefing.md](docs/briefing.md) and [docs/PRD.md](docs/PRD.md); planned features: [features/INDEX.md](features/INDEX.md).
+**Status:** in development, no release yet. The commands under "Install" and the addresses of the example data work from release 0.1.0 on.
 
 ## What the checks measure
 
@@ -33,26 +33,16 @@ The checks compare your data with a small file next to it. You do not change you
 ```json
 {
   "format": "https://open-fitness-framework.org/formats/dataset-description/0.1",
-  "title": "National roads",
-  "language": "en",
-  "crs": "http://www.opengis.net/def/crs/EPSG/0/25832",
-  "objectTypes": [
-    {
-      "file": "roads.gpkg",
-      "source": "ROADS",
-      "model": "models/road-link.json",
+  "title": "National roads", "language": "en", "crs": "http://www.opengis.net/def/crs/EPSG/0/25832",
+  "objectTypes": [{
+      "file": "roads.gpkg", "source": "ROADS", "model": "models/road-link.json",
       "properties": {
-        "id": { "from": "ROAD_NO", "prefix": "https://data.example.org/road/" },
-        "geometry": { "from": "GEOM" },
-        "startNode": { "from": "NODE_A" },
-        "endNode": { "from": "NODE_B" },
+        "id": { "from": "ROAD_NO", "prefix": "https://data.example.org/road/" }, "geometry": { "from": "GEOM" },
+        "startNode": { "from": "NODE_A" }, "endNode": { "from": "NODE_B" },
         "functionalRoadClass": { "from": "CLASS", "codes": { "1": "mainRoad", "2": "firstClass" } }
       },
-      "additions": {
-        "WIDTH": { "title": "Width of the carriageway", "type": "number", "x-ogc-unit": "m" }
-      }
-    }
-  ]
+      "additions": { "WIDTH": { "title": "Width of the carriageway", "type": "number", "x-ogc-unit": "m" } }
+  }]
 }
 ```
 
@@ -63,7 +53,7 @@ Describe the table of your road nodes in the same way, with `models/road-node.js
 You need Java 21 or later and a copy of this repository. Run the commands in its folder.
 
 1. Download the engine, [`off-engine-cli-0.4.0-all.jar`](https://repo1.maven.org/maven2/org/open-fitness-framework/off-engine-cli/0.4.0/off-engine-cli-0.4.0-all.jar), and save it here as `ofe.jar`.
-2. Build the plug-in. From release 0.1 on, you can download it instead.
+2. Build the plug-in.
 
 ```sh
 ./mvnw -B package
@@ -109,11 +99,38 @@ For Borea this shows one gap: the class `99` in the column `STR_KL`, used by 24 
 
 The engine measures, it does not decide. With this profile a dataset is FIT if all six values are 1, otherwise NOT_FIT. The [OFF Evaluator](https://github.com/open-fitness-framework/off-evaluator) makes this decision from the signed report; another profile can set other limits for the same measurements.
 
-## More
+## Install
 
-- [The examples Auria and Borea](artifacts/examples/roads/README.md): two road networks, one in INSPIRE GML and one in a national model, with a map
-- [Describe your dataset](docs/dataset-description.md): the whole format, and what each gap asks you to do
-- [The road core model](docs/road-core-model.md), with ready-made descriptions for INSPIRE road data
+With [off-deploy](https://github.com/open-fitness-framework/off-deploy), which verifies the origin, and installs definitions and profile too:
+
+```sh
+off-deploy pack install off-checks-interoperability@0.1.0
+```
+
+Two packs with checks, for example this one and `off-checks-inspire-tn`, need `RUNNER_MEMORY` of at least 3416 MiB (`RUNNER_MEMORY=3416M` in `.env`). Without `off-deploy`, download the plug-in and the artifacts, and check that they are unchanged and who built them:
+
+```sh
+VERSION=0.1.0
+BASE="https://github.com/open-fitness-framework/off-checks-interoperability/releases/download/v$VERSION"
+curl -fL --remote-name-all "$BASE/off-checks-interoperability-$VERSION.jar" "$BASE/off-checks-interoperability-artifacts-$VERSION.tar.gz" "$BASE/SHA256SUMS"
+sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify SHA256SUMS --repo open-fitness-framework/off-checks-interoperability
+gh attestation verify "off-checks-interoperability-$VERSION.jar" --repo open-fitness-framework/off-checks-interoperability --signer-repo thorsten-reitz/factory-pipelines
+tar -xzf "off-checks-interoperability-artifacts-$VERSION.tar.gz"
+```
+
+The last check works for every other file of the release too. Put the JAR into the plug-in directory of the engine; the unpacked folder is its artifact directory. On Maven Central, the plug-in is `org.open-fitness-framework:off-checks-interoperability`.
+
+## Example data to order a check on
+
+These addresses always give the same files. An order names all four files of a dataset, with the paths shown here.
+
+| Dataset | Files |
+|---|---|
+| Auria 1 | [auria-roads.gml](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/auria-roads.gml) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/models/road-node.json) |
+| Auria 2 | [auria-roads.gml](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/2/auria-roads.gml) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/2/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/2/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/2/models/road-node.json) |
+| Borea 1 | [borea-roads.gpkg](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/1/borea-roads.gpkg) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/1/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/1/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/1/models/road-node.json) |
+| Borea 2 | [borea-roads.gpkg](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/borea-roads.gpkg) · [dataset-description.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/dataset-description.json) · [models/road-link.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/models/road-link.json) · [models/road-node.json](https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/models/road-node.json) |
 
 ## Files from strangers
 
@@ -121,18 +138,13 @@ Data and descriptions are treated as untrusted. The plug-in opens only the files
 
 - **GeoPackage** is opened read-only, without extensions, attached databases or trusted schema. Images and coordinates are not loaded.
 - **GML** is read as a stream. A document type declaration is refused, and no address in the file is opened.
-- **Limits:** 100,000 described objects per dataset; 1,000 elements per object type, and in GML 1,000 more nested names; 10,000 different codes per element; 1,000,000 links; 1,000 object types without description in a GML file; 16 MiB per text and for the needed texts of an object; in GML 100 levels, 100 attributes per element and 1,000 characters per name.
+- **Limits:** 100,000 described objects per dataset; 1,000 elements per object type, and in GML 1,000 more nested names; 10,000 different codes per element; 1,000,000 links; 1,000 object types without description in a GML file; 16 MiB per text and for the needed texts of an object; in GML 100 levels, 100 attributes per element and 1,000 characters per name. Above a limit, a check gives no value and names the limit.
+- **Results** contain no values from the data, with one exception: the evidence shows codes that are not explained, with at most 50 characters.
 
-Above a limit, a check gives no value and names the limit. Results contain no values from the data, with one exception: the evidence shows codes that are not explained, with at most 50 characters.
+## More
 
-## Build
-
-Java 21 or later:
-
-```sh
-./mvnw -B verify
-```
-
-## License
-
-[Apache License 2.0](LICENSE)
+- [The examples Auria and Borea](artifacts/examples/roads/README.md): two road networks, one in INSPIRE GML and one in a national model, with a map
+- [Describe your dataset](docs/dataset-description.md): the whole format, and what each gap asks you to do
+- [The road core model](docs/road-core-model.md), with ready-made descriptions for INSPIRE road data
+- [Background](docs/briefing.md), [goals](docs/PRD.md), [planned features](features/INDEX.md) and [changes](CHANGELOG.md)
+- To build it: `./mvnw -B verify` with Java 21 or later. License: [Apache License 2.0](LICENSE)

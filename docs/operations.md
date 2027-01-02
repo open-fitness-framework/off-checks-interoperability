@@ -15,13 +15,13 @@
 
 Releases go to GitHub Releases and Maven Central, started by a tag `v*` and approved on the GitHub environment `release` (PROJ-10).
 
-The example data is served as release files and from the tagged repository, over public HTTPS. This repository operates no server for it.
+The example data is served from the tagged repository, over public HTTPS (`raw.githubusercontent.com`); it is not among the files of a release. This repository operates no server for it.
 
 ## 2. Orchestration tier
 
 Not applicable: nothing is deployed. No environment runs on the factory server, so no capacity calculation is needed.
 
-**Memory for operators:** each check pack needs its own share in the check runner. With `off-deploy` 0.1.0 the runner needs 662 MiB + (1 + number of packs with checks) × 918 MiB; its default fits one pack. This pack beside `off-checks-inspire-tn` therefore needs a higher `RUNNER_MEMORY`. `off-deploy` warns with `RUNNER_MEMORY_LOW` and names the value to set.
+**Memory for operators:** each check pack needs its own share in the check runner. With `off-deploy` 0.1.0 the runner needs 662 MiB + (1 + number of packs with checks) × 918 MiB; its default fits one pack. This pack beside `off-checks-inspire-tn` therefore needs a `RUNNER_MEMORY` of at least 3416 MiB. `off-deploy` warns with `RUNNER_MEMORY_LOW` and names the value to set.
 
 ## 3. State, backup and restore
 
@@ -59,7 +59,7 @@ No Infisical project: no runtime and no hosts. Secrets exist only for releases (
 | `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE` | environment `release` | the OFF release signing subkey only, and its passphrase |
 | `RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY` | organisation or repository secrets, optional | the app that opens the pull request for the next version |
 
-They are read only by the publish job after the approval. Test keys are generated at test time and never committed.
+They are read only by the publish job after the approval; `release.yml` passes them by name to that stage and to no other job. Test keys are generated at test time and never committed.
 
 CI (`ci.yml`) uses no secret of this project, only the token GitHub issues for each run. The plug-in itself needs no secret at runtime. Publishing to the public catalogue (PROJ-15) will need access of its own; its spec names the secret, and it is added here with that feature.
 
@@ -80,12 +80,12 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 | Java versions | minimum 21, CI tests on 21 and 25 |
 | Check pack beside others | the release follows the rules of `off-deploy` for check packs and contains no check of `off-checks-inspire-tn`, because the runner refuses to start with duplicates (PROJ-10) |
 | Release approval and sign-off | every release waits for the approval on the environment `release`; with it the maintainer approves the content of every profile |
-| Published documents never change | definitions, profiles and lists of crossings are pinned by digest; a catalogue refuses other content under the same id and version |
+| Published documents never change | the preparation of a release records definitions, profiles, core models and the schema of the dataset description; the build fails if one of them changes under the same version (PROJ-10). A catalogue refuses other content under the same id and version |
 | Maven Central | signed JAR, sources, Javadoc, SBOM and POM, as Central requires |
 | Supply chain | reproducible JARs, build provenance attestations, `SHA256SUMS`; `off-deploy` accepts a release only if a workflow of this repository itself attests `SHA256SUMS`; an attestation by a reusable workflow of another repository does not count (PROJ-10). Dependabot for Maven and Actions (PROJ-2); review by the owner for pipelines, build and artifacts (`CODEOWNERS`) |
 | Licence | Apache 2.0, as in `LICENSE`. The POM names it, and the build puts `LICENSE` into the plug-in JAR as `META-INF/LICENSE` (both set up in `pom.xml`) |
 | Third-party terms | every code list or file taken from elsewhere is named in `NOTICE` with source, terms and date. The INSPIRE code list for road classes and the INSPIRE specification for transport networks are under CC BY 4.0, with attribution in `NOTICE` (PROJ-23) |
-| Availability, retention, data location | none: nothing is operated. Example data is available as long as GitHub serves the releases |
+| Availability, retention, data location | none: nothing is operated. Example data is available as long as GitHub serves the repository |
 
 ## 9. Deviations from the convention
 
@@ -95,19 +95,146 @@ Not applicable: a plug-in has no runtime flags. A check that is not finished is 
 | Start of CI | active for pull requests from `/init` on, not only from PROJ-2 | the reason for the manual start, a missing image and test environment, does not apply; the skeleton already passes every check | 2027-01-01 |
 | Extra CI job | `Check runner (Docker)` in `ci.yml` is a job of this project, not of factory-pipelines, and decides with `.github/scripts/docs-only` itself whether to skip a change that touches only documentation | it runs the released OFE with `docker compose`, which `checks.yml` does not offer and the factory's job image cannot do; approved for this job only (issue #9) | 2027-01-01 |
 | Infisical | GitHub environment secrets | no runtime; used only for releases | 2027-01-01 |
+| Release workflow | `release.yml` calls the two stages of `java-release` instead of its single call, with jobs of this project for the gate, the notes section and the attestation of `SHA256SUMS` | the gate has to run before the approval, and `off-deploy` accepts only an attestation by a workflow of this repository (PROJ-10) | 2027-01-02 |
 
 ## 10. Runbooks
 
-- **Release:** follows with PROJ-10. Until then there is none.
+- **Release:** see "Release" below.
+- **Wrong release:** a version on Maven Central can never be taken back, and tags are never moved or deleted. Prepare and publish the next patch version. Say at the top of the wrong version's release notes on GitHub what is wrong and which version replaces it, and note it in `CHANGELOG.md`. Definitions, profiles, core models and the schema of a release stay as they are; a correction gets a new version of its own.
 - **A published profile or definition is wrong:** never change it. Publish a new version, name the error in the changelog and the release notes, and withdraw the old profile in the catalogue if it misleads.
 - **Vulnerability in a library of the OFE** (for example sqlite-jdbc): the fix comes with a release of the OFE; raise the pin and the minimum version here.
+
+### Release
+
+The component and its rules: [`java-release/README.md` of factory-pipelines v0.5.0](https://github.com/thorsten-reitz/factory-pipelines/blob/v0.5.0/java-release/README.md) (in German). The workflow is `.github/workflows/release.yml`, the configuration `.factory/release.json`.
+
+**What is published:** on Maven Central the JAR, sources, Javadoc, SBOM and POM, each signed; on GitHub the same JAR, the artifacts archive, every definition, the SBOM, `off-deploy-pack.json` and `SHA256SUMS`, below 10 MB together.
+
+**1. Prepare.** On a branch:
+
+```sh
+scripts/release/prepare 0.1.0 --date 2027-01-08
+```
+
+It sets version, date, `CHANGELOG.md` and the versions in `README.md`, and records definitions, profiles, core models and the schema in `src/build/recorded-documents.json`. From then on the build fails if one of them changes under the same version. Commit as `chore(PROJ-10): prepare the release 0.1.0`, open a pull request, and have it merged when its checks and its dry run are green. The README then names the version a little before it exists, so go on soon.
+
+**2. Rehearse,** before the first release and after every larger change of the release setup. On the merged commit of `main`:
+
+```sh
+git tag v0.1.0-rc.1 <commit> && git push origin v0.1.0-rc.1
+```
+
+Approve it as in step 5. Everything of a release happens, but Maven Central only checks the files, the GitHub Release is a pre-release, and the change to the next snapshot version is only shown. A failed rehearsal is corrected on `main` and gets the next number, `v0.1.0-rc.2`. Earlier pre-releases stay.
+
+**3. Try the rehearsal version** (below).
+
+**4. Tag the release** on a commit of `main`, with the version that was prepared:
+
+```sh
+git tag v0.1.0 <commit> && git push origin v0.1.0
+```
+
+Any other form of tag, and a commit that is not on `main`, fails in the first job. So does a version that already exists; nothing is overwritten.
+
+**5. Approve.** When all gates are green, open the run under Actions → "Review deployments" → `release`. **The approval is also the sign-off of the profiles:** the release notes say that the maintainer approved them. Read the section of the release notes in the summary of the run first. Without the approval nothing is signed with the release key, uploaded or attached.
+
+**6. Merge the pull request for the next snapshot version.** Without the GitHub App of section 6, close and reopen it once, so that its checks start.
+
+**When something fails**
+- **Before the approval:** nothing is published. Correct it on `main`. After a rehearsal tag, use the next `-rc` number; after a release tag, the next patch version.
+- **After the approval:** correct the cause, for example a secret; the first step names every problem. Then "Re-run failed jobs" in the same run, within 7 days, and approve again. What is already published is recognised and left alone: if Maven Central has the version and the GitHub Release is missing, only the release is made. **Never "Re-run all jobs", never a new or moved tag.** Until the job "Attest SHA256SUMS, complete the release notes" is green, `off-deploy` refuses the pack.
+- **After 7 days:** the files of the run are gone. Publish the next patch version.
+- **Warning about the tag rules in the first job:** the ruleset "Release tags" is missing or has a bypass. The run goes on; set it up again (section 11).
+
+**The rehearsal shows that a definition, profile, core model or the schema is wrong.** As long as version `X.Y.Z` is not released, a pull request may remove its entries with `"recordedBy": "X.Y.Z"` from `src/build/recorded-documents.json`, change the document under the same version, and run `scripts/generate-road-examples` and `scripts/release/prepare X.Y.Z` again. Never remove entries of a released version. A stack on which the rehearsal version was tried then needs a new catalogue, because its catalogue never accepts other bytes for the same version: set up a new stack.
+
+**Dry run:** "Run workflow", and every pull request that changes the release setup. It builds and checks all files with a key made for the run, reads no secret of `release` and publishes nothing. Files and notes section are kept for 14 days as artifacts of the run.
+
+**A new version of factory-pipelines** changes `ci.yml`, both calls in `release.yml` and `$schema` in `.factory/release.json` together; the check `release-config` compares them. Rehearse afterwards.
+
+### Try a rehearsal version
+
+On a stack of `off-deploy` 0.1.0 that already has `off-checks-inspire-tn`, for example the one of its [quick start](https://github.com/open-fitness-framework/off-deploy/blob/v0.1.0/README.md#quick-start), with `jq` on the host. All commands run in the folder of the stack, in one shell. Jobs that are running end when a pack is installed.
+
+**1. Install.** Set `RUNNER_MEMORY=3416M` or more in `.env`, then:
+
+```sh
+tag=v0.1.0-rc.1
+off-deploy up
+off-deploy pack install "off-checks-interoperability@${tag#v}"
+off-deploy pack list
+```
+
+Expected: no warning `RUNNER_MEMORY_LOW`, and both packs in the list.
+
+**2. Write the orders** for Auria 1 and Borea 1, with the addresses at the tag:
+
+```sh
+umask 077
+mkdir -p ../quick-start
+raw=https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/$tag/artifacts
+profile=$(curl -fsSL "$raw/artifacts.json" | jq '.artifacts[] | select(.id | contains("/profiles/")) | {id, digest}')
+for data in auria/1/auria-roads.gml borea/1/borea-roads.gpkg; do
+  name=${data%%/*}
+  jq -n --argjson profile "$profile" --arg id "https://example.org/rehearsal/$name" \
+    --arg base "$raw/examples/roads/${data%/*}/" --arg data "${data##*/}" \
+    '{format: "https://open-fitness-framework.org/ofe/order/v1", profile: $profile,
+      snapshot: {assetId: $id, representationId: "\($id)/file", snapshotId: "\($id)/file/1",
+        location: {files: [($data, "dataset-description.json", "models/road-link.json", "models/road-node.json")
+          | {path: ., url: ($base + .)}]}}}' > "../quick-start/job-$name.json"
+done
+```
+
+**3. Order.** Get a token as in [steps 5 and 6 of the quick start](https://github.com/open-fitness-framework/off-deploy/blob/v0.1.0/README.md#5-get-the-requests), which write `curl.conf` and `ofe.token`. Then:
+
+```sh
+ofe() { curl -K ../quick-start/curl.conf -H @../quick-start/ofe.token "$@"; }
+for name in auria borea; do
+  job=../quick-start/$name.job
+  ofe -H 'Content-Type: application/json' -d "@../quick-start/job-$name.json" -o "$job" https://ofe.localhost/v1/jobs
+  url=$(sed -n 's/.*"self":"\([^"]*\)".*/\1/p' "$job")
+  for try in $(seq 60); do
+    ofe -o "$job" "$url"
+    grep -Eq '"status":"(published|failed|cancelled)"' "$job" && break
+    sleep 2
+  done
+  grep -Eo '"status":"[a-z]*"' "$job"
+  ofe -o "../quick-start/$name.jws" "$url/report"
+done
+```
+
+Expected: `"status":"published"` for both. Otherwise `../quick-start/<name>.job` has the engine's message.
+
+**4. Compare** with the results of PROJ-9:
+
+```sh
+for name in auria borea; do
+  echo "$name"
+  cut -d. -f2 "../quick-start/$name.jws" | tr '_-' '/+' | base64 -di 2>/dev/null |
+    jq -r '.credentialSubject.offReport.assertions[] | "\(.value.value)  \(.definition.id)"'
+done
+```
+
+Expected: six times `1` for Auria. For Borea `0.8` for `code-documentation` and `1` for the five others. With the profile that is FIT for Auria and NOT_FIT for Borea.
+
+**5. Remove** the pack, and check that the other one is still there:
+
+```sh
+off-deploy pack remove off-checks-interoperability --yes
+off-deploy pack list
+```
+
+What was published to the catalogue of the stack stays there.
 
 ## 11. One-time steps (human)
 
 - [x] GitHub Actions allowed, including reusable workflows of `thorsten-reitz/factory-pipelines` (PROJ-2)
 - [x] Dependabot alerts and security updates switched on (PROJ-2)
 - [ ] "ci / Checks (Java 21)" and "ci / Checks (Java 25)" required for `main`, in a repository ruleset of its own (PROJ-2)
-- [ ] GitHub environment `release` with approval by the maintainer, tags `v*` only, with the secrets of section 6 (PROJ-10)
+- [x] GitHub environment `release` with approval by the maintainer, tags `v*` only, with the secrets of section 6 (PROJ-10)
+- [x] Tag ruleset "Release tags" for `refs/tags/v*`: "Restrict updates" and "Restrict deletions", no bypass (PROJ-10)
+- [x] GitHub Actions may create pull requests, for the next snapshot version (PROJ-10)
+- [ ] Rehearsal `v0.1.0-rc.1`, tried on a stack (section 10), then release 0.1.0 (PROJ-10)
 - [ ] Private vulnerability reporting switched on (before release 0.1)
 - [x] Shared road classes chosen (INSPIRE `FunctionalRoadClassValue`) and the terms of the code list clarified: CC BY 4.0, as in `NOTICE` of `off-checks-inspire-tn` (before PROJ-13)
 
