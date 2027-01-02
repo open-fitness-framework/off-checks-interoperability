@@ -8,6 +8,8 @@ All notable changes to off-checks-interoperability. The format follows [Keep a C
 |---|---|---|
 | 0.1.0 | 0.4.0 | 0.4.0 |
 
+## [Unreleased]
+
 ## [0.1.0] - 2027-01-02
 
 ### Added
