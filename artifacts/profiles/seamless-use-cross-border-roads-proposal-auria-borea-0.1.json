@@ -1,0 +1,159 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "FitnessProfile",
+  "id": "https://open-fitness-framework.org/profiles/seamless-use-cross-border-roads-proposal/auria-borea/0.1",
+  "version": "0.1",
+  "name": "INSPIRE Seamless Use – Cross-Border Roads (proposal), example Auria–Borea",
+  "purpose": {
+    "id": "https://open-fitness-framework.org/purposes/cross-border-use-of-roads",
+    "description": "This profile is a proposal of a community project for the revised INSPIRE Directive, which is not adopted yet and may still change. FIT is no statement of legal compliance, neither with this Directive nor with any other law. Auria and Borea are invented countries: the profile is an example and names the list of their ten agreed crossings, so another border needs a profile with a list of its own. The purpose is to use the road networks of both countries as one, for example to find a route from one into the other. The requirements follow the goals of Article 7 in the compromise text of 14 December 2026 (Council document 17183/26), which asks for data that can be combined and used across borders. The text does not say how to show that its goals are reached; requirements, limits, tolerance and search radius are proposed by this project."
+  },
+  "requirements": [
+    {
+      "id": "common-reference-system",
+      "description": "Every geometry of both networks can be brought into one reference system, ETRS89, because otherwise the roads of one country lie in the wrong place beside those of the other. Source: Article 7(1)(a) of the proposed Directive, common coordinate reference systems; the limit is a proposal of this project.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/common-reference-system/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "71bfb9bb230f1bd70bff59da37fe2b257dbbb2844c0c5d15edc8cd3c561a97ae"
+          }
+        },
+        "parameters": {}
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    },
+    {
+      "id": "identifiers-unique-together",
+      "description": "No identifier of one country is also used by the other, because otherwise two roads cannot be told apart once both networks are in one database. Source: Article 7(1)(b) of the proposed Directive, identifiers that refer to spatial objects unambiguously; the limit is a proposal of this project.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/combined-identifier-uniqueness/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "533eb6a635bf79fa3c6748409f1c410deb2aa8748d10f2c7ab28b7858dc5d763"
+          }
+        },
+        "parameters": {}
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    },
+    {
+      "id": "crossings-connected",
+      "description": "At every agreed crossing, a road of each country ends at most 5 m from the other, looked for within 50 m of the crossing, and both belong to the main network of their country. Without this, a route ends at the border although the road goes on. Source: combined and cross-border use, the aim of Article 7 of the proposed Directive; limit, tolerance and search radius are proposals of this project.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/connected-crossings/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "8346f0efb603a6b65d6c233aa6272f615deb60a652719a8b0c3e461011ccb4bf"
+          }
+        },
+        "parameters": {
+          "crossings": {
+            "id": "https://open-fitness-framework.org/crossings/auria-borea/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "f39f45ae9e925495a05bfd6b3ad92b23bf1022d2dd1e07ad77f3e9801a52dd67"
+            }
+          },
+          "links": {
+            "id": "https://open-fitness-framework.org/models/road-core/0.1/road-link.json",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "72d1046a7c9d6cd7053832532a3919a36f946490960ad588ae2b6fac46c86d0f"
+            }
+          },
+          "toleranceMetres": 5,
+          "searchRadiusMetres": 50
+        }
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    },
+    {
+      "id": "classes-comparable",
+      "description": "At every agreed crossing, the road classes of both sides have a meaning in the shared list of INSPIRE, on roads looked for within 50 m of the crossing. Otherwise nobody can tell what kind of road goes on, and a route cannot prefer main roads; the classes may differ. Source: Article 7(1)(c) of the proposed Directive, documentation of the key semantic elements; limit and search radius are proposals of this project.",
+      "statement": {
+        "definition": {
+          "id": "https://open-fitness-framework.org/defs/comparable-crossing-classes/0.1",
+          "digest": {
+            "algorithm": "sha-256",
+            "value": "f1e4314d4e3d110b5496db9601c506d8172978ae9c0a69b7b1e6a14751e1777c"
+          }
+        },
+        "parameters": {
+          "crossings": {
+            "id": "https://open-fitness-framework.org/crossings/auria-borea/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "f39f45ae9e925495a05bfd6b3ad92b23bf1022d2dd1e07ad77f3e9801a52dd67"
+            }
+          },
+          "links": {
+            "id": "https://open-fitness-framework.org/models/road-core/0.1/road-link.json",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "72d1046a7c9d6cd7053832532a3919a36f946490960ad588ae2b6fac46c86d0f"
+            }
+          },
+          "searchRadiusMetres": 50,
+          "codeList": "http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue"
+        }
+      },
+      "condition": {
+        "operator": "eq",
+        "expected": {
+          "type": "decimal",
+          "value": "1",
+          "unit": "http://qudt.org/vocab/unit/UNITLESS"
+        }
+      },
+      "evidence": {
+        "maxAssessmentAgeSeconds": 31536000,
+        "allowedCoverage": [
+          "complete"
+        ]
+      }
+    }
+  ]
+}

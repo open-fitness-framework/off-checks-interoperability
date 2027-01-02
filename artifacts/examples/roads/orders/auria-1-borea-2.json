@@ -1,0 +1,48 @@
+{
+  "format": "https://open-fitness-framework.org/ofe/order/v1",
+  "profile": {
+    "id": "https://open-fitness-framework.org/profiles/seamless-use-cross-border-roads-proposal/auria-borea/0.1",
+    "digest": { "algorithm": "sha-256", "value": "f6ac3f6503f6bf4a6473d4093e56eefafa84911a53ae3431251d29256ecebe97" }
+  },
+  "snapshot": {
+    "assetId": "https://example.org/auria-borea/roads",
+    "representationId": "https://example.org/auria-borea/roads/files",
+    "snapshotId": "https://example.org/auria-borea/roads/files/auria-1-borea-2",
+    "location": {
+      "files": [
+        {
+          "path": "auria/auria-roads.gml",
+          "url": "https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/auria-roads.gml"
+        },
+        {
+          "path": "auria/dataset-description.json",
+          "url": "https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/dataset-description.json"
+        },
+        {
+          "path": "auria/models/road-link.json",
+          "url": "https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/models/road-link.json"
+        },
+        {
+          "path": "auria/models/road-node.json",
+          "url": "https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/auria/1/models/road-node.json"
+        },
+        {
+          "path": "borea/borea-roads.gpkg",
+          "url": "https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/borea-roads.gpkg"
+        },
+        {
+          "path": "borea/dataset-description.json",
+          "url": "https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/dataset-description.json"
+        },
+        {
+          "path": "borea/models/road-link.json",
+          "url": "https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/models/road-link.json"
+        },
+        {
+          "path": "borea/models/road-node.json",
+          "url": "https://raw.githubusercontent.com/open-fitness-framework/off-checks-interoperability/v0.1.0/artifacts/examples/roads/borea/2/models/road-node.json"
+        }
+      ]
+    }
+  }
+}

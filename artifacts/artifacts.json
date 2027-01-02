@@ -16,9 +16,19 @@
       "path": "models/road-core/0.1/road-node.json"
     },
     {
+      "id": "https://open-fitness-framework.org/profiles/cross-border-overview-map-proposal/auria-borea/0.1",
+      "digest": { "algorithm": "sha-256", "value": "da47b19300b58fe24c0019411e68096fefc68265df4da9881d71af21956c1587" },
+      "path": "profiles/cross-border-overview-map-proposal-auria-borea-0.1.json"
+    },
+    {
       "id": "https://open-fitness-framework.org/profiles/inspire-seamless-use-roads-proposal/0.1",
       "digest": { "algorithm": "sha-256", "value": "56e901894f598e06828d5b211629a0e86db07c682cf233f43eeac26169121f21" },
       "path": "profiles/inspire-seamless-use-roads-proposal-0.1.json"
+    },
+    {
+      "id": "https://open-fitness-framework.org/profiles/seamless-use-cross-border-roads-proposal/auria-borea/0.1",
+      "digest": { "algorithm": "sha-256", "value": "f6ac3f6503f6bf4a6473d4093e56eefafa84911a53ae3431251d29256ecebe97" },
+      "path": "profiles/seamless-use-cross-border-roads-proposal-auria-borea-0.1.json"
     }
   ]
 }
