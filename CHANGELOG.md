@@ -8,7 +8,7 @@ All notable changes to off-checks-interoperability. The format follows [Keep a C
 |---|---|---|
 | 0.1.0 | 0.4.0 | 0.4.0 |
 
-## [Unreleased]
+## [0.1.0] - 2027-01-08
 
 ### Added
 - Seven checks for spatial data in any data model, each with its definition: identifiers that are there and unique, geometries in the stated reference system, explained elements and codes, and the mandatory values of a core model.
