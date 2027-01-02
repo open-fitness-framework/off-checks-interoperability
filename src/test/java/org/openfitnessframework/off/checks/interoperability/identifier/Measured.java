@@ -36,7 +36,7 @@ import org.openfitnessframework.off.engine.spi.CheckResult;
  * @param counts total, met and not assessable
  * @param evidence the whole evidence
  */
-record Measured(
+public record Measured(
     ExecutionStatus status,
     @Nullable String value,
     Map<String, String> details,
@@ -54,7 +54,9 @@ record Measured(
     return of(new IdentifierUniquenessCheck(), folder);
   }
 
-  static CheckResult.Measurement run(Check check, Path folder, Path output) throws Exception {
+  /** Runs a check on a folder and leaves its evidence in another one. */
+  public static CheckResult.Measurement run(Check check, Path folder, Path output)
+      throws Exception {
     ArtifactRef definition = check.definitions().iterator().next();
     try (InputStream document = Objects.requireNonNull(check.openDefinition(definition))) {
       return (CheckResult.Measurement)
@@ -62,7 +64,8 @@ record Measured(
     }
   }
 
-  static Measured of(Check check, Path folder) {
+  /** Runs a check on a folder. */
+  public static Measured of(Check check, Path folder) {
     try {
       Path output = Files.createTempDirectory("identifier-evidence");
       CheckResult.Measurement result = run(check, folder, output);

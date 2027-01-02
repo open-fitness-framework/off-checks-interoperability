@@ -19,6 +19,40 @@
       ]
     },
     {
+      "id": "https://open-fitness-framework.org/ofe/checks/combined-identifier-uniqueness",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/combined-identifier-uniqueness/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "533eb6a635bf79fa3c6748409f1c410deb2aa8748d10f2c7ab28b7858dc5d763"
+            }
+          },
+          "path": "definitions/combined-identifier-uniqueness-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
+      "id": "https://open-fitness-framework.org/ofe/checks/common-reference-system",
+      "version": "${project.version}",
+      "definitions": [
+        {
+          "definition": {
+            "id": "https://open-fitness-framework.org/defs/common-reference-system/0.1",
+            "digest": {
+              "algorithm": "sha-256",
+              "value": "71bfb9bb230f1bd70bff59da37fe2b257dbbb2844c0c5d15edc8cd3c561a97ae"
+            }
+          },
+          "path": "definitions/common-reference-system-0.1.json",
+          "definitionPlugin": false
+        }
+      ]
+    },
+    {
       "id": "https://open-fitness-framework.org/ofe/checks/element-documentation",
       "version": "${project.version}",
       "definitions": [

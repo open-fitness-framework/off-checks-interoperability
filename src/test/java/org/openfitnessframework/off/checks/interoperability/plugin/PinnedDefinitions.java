@@ -21,6 +21,12 @@ public final class PinnedDefinitions {
               "code-documentation/0.1",
               "317c92d5ee530e2a8c7ba6cd2597bda8f159286be14f185d5341d50463d4a350"),
           pin(
+              "combined-identifier-uniqueness/0.1",
+              "533eb6a635bf79fa3c6748409f1c410deb2aa8748d10f2c7ab28b7858dc5d763"),
+          pin(
+              "common-reference-system/0.1",
+              "71bfb9bb230f1bd70bff59da37fe2b257dbbb2844c0c5d15edc8cd3c561a97ae"),
+          pin(
               "element-documentation/0.1",
               "f8ab79c770497e9d6296cf25bc4645c874f4b02ccfa0b573c7efc1656ddb6f94"),
           pin(

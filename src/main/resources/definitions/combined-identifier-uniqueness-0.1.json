@@ -1,0 +1,32 @@
+{
+  "specVersion": "0.3-draft",
+  "type": "AssertionDefinition",
+  "id": "https://open-fitness-framework.org/defs/combined-identifier-uniqueness/0.1",
+  "version": "0.1",
+  "kind": "measurement",
+  "name": "Share of the main identifiers that stay unambiguous across datasets",
+  "assessedProperty": "https://open-fitness-framework.org/properties/combined-identifier-uniqueness",
+  "parameterSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false
+  },
+  "interpretation": "How many identifiers stay unambiguous when several datasets are put together. INPUT: a folder with one or more datasets, each in a folder of its own with its description, the file dataset-description.json in the format https://open-fitness-framework.org/formats/dataset-description/0.1. A single dataset may also be at the top. Read are the descriptions, the model files and the data files that they name: GeoPackage and GML 3.2, recognised by their content. IDENTIFIERS: the main identifier of an object type is that of its model if the description gives it a place in the data, otherwise the first addition with the role id in the order of the description. Its value is the prefix of the description, if there is one, followed by the value in the data without the spaces around it. An identifier of several fields is their joined text; it is empty if one of its fields is empty. Further identifiers are not compared, because they are unique within their object type only. All this is as in https://open-fitness-framework.org/defs/identifier-uniqueness/0.1. WHAT COUNTS: every main identifier with a value, of every object of a described object type, in all datasets. An object that repeats the property has one identifier with several values. WHAT IS MET: a main identifier that no object of another dataset has as its main identifier, whatever its object type; of several values, none may be there. Values are compared exactly, with upper and lower case, including the prefix and without the spaces around them, by the first 128 bits of their SHA-256 digest. An identifier that occurs several times within one dataset only is met here. An identifier with a value that is neither text nor number is not assessable; it counts, but is not met. At most 500,000 values are compared; the identifiers of all objects after that are not assessable either. VALUE: the number of main identifiers that are met, divided by the number of main identifiers with a value, over all datasets together, cut off after 12 decimal places and written without trailing zeros. The details give both numbers. EVIDENCE: one JSON file with the definition, the parameters, the counts (total, met, notAssessable), the gaps and the hints. NOT_UNIQUE_ACROSS_DATASETS: every object whose main identifier another dataset has too is one gap. It names the file with the folder of its dataset, the object type, the property and the technical address of the object, a row number or gml:id (or line and column without one). The message names the folder of the other dataset, \".\" for the top; of several, the first one and the number of the others. Gaps with the same code and message form a group. Hints change no result: PREFIX_MISSING names an object type whose main identifiers have no prefix in the description and of which objects have such a gap, with their number (objects); FILE_NOT_DESCRIBED, OBJECT_TYPE_NOT_DESCRIBED, PATH_NEVER_FOUND and LINK_AMBIGUOUS say what a description leaves out. No identifier and no other value from the data appears. The check configuration may set maxGroups and maxOccurrencesPerGroup, whole numbers from 1 to 10,000, 100 by default; they change what is listed, never the counts. NOT SAID: whether two objects with the same identifier are the same thing in reality; whether identifiers are unique within one dataset or there at all; whether references between the datasets work; and which share is enough.",
+  "indeterminateCases": [
+    "There is only one dataset: inapplicable, no value, limitation SECOND_DATASET_MISSING, whether it has identifiers or not; both details are \"0\".",
+    "There are several datasets, but no main identifier has a value: inapplicable, no value, limitation NOTHING_TO_ASSESS; both details are \"0\".",
+    "A description or model file is missing or not valid, or names something that the data does not have, in any of the datasets: inconclusive, no value, limitation DESCRIPTION_INVALID. The evidence lists the errors.",
+    "A data file cannot be read or exceeds a limit: inconclusive, no value, limitation DATASET_UNREADABLE. The evidence lists the errors.",
+    "The check configuration has another member or a value out of range: error, no value, limitation CHECK_CONFIGURATION_INVALID. No evidence."
+  ],
+  "valueType": "decimal",
+  "unit": "http://qudt.org/vocab/unit/UNITLESS",
+  "range": {
+    "minimum": "0",
+    "maximum": "1"
+  },
+  "requiredDetails": {
+    "mainIdentifiers": "Number of main identifiers that have a value (the denominator), as an integer string.",
+    "uniqueAcrossDatasets": "Number of these identifiers that no object of another dataset has (the numerator), as an integer string."
+  }
+}
