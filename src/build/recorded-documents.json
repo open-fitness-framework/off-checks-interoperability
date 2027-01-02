@@ -1,3 +1,70 @@
 {
-  "documents": []
+  "documents": [
+    {
+      "id": "https://open-fitness-framework.org/defs/code-documentation/0.1",
+      "version": "0.1",
+      "sha256": "317c92d5ee530e2a8c7ba6cd2597bda8f159286be14f185d5341d50463d4a350",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/element-documentation/0.1",
+      "version": "0.1",
+      "sha256": "f8ab79c770497e9d6296cf25bc4645c874f4b02ccfa0b573c7efc1656ddb6f94",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/identifier-completeness/0.1",
+      "version": "0.1",
+      "sha256": "20a5ef6d19cf91735e573f1cd9805df19c304b62e5f598be834e4fc0a89c5c70",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/identifier-uniqueness/0.1",
+      "version": "0.1",
+      "sha256": "6ade10d6731627a68a572a57662873675bee0a71e2c85726d14611707c2d4e80",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/key-element-documentation/0.1",
+      "version": "0.1",
+      "sha256": "fd2a12570d112315798f6d4ce7eed1b371e9787fb731959a1a8998aa8f14e4de",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/mandatory-element-completeness/0.1",
+      "version": "0.1",
+      "sha256": "07d99e8ffcc2b6d600ca41a8509b2981ab4e05446ad8fe8932bd7554d9d30404",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/defs/spatial-reference-consistency/0.1",
+      "version": "0.1",
+      "sha256": "5b0fdad4918105f047404e9f1f2e2c5d9f96257863c5d55bfa668e425a4f7a05",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/formats/dataset-description/0.1/schema.json",
+      "version": "0.1",
+      "sha256": "d54a727bb79b752e68ec2fe52452cc4d44d027f85b3e23bc1ecfb6a6fc218498",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/models/road-core/0.1/road-link.json",
+      "version": "0.1",
+      "sha256": "72d1046a7c9d6cd7053832532a3919a36f946490960ad588ae2b6fac46c86d0f",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/models/road-core/0.1/road-node.json",
+      "version": "0.1",
+      "sha256": "5d6d3600e3ac3bf3a26683cf9df2b574fedc4bd1a783c0a7b061bf1ef90a10e8",
+      "recordedBy": "0.1.0"
+    },
+    {
+      "id": "https://open-fitness-framework.org/profiles/inspire-seamless-use-roads-proposal/0.1",
+      "version": "0.1",
+      "sha256": "56e901894f598e06828d5b211629a0e86db07c682cf233f43eeac26169121f21",
+      "recordedBy": "0.1.0"
+    }
+  ]
 }

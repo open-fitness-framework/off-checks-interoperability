@@ -4,7 +4,7 @@ Checks for the [OFF Engine](https://github.com/open-fitness-framework/off-engine
 
 The checks come with proposed fitness profiles for the goals of the revised INSPIRE Directive. The Directive is not adopted yet. The profiles are proposals, their limits are ours, and a decision of FIT is not a statement of legal compliance.
 
-**Status:** in development, no release yet. The commands under "Install" and the addresses of the example data work from release 0.1.0 on.
+**Status:** release 0.1.0, see the [changelog](CHANGELOG.md).
 
 ## What the checks measure
 
