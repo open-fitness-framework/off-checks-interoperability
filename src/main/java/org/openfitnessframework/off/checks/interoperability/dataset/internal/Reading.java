@@ -56,7 +56,7 @@ final class Reading implements AutoCloseable {
   private final DataErrors errors;
   private final BiPredicate<ObjectType, Element> wanted;
   private final Positions positions;
-  private final BiPredicate<ObjectType, Element> references;
+  private final Optional<LineRequest> lines;
   private final String descriptionFile;
   private final Map<String, Optional<DataFile>> files = new LinkedHashMap<>();
   private final List<Described> described = new ArrayList<>();
@@ -70,7 +70,7 @@ final class Reading implements AutoCloseable {
    *
    * @param wanted for which properties the addresses of objects without a value are needed
    * @param positions what is done with the positions of geometries
-   * @param references which properties are read as the names that their references point to
+   * @param lines the lines that are read: the names that their references point to, and their codes
    */
   Reading(
       Path snapshot,
@@ -78,13 +78,13 @@ final class Reading implements AutoCloseable {
       DataErrors errors,
       BiPredicate<ObjectType, Element> wanted,
       Positions positions,
-      BiPredicate<ObjectType, Element> references) {
+      Optional<LineRequest> lines) {
     this.snapshot = snapshot;
     this.dataset = dataset;
     this.errors = errors;
     this.wanted = wanted;
     this.positions = positions;
-    this.references = references;
+    this.lines = lines;
     this.descriptionFile = dataset.file();
   }
 
@@ -149,8 +149,7 @@ final class Reading implements AutoCloseable {
       type.model().ifPresent(m -> index(m.elements(), elements));
       for (Map.Entry<List<String>, Location> e : type.locations().entrySet()) {
         Element element = Objects.requireNonNull(elements.get(e.getKey()));
-        Value value =
-            located(number, reading, element, e.getValue(), references.test(type, element));
+        Value value = located(number, reading, element, e.getValue());
         if (value != null) {
           if (wanted.test(type, element)) {
             value.keepGaps();
@@ -198,12 +197,10 @@ final class Reading implements AutoCloseable {
 
   /** A property of the model with its place; {@code null} if it has none or after an error. */
   private @Nullable Value located(
-      String number,
-      @Nullable TypeReading owner,
-      Element element,
-      Location location,
-      boolean isReference)
+      String number, @Nullable TypeReading owner, Element element, Location location)
       throws InterruptedException {
+    boolean isReference = lines.filter(l -> l.references().contains(element.path())).isPresent();
+    boolean isCode = lines.filter(l -> l.isCode(element.path())).isPresent();
     String[] at = {"objectTypes", number, "properties", String.join("/", element.path())};
     int first = order;
     order += SPOTS;
@@ -232,7 +229,7 @@ final class Reading implements AutoCloseable {
                 owner == null ? holder : owner,
                 links(holder, link),
                 to,
-                isReference || element.kind() == Kind.CODE);
+                isReference || isCode || element.kind() == Kind.CODE);
       }
     }
     if (holder == null) {
@@ -263,6 +260,9 @@ final class Reading implements AutoCloseable {
             linked);
     if (isReference) {
       value.readTargets();
+    }
+    if (isCode) {
+      value.readCodes();
     }
     if (linked != null) {
       linked.links().add(value);
@@ -526,11 +526,18 @@ final class Reading implements AutoCloseable {
   }
 
   /** The values of an object type that are needed for lines. */
-  private record Line(int type, @Nullable Slot geometry, List<Value> references) {}
+  private record Line(
+      int type, @Nullable Slot geometry, List<Value> references, @Nullable Value code) {
+    /** Whether something of it may be on linked objects. */
+    boolean isLinked() {
+      return references.stream().anyMatch(value -> value.linked() != null)
+          || (code != null && code.linked() != null);
+    }
+  }
 
   /** Hands over every object that the model of a request describes. */
   void lines(LineRequest request, LineVisitor visitor) throws InterruptedException {
-    Map<TypeReading, Line> lines = new LinkedHashMap<>();
+    Map<TypeReading, Line> byType = new LinkedHashMap<>();
     for (int i = 0; i < described.size(); i++) {
       Described d = described.get(i);
       if (d.reading() == null
@@ -539,6 +546,7 @@ final class Reading implements AutoCloseable {
       }
       // additions follow the properties of the model; one may have the name of a property
       Slot geometry = null;
+      Value code = null;
       List<Value> references = new ArrayList<>();
       for (Value value : d.values()) {
         if (value.isAddition()) {
@@ -548,33 +556,37 @@ final class Reading implements AutoCloseable {
           geometry = value.slot();
         } else if (request.references().contains(value.element().path())) {
           references.add(value);
+        } else if (request.isCode(value.element().path())) {
+          code = value;
         }
       }
-      lines.putIfAbsent(d.reading(), new Line(i, geometry, references));
+      byType.putIfAbsent(d.reading(), new Line(i, geometry, references, code));
     }
-    if (lines.values().stream()
-        .flatMap(line -> line.references().stream())
-        .anyMatch(value -> value.linked() != null)) {
+    if (byType.values().stream().anyMatch(Line::isLinked)) {
       link();
     }
     scan(
         List.of(),
-        lines.keySet(),
+        byType.keySet(),
         (type, address, key) -> {
-          Line line = Objects.requireNonNull(lines.get(type));
+          Line line = Objects.requireNonNull(byType.get(type));
           List<String> names = new ArrayList<>();
           for (Value value : line.references()) {
-            LinkedValues linked = value.linked();
-            Value.Outcome outcome =
-                linked == null ? value.read() : linked.outcome(linked.match(key));
-            names.addAll(outcome.texts());
+            names.addAll(outcome(value, key).texts());
           }
           visitor.line(
               line.type(),
               address,
               line.geometry() == null ? List.of() : List.copyOf(line.geometry().located()),
-              names);
+              names,
+              line.code() == null ? List.of() : line.code().codes(outcome(line.code(), key)));
         });
+  }
+
+  /** What the current object has, on itself or on linked objects. */
+  private static Value.Outcome outcome(Value value, @Nullable String key) {
+    LinkedValues linked = value.linked();
+    return linked == null ? value.read() : linked.outcome(linked.match(key));
   }
 
   /** An identifier of an object type, by the position of the type in the description. */

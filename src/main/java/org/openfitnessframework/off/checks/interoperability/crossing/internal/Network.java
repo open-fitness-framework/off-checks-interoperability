@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.dataset.internal.DatasetView;
 import org.openfitnessframework.off.checks.interoperability.dataset.internal.Ends;
 import org.openfitnessframework.off.checks.interoperability.dataset.internal.Fingerprint;
-import org.openfitnessframework.off.checks.interoperability.dataset.internal.LineRequest;
+import org.openfitnessframework.off.checks.interoperability.dataset.internal.LineCode;
 import org.openfitnessframework.off.checks.interoperability.dataset.internal.LocatedGeometry;
 import org.openfitnessframework.off.checks.interoperability.dataset.internal.Position;
 import org.openfitnessframework.off.checks.interoperability.description.internal.ObjectType;
@@ -36,8 +36,15 @@ public final class Network {
    * @param object the address of the link
    * @param position where the end is
    * @param toCrossing how far it is from the crossing, in metres
+   * @param linkClass the class of the link, if the check compares classes
    */
-  record End(int link, int type, Part.Address object, Position position, double toCrossing) {}
+  record End(
+      int link,
+      int type,
+      Part.Address object,
+      Position position,
+      double toCrossing,
+      LinkClass linkClass) {}
 
   /**
    * Links in a reference system that cannot be converted.
@@ -52,6 +59,7 @@ public final class Network {
           .thenComparingInt(u -> u.system().orElse(Integer.MAX_VALUE));
 
   private final DatasetView dataset;
+  private final LinkModel model;
   private final CrossingSearch search;
   private final Map<Integer, List<End>> ends = new HashMap<>();
   private final Map<Unsupported, Long> unsupported = new TreeMap<>(ORDER);
@@ -66,8 +74,9 @@ public final class Network {
   private int main = -1;
   private int parts;
 
-  private Network(DatasetView dataset, CrossingSearch search) {
+  private Network(DatasetView dataset, LinkModel model, CrossingSearch search) {
     this.dataset = dataset;
+    this.model = model;
     this.search = search;
   }
 
@@ -75,35 +84,39 @@ public final class Network {
    * Whether a dataset has an object type with the model of the links.
    *
    * @param dataset the dataset
-   * @param request the model
+   * @param id the address of the model
    * @return whether it is a network, if only an empty one
    */
-  public static boolean isIn(DatasetView dataset, LineRequest request) {
+  static boolean isIn(DatasetView dataset, String id) {
     return dataset.objectTypes().stream()
         .flatMap(type -> type.description().model().stream())
-        .anyMatch(model -> model.id().equals(request.model()));
+        .anyMatch(model -> model.id().equals(id));
   }
 
   /**
    * Reads the network of a dataset. All object types with the model are one network.
    *
    * @param dataset the dataset
-   * @param request the model of the links and its properties
+   * @param model the model of the links, which can be used
    * @param search the crossings
    * @return the network
    * @throws IOException if the data cannot be read again; the check lets it pass
    * @throws InterruptedException if the check was interrupted
    */
-  public static Network read(DatasetView dataset, LineRequest request, CrossingSearch search)
+  static Network read(DatasetView dataset, LinkModel model, CrossingSearch search)
       throws IOException, InterruptedException {
-    Network network = new Network(dataset, search);
-    dataset.lines(request, network::add);
+    Network network = new Network(dataset, model, search);
+    dataset.lines(model.request().orElseThrow(), network::add);
     network.finish();
     return network;
   }
 
   private void add(
-      int type, Part.Address object, List<LocatedGeometry> geometries, List<String> nodes) {
+      int type,
+      Part.Address object,
+      List<LocatedGeometry> geometries,
+      List<String> nodes,
+      List<LineCode> codes) {
     int link = links++;
     if (link == parents.length) {
       parents = Arrays.copyOf(parents, link * 2);
@@ -130,35 +143,30 @@ public final class Network {
       }
       return;
     }
-    End first = end(link, type, object, line.get().first());
-    End last = end(link, type, object, line.get().last());
-    int atFirst = search.find(first.position());
-    int atLast = search.find(last.position());
-    if (atFirst >= 0 && atFirst == atLast) {
-      first = located(first, atFirst);
-      last = located(last, atLast);
-      keep(atFirst, last.toCrossing() < first.toCrossing() ? last : first);
+    Position first = line.get().first();
+    Position last = line.get().last();
+    int atFirst = search.find(first);
+    int atLast = search.find(last);
+    if (atFirst < 0 && atLast < 0) {
+      return;
+    }
+    LinkClass linkClass = model.linkClass(codes);
+    if (atFirst == atLast) {
+      double toFirst = search.distance(atFirst, first);
+      double toLast = search.distance(atLast, last);
+      boolean isLast = toLast < toFirst;
+      Position nearer = isLast ? last : first;
+      keep(atFirst, new End(link, type, object, nearer, isLast ? toLast : toFirst, linkClass));
       return;
     }
     if (atFirst >= 0) {
-      keep(atFirst, located(first, atFirst));
+      double distance = search.distance(atFirst, first);
+      keep(atFirst, new End(link, type, object, first, distance, linkClass));
     }
     if (atLast >= 0) {
-      keep(atLast, located(last, atLast));
+      double distance = search.distance(atLast, last);
+      keep(atLast, new End(link, type, object, last, distance, linkClass));
     }
-  }
-
-  private static End end(int link, int type, Part.Address object, Position position) {
-    return new End(link, type, object, position, 0);
-  }
-
-  private End located(End end, int crossing) {
-    return new End(
-        end.link(),
-        end.type(),
-        end.object(),
-        end.position(),
-        search.distance(crossing, end.position()));
   }
 
   private void keep(int crossing, End end) {

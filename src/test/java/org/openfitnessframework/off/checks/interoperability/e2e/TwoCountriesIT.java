@@ -34,18 +34,25 @@ import org.openfitnessframework.off.core.model.ArtifactRef;
 import org.openfitnessframework.off.core.model.ExecutionStatus;
 
 /**
- * Auria and Borea in one dataset version: the seven checks of release 0.1 and the three that look
- * at several datasets, from the packaged JAR through the engine (PROJ-11 AC-1, AC-2, AC-10, AC-15,
- * PROJ-12 AC-15).
+ * Auria and Borea in one dataset version: the seven checks of release 0.1 and the four that look at
+ * several datasets, from the packaged JAR through the engine (PROJ-11 AC-1, AC-2, AC-10, AC-15,
+ * PROJ-12 AC-15, PROJ-13 AC-11).
  */
 class TwoCountriesIT {
 
   /**
    * The values of version 1 that are not 1. Codes: 14 of 15, because Auria explains all 10 of its
-   * codes, Borea 4 of 5. Crossings: 9 of 10.
+   * codes, Borea 4 of 5. Crossings: 9 of 10, at 4 the ends are too far apart, at 7 the class of
+   * Borea is not explained.
    */
   private static final Map<String, String> VERSION_1 =
-      Map.of("code-documentation", "0.933333333333", "connected-crossings", "0.9");
+      Map.of(
+          "code-documentation",
+          "0.933333333333",
+          "connected-crossings",
+          "0.9",
+          "comparable-crossing-classes",
+          "0.9");
 
   private static final Pattern FILE = Pattern.compile("\"file\":\"([^\"]*)\"");
 
@@ -86,8 +93,11 @@ class TwoCountriesIT {
     Artifact links =
         MODELS.stream().filter(m -> m.refJson().contains("road-link")).findFirst().orElseThrow();
     String crossings =
-        "{\"crossings\": %s, \"links\": %s, \"toleranceMetres\": 5, \"searchRadiusMetres\": 50}"
+        "{\"crossings\": %s, \"links\": %s, \"searchRadiusMetres\": 50, "
             .formatted(PINNED.getLast().refJson(), links.refJson());
+    String classes =
+        crossings
+            + "\"codeList\": \"http://inspire.ec.europa.eu/codelist/FunctionalRoadClassValue\"}";
     List<ArtifactRef> definitions =
         PinnedDefinitions.MAIN.stream().sorted(Comparator.comparing(ArtifactRef::id)).toList();
     Statement[] statements =
@@ -95,7 +105,9 @@ class TwoCountriesIT {
             .map(d ->
                 switch (name(d)) {
                   case "mandatory-element-completeness" -> Statement.of(d, parameters);
-                  case "connected-crossings" -> Statement.of(d, crossings);
+                  case "connected-crossings" ->
+                      Statement.of(d, crossings + "\"toleranceMetres\": 5}");
+                  case "comparable-crossing-classes" -> Statement.of(d, classes);
                   default -> Statement.of(d);
                 })
             .toArray(Statement[]::new);
@@ -142,7 +154,7 @@ class TwoCountriesIT {
     Map<String, RecordResult> borea = assess(TwoCountries.published("borea", version));
     Map<String, RecordResult> both = assess(TwoCountries.together(dir, version));
 
-    assertThat(both).hasSize(10);
+    assertThat(both).hasSize(11);
     for (Map.Entry<String, RecordResult> e : both.entrySet()) {
       String name = e.getKey();
       Map<String, Long> details = details(e.getValue());
@@ -157,6 +169,19 @@ class TwoCountriesIT {
             .isEqualTo(
                 Map.of("connectedCrossings", version.equals("1") ? 9L : 10L, "crossings", 10L));
         assertThat(Objects.requireNonNull(auria.get(name)).limitations())
+            .containsExactly("TWO_NETWORKS_NEEDED");
+      } else if (name.equals("comparable-crossing-classes")) {
+        long comparable = version.equals("1") ? 9L : 10L;
+        assertThat(details)
+            .isEqualTo(
+                Map.of(
+                    "comparableCrossings",
+                    comparable,
+                    "crossings",
+                    10L,
+                    "equalClassCrossings",
+                    comparable));
+        assertThat(Objects.requireNonNull(borea.get(name)).limitations())
             .containsExactly("TWO_NETWORKS_NEEDED");
       } else {
         // every definition counts all datasets together

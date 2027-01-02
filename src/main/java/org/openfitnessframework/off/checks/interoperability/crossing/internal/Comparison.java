@@ -5,11 +5,10 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.OptionalLong;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.openfitnessframework.off.checks.interoperability.crossing.internal.Network.End;
-import org.openfitnessframework.off.checks.interoperability.dataset.internal.LineRequest;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.EvidenceWriter;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Finding;
 import org.openfitnessframework.off.checks.interoperability.evidence.internal.Part;
@@ -23,13 +22,13 @@ import org.openfitnessframework.off.checks.interoperability.evidence.internal.Si
 public final class Comparison {
 
   /** The limitation of a result when links cannot be brought into the common system. */
-  public static final String REFERENCE_SYSTEM_NOT_SUPPORTED = "REFERENCE_SYSTEM_NOT_SUPPORTED";
+  static final String REFERENCE_SYSTEM_NOT_SUPPORTED = "REFERENCE_SYSTEM_NOT_SUPPORTED";
 
   /** The limitation of a result when not exactly two datasets have links. */
-  public static final String TWO_NETWORKS_NEEDED = "TWO_NETWORKS_NEEDED";
+  static final String TWO_NETWORKS_NEEDED = "TWO_NETWORKS_NEEDED";
 
   /** One end of each network, and how far they are apart in metres. */
-  private record Pair(End one, End two, double distance) {
+  record Pair(End one, End two, double distance) {
 
     /** What decides between two pairs at the same distance, the same for both orders. */
     private double toCrossing() {
@@ -70,7 +69,7 @@ public final class Comparison {
    * @param networks the networks
    * @return one finding for each object type and system, empty if all can be compared
    */
-  public static List<Finding> unsupported(List<Network> networks) {
+  static List<Finding> unsupported(List<Network> networks) {
     List<Finding> findings = new ArrayList<>();
     for (Network network : networks) {
       network
@@ -91,12 +90,12 @@ public final class Comparison {
   /**
    * What the evidence says when there are not two networks.
    *
-   * @param request the model of the links
+   * @param model the address of the model of the links
    * @param number how many datasets have such links
    * @return the hint
    */
-  public static Finding networksFound(LineRequest request, int number) {
-    return Finding.of(CrossingHint.NETWORKS_FOUND, Place.ofType(request.model()))
+  static Finding networksFound(String model, int number) {
+    return Finding.of(CrossingHint.NETWORKS_FOUND, Place.ofType(model))
         .measured(BigDecimal.valueOf(number));
   }
 
@@ -119,10 +118,11 @@ public final class Comparison {
     for (int i = 0; i < search.points().size(); i++) {
       comparison.compare(i);
     }
-    networks.forEach(comparison::hints);
+    networks.forEach(network -> hints(network, evidence));
   }
 
-  private void hints(Network network) {
+  /** What people should know about a network, whatever is compared. */
+  static void hints(Network network, EvidenceWriter evidence) {
     if (network.separateParts() > 0) {
       evidence.hint(
           Finding.of(CrossingHint.SEPARATE_PARTS, network.folder())
@@ -158,7 +158,7 @@ public final class Comparison {
       evidence.gap(Finding.of(CrossingGap.NOT_ON_MAIN_NETWORK, place).sides(sides));
       return;
     }
-    Pair nearest = nearest(onMainNetwork(one, crossing), onMainNetwork(two, crossing));
+    Pair nearest = nearestOnMainNetworks(one, two, crossing).orElseThrow();
     if (CrossingSearch.millimetres(nearest.distance()) <= parameters.toleranceMetres() * 1_000L) {
       evidence.met();
       return;
@@ -178,11 +178,19 @@ public final class Comparison {
   }
 
   private static Side separate(Network network, int crossing) {
-    End nearest =
-        network.ends(crossing).stream()
-            .min(Comparator.comparingDouble(End::toCrossing))
-            .orElseThrow();
-    return new Side(network.place(nearest), OptionalLong.of(network.linksInPart(nearest)));
+    End nearest = nearestToCrossing(network.ends(crossing)).orElseThrow();
+    return Side.of(network.place(nearest)).inPartOf(network.linksInPart(nearest));
+  }
+
+  /** The end nearest to its crossing; of several at the same distance the first. */
+  static Optional<End> nearestToCrossing(List<End> ends) {
+    return ends.stream().min(Comparator.comparingDouble(End::toCrossing));
+  }
+
+  /** The nearest two ends at a crossing, both on their main networks; empty if one has none. */
+  static Optional<Pair> nearestOnMainNetworks(Network one, Network two, int crossing)
+      throws InterruptedException {
+    return nearest(onMainNetwork(one, crossing), onMainNetwork(two, crossing));
   }
 
   /** The ends at a crossing that are on the main network, from south to north. */
@@ -197,7 +205,8 @@ public final class Comparison {
    * The nearest pair of ends, both lists sorted by latitude. Only pairs are looked at whose
    * latitudes alone do not put them farther apart than the best one so far.
    */
-  private static Pair nearest(List<End> ones, List<End> twos) throws InterruptedException {
+  private static Optional<Pair> nearest(List<End> ones, List<End> twos)
+      throws InterruptedException {
     Pair best = null;
     int from = 0;
     for (End end : ones) {
@@ -213,10 +222,7 @@ public final class Comparison {
         best = best == null || NEAREST.compare(pair, best) < 0 ? pair : best;
       }
     }
-    if (best == null) {
-      throw new IllegalArgumentException("both networks have an end");
-    }
-    return best;
+    return Optional.ofNullable(best);
   }
 
   /** Whether one end is so far north of another that they cannot be a nearer pair. */

@@ -26,10 +26,14 @@ import org.openfitnessframework.off.core.json.OffJson;
 import org.openfitnessframework.off.core.model.ArtifactRef;
 import org.openfitnessframework.off.core.model.AssertionDefinition;
 import org.openfitnessframework.off.core.model.ExecutionStatus;
+import org.openfitnessframework.off.engine.spi.Check;
 import org.openfitnessframework.off.engine.spi.CheckContext;
 import org.openfitnessframework.off.engine.spi.CheckResult;
 
-/** Runs the check on folders with small networks, and makes lists and networks for that. */
+/**
+ * Runs the checks of crossings on folders with small networks, and makes lists and networks for
+ * that.
+ */
 final class Crossings {
 
   static final String LIST_ID = "https://example.org/crossings/0.1";
@@ -46,6 +50,22 @@ final class Crossings {
           "p4": { "type": "string", "x-ogc-role": "reference", "x-ogc-collectionId": "n" },
           "p5": { "type": "string", "x-ogc-role": "reference", "x-ogc-collectionId": "other" } } }
       """;
+
+  static final String CODE_LIST = "http://example.org/codes";
+
+  /** The same with a property that has a code list. */
+  static final String CLASS_MODEL =
+      MODEL.replace(
+          "\"other\" } } }",
+          """
+          "other" },
+          "p6": { "type": "string", "x-ogc-codelistUri": "http://example.org/codes", "oneOf": [
+            { "const": "http://example.org/codes/high", "title": "High" },
+            { "const": "http://example.org/codes/low", "title": "Low" } ] },
+          "p7": { "type": "string", "x-ogc-codelistUri": "http://example.org/others",
+            "enum": ["x"] } } }
+          """
+              .strip());
 
   private static final double LATITUDE = 50;
   private static final double LONGITUDE = 10;
@@ -76,17 +96,22 @@ final class Crossings {
       String evidence) {}
 
   /** What the check is given besides the data. */
-  record Given(String list, String model, int tolerance, int radius) {
+  record Given(String list, String model, int tolerance, int radius, String codeList) {
     static Given of(String list) {
-      return new Given(list, MODEL, 5, 50);
+      return new Given(list, MODEL, 5, 50, "");
     }
 
     Given with(int otherTolerance, int otherRadius) {
-      return new Given(list, model, otherTolerance, otherRadius);
+      return new Given(list, model, otherTolerance, otherRadius, codeList);
     }
 
     Given withModel(String other) {
-      return new Given(list, other, tolerance, radius);
+      return new Given(list, other, tolerance, radius, codeList);
+    }
+
+    /** For the check of classes. */
+    Given withCodeList(String address) {
+      return new Given(list, model, tolerance, radius, address);
     }
 
     /** The published list and the published model. */
@@ -95,7 +120,8 @@ final class Crossings {
           Files.readString(RoadExamples.CROSSINGS),
           Files.readString(RoadExamples.ARTIFACTS.resolve("models/road-core/0.1/road-link.json")),
           5,
-          50);
+          50,
+          "");
     }
   }
 
@@ -182,24 +208,30 @@ final class Crossings {
             + " \"p3\": { \"from\": \"t:a\" }, \"p4\": { \"from\": \"t:b\" } }");
   }
 
+  /** The same with a class, where the code 1 stands for a listed one. */
+  static String classEntry(String file, String source) {
+    return entry(file, source)
+        .replace(
+            "\"t:b\" }",
+            "\"t:b\" }, \"p6\": { \"from\": \"t:c\", \"codes\": { \"1\": \"high\" } }");
+  }
+
   static Run run(Path folder, Given given) {
     try {
       byte[] list = given.list().getBytes(UTF_8);
       byte[] model = given.model().getBytes(UTF_8);
       ArtifactRef listRef = new ArtifactRef(id(list, "id", LIST_ID), Digests.sha256(list));
       ArtifactRef modelRef = new ArtifactRef(id(model, "$id", MODEL_ID), Digests.sha256(model));
-      JsonObject parameters =
-          new JsonObject(
-              Map.of(
-                  "crossings",
-                  listRef.toJson(),
-                  "links",
-                  modelRef.toJson(),
-                  "toleranceMetres",
-                  new JsonNumber(Integer.toString(given.tolerance())),
-                  "searchRadiusMetres",
-                  new JsonNumber(Integer.toString(given.radius()))));
-      return run(folder, parameters, Map.of(listRef, list, modelRef, model));
+      Map<String, JsonValue> parameters = new TreeMap<>();
+      parameters.put("crossings", listRef.toJson());
+      parameters.put("links", modelRef.toJson());
+      parameters.put("searchRadiusMetres", new JsonNumber(Integer.toString(given.radius())));
+      if (given.codeList().isEmpty()) {
+        parameters.put("toleranceMetres", new JsonNumber(Integer.toString(given.tolerance())));
+      } else {
+        parameters.put("codeList", new JsonString(given.codeList()));
+      }
+      return run(folder, new JsonObject(parameters), Map.of(listRef, list, modelRef, model));
     } catch (Exception e) {
       throw new AssertionError(e);
     }
@@ -249,7 +281,10 @@ final class Crossings {
       Map<ArtifactRef, byte[]> artifacts,
       @Nullable JsonObject configuration)
       throws Exception {
-    ConnectedCrossingsCheck check = new ConnectedCrossingsCheck();
+    Check check =
+        parameters.members().containsKey("codeList")
+            ? new ComparableCrossingClassesCheck()
+            : new ConnectedCrossingsCheck();
     ArtifactRef definition = check.definitions().iterator().next();
     CheckContext data = Data.context(folder);
     try (InputStream document = Objects.requireNonNull(check.openDefinition(definition))) {
@@ -283,8 +318,12 @@ final class Crossings {
             place(member(side, "place"), line);
             JsonValue links = ((JsonObject) side).members().get("linksInPart");
             line.append(links == null ? "" : " of " + text(links));
+            JsonValue code = ((JsonObject) side).members().get("sharedCode");
+            line.append(code == null ? "" : " is " + text(code));
           }
         }
+        JsonValue inUse = ((JsonObject) occurrence).members().get("codeInUse");
+        line.append(inUse == null ? "" : " code " + text(inUse));
         if (((JsonObject) occurrence).members().containsKey("measured")) {
           for (JsonValue measured : array(occurrence, "measured")) {
             line.append(" = ").append(text(member(measured, "value")));

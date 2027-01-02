@@ -27,6 +27,9 @@ public final class PinnedDefinitions {
               "common-reference-system/0.1",
               "71bfb9bb230f1bd70bff59da37fe2b257dbbb2844c0c5d15edc8cd3c561a97ae"),
           pin(
+              "comparable-crossing-classes/0.1",
+              "f1e4314d4e3d110b5496db9601c506d8172978ae9c0a69b7b1e6a14751e1777c"),
+          pin(
               "connected-crossings/0.1",
               "8346f0efb603a6b65d6c233aa6272f615deb60a652719a8b0c3e461011ccb4bf"),
           pin(

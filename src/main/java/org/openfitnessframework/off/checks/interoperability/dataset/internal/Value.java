@@ -142,6 +142,18 @@ final class Value {
     }
   }
 
+  /** Its texts are needed as codes, whatever the description says about its kind. */
+  void readCodes() {
+    parts.forEach(Slot::keepText);
+  }
+
+  /** The codes among the texts of an object, with what the description maps them to. */
+  List<LineCode> codes(Outcome outcome) {
+    return outcome.texts().stream()
+        .map(text -> new LineCode(text, mapping.getOrDefault(text, Optional.empty())))
+        .toList();
+  }
+
   /** The only element that holds it on the object itself, or {@code null}. */
   @Nullable Slot slot() {
     return linked == null && parts.size() == 1 ? parts.getFirst() : null;

@@ -42,6 +42,20 @@ public final class CrossingSearch {
     }
   }
 
+  /**
+   * The number of crossings.
+   *
+   * @return the number
+   */
+  public int size() {
+    return points.size();
+  }
+
+  /** The search radius in metres. */
+  long radiusMetres() {
+    return radius / 1_000;
+  }
+
   /** The crossings in the order of the list. */
   List<ListedPoint> points() {
     return points;
