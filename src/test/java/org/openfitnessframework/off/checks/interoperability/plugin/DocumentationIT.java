@@ -209,9 +209,11 @@ class DocumentationIT {
         jar.names().stream().filter(n -> n.matches("definitions/.+")).toList();
     assertThat(definitions).hasSizeGreaterThanOrEqualTo(3);
     for (String name : definitions) {
-      assertThat(
-              new String(
-                  Objects.requireNonNull(jar.bytes(name)), java.nio.charset.StandardCharsets.UTF_8))
+      String text =
+          new String(
+              Objects.requireNonNull(jar.bytes(name)), java.nio.charset.StandardCharsets.UTF_8);
+      // a code whose name PROJ-12 AC-11 fixes
+      assertThat(text.replace("ROAD_MISSING", ""))
           .as(name)
           .doesNotContainIgnoringCase("inspire")
           .doesNotContainIgnoringCase("road")
