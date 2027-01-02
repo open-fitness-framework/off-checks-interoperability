@@ -357,16 +357,16 @@ def notes_section(root: Path, version: str, files: Path) -> str:
                 raise Failure(f"{pack['artifacts']}: {path} is not a file")
             return member.read()
 
-        kinds = {"profiles": "Profile", "models": "Core model"}
+        kinds = {"profiles": "Profile", "models": "Core model", "crossings": "List of crossings"}
         for entry in json.loads(read("artifacts.json"))["artifacts"]:
             folder = entry["path"].split("/")[0]
             rows.append((kinds.get(folder, folder), read(entry["path"])))
-    rows.sort(key=lambda row: (list(("Definition", "Profile", "Core model")) + [row[0]]).index(row[0]))
+    rows.sort(key=lambda row: (list(("Definition", "Profile", "Core model", "List of crossings")) + [row[0]]).index(row[0]))
 
     ofe = pack["minimumOfeVersion"]
     lines = [SECTION_START, "", "## Check pack", "", *(line for s in STATEMENTS for line in (s, ""))]
     lines += [f"**Supported OFE versions:** {ofe} or later, tested with {ofe}.", ""]
-    lines += ["### Definitions, profiles and core models", ""]
+    lines += ["### Definitions, profiles, core models and lists of crossings", ""]
     lines += ["| Kind | Id | Version | SHA-256 |", "|---|---|---|---|"]
     for kind, data in rows:
         identifier, document_version = document_key(json.loads(data))
