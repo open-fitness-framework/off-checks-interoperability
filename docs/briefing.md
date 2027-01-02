@@ -58,11 +58,11 @@ Two datasets can each be in good order and still not fit together at the border.
 |---|---|---|---|
 | Common reference system (CRS-03, COM-01) | share of geometries that can be brought into one common reference system | all | (a) |
 | No clashing identifiers (COM-04) | share of identifiers that stay unique when both datasets are combined | all | (b) |
-| Comparable classes (COM-03) | share of agreed border crossings where the road classes of both sides have the same meaning | all | (c) |
-| Connected crossings (COM-05, COM-06) | share of agreed border crossings where a road of each side ends within the tolerance of the other, and both are connected to the rest of their network | all, tolerance 5 m | combined and cross-border use |
+| Comparable classes (COM-03) | share of agreed border crossings where the road classes of both sides have a shared meaning; they may differ, because a class is a rank within one network | all | (c) |
+| Connected crossings (COM-05, COM-06) | share of agreed border crossings where a road of each side ends within the tolerance of the other, and both belong to the main part of their network | all, tolerance 5 m | combined and cross-border use |
 
 - **Agreed crossings:** a small published list of border points, named in the profile with its digest. So neither side decides alone what is counted.
-- **Same meaning:** each description says which shared class a national class corresponds to. The shared classes come from a public register, for roads the INSPIRE code list.
+- **Shared meaning:** each description says which shared class a national class corresponds to. The shared classes come from a public register, for roads the INSPIRE code list.
 - **No preference for a model:** the checks treat both sides alike. A difference at a crossing is reported as a gap *between* the two, with the distance and both road ends, not as the error of one side.
 - **Reference systems of version 0.2:** ETRS89 in degrees and ETRS89 / UTM zones 31 to 33. Others are reported as not assessable.
 
@@ -70,7 +70,7 @@ Two datasets can each be in good order and still not fit together at the border.
 
 - **What is there and what is missing:** every result gives the counts behind it, for example "9 of 10 crossings connected", and the evidence lists only the gaps: which object, which crossing, which code, how far off. So people see how much is done and where to put their effort.
 - **Other limits for other purposes:** because the result is a measurement, another profile can set another limit for it.
-- **Evidence** is free of values from the data and limited in size, as in `off-checks-inspire-tn`. The exception is an undocumented code: it is shown itself, with its property and the place of one example. For crossings it includes the positions, so that they can be shown on a map.
+- **Evidence** is free of values from the data and limited in size, as in `off-checks-inspire-tn`. The exception is an undocumented code: it is shown itself, with its property and the place of one example. For crossings it includes the positions from the agreed list, so that they can be shown on a map.
 - **When a check cannot measure,** it says so and gives no value: an unreadable file, a missing description, no codes in the data. Each definition lists these cases.
 - **Kinds of properties:** the description names the kind of each property, for example code, measurement or free text. Without a named kind a property counts as a key element. A property declared as free text that looks like codes is reported as a hint, so that nobody gains by a wrong label.
 
