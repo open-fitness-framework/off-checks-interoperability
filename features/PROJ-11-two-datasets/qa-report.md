@@ -1,7 +1,7 @@
 # QA Report: PROJ-11 Two Datasets in One Assessment (#46)
 
 **Spec:** [spec.md](spec.md) · **Design:** [design.md](design.md)
-**Tested on:** 2027-01-02 · **Commit:** `15e3f9f`
+**Tested on:** 2027-01-02 · **Commit:** `6fbdcad`
 
 ## Result
 **Production-ready:** Yes
@@ -46,7 +46,7 @@
   - Measured in the job container with 4 cores. The same test runs in CI on every change.
 
 ## Bugs
-None open. Found and corrected while testing: the new check asked for the prefix of an identifier itself, which the record of PROJ-6 reserves for the view. The view now answers it.
+None open. Found and corrected while testing: The new check asked for the prefix of an identifier itself, which the record of PROJ-6 reserves for the view. The view now answers it. A test of the release scripts counted seven definitions; it now expects nine.
 
 ## Security
 - **Values from the data:** a marker as identifier and as name of a reference system, and marked coordinates, are in no evidence, report or output of the released engine (`TwoDatasetsCommandLineIT`).
