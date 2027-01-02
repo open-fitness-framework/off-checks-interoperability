@@ -2,7 +2,7 @@
 
 **Spec:** [spec.md](spec.md)
 
-**Architecture impact:** Building blocks: new block `crossing` (was planned), `dataset` also gives lines with the names their references point to, `evidence` also shows a crossing of a pinned list and the two sides of a gap; Data and state: the list of crossings (was planned); Interfaces: new check with its definition, format `crossings/0.1` with its schema, list of Auria and Borea (was planned); Cross-cutting: answers to an unusable list and to other than two networks; records: new `docs/decisions/PROJ-12-one-way-to-find-ends-at-a-crossing.md`, `docs/decisions/PROJ-8-evidence-shows-only-codes.md` extended as the spec demands
+**Architecture impact:** Building blocks: new block `crossing` (was planned), `dataset` also gives lines with the names their references point to, `evidence` also shows a crossing of a pinned list and the two sides of a gap; Data and state: the list of crossings (was planned); Interfaces: new check with its definition, format `crossings/0.1` with its schema, list of Auria and Borea (was planned); Cross-cutting: answers to an unusable list and to other than two networks; records: new `docs/decisions/PROJ-12-one-way-to-find-ends-at-a-crossing.md`, `docs/decisions/PROJ-8-evidence-shows-only-codes.md` extended as the spec demands, `docs/decisions/PROJ-10-recorded-documents-never-change.md` now names lists of crossings
 
 ## A) Components
 ```
