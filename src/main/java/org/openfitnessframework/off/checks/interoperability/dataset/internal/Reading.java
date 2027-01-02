@@ -56,6 +56,7 @@ final class Reading implements AutoCloseable {
   private final DataErrors errors;
   private final BiPredicate<ObjectType, Element> wanted;
   private final Positions positions;
+  private final BiPredicate<ObjectType, Element> references;
   private final String descriptionFile;
   private final Map<String, Optional<DataFile>> files = new LinkedHashMap<>();
   private final List<Described> described = new ArrayList<>();
@@ -69,18 +70,21 @@ final class Reading implements AutoCloseable {
    *
    * @param wanted for which properties the addresses of objects without a value are needed
    * @param positions what is done with the positions of geometries
+   * @param references which properties are read as the names that their references point to
    */
   Reading(
       Path snapshot,
       Dataset dataset,
       DataErrors errors,
       BiPredicate<ObjectType, Element> wanted,
-      Positions positions) {
+      Positions positions,
+      BiPredicate<ObjectType, Element> references) {
     this.snapshot = snapshot;
     this.dataset = dataset;
     this.errors = errors;
     this.wanted = wanted;
     this.positions = positions;
+    this.references = references;
     this.descriptionFile = dataset.file();
   }
 
@@ -145,7 +149,8 @@ final class Reading implements AutoCloseable {
       type.model().ifPresent(m -> index(m.elements(), elements));
       for (Map.Entry<List<String>, Location> e : type.locations().entrySet()) {
         Element element = Objects.requireNonNull(elements.get(e.getKey()));
-        Value value = located(number, reading, element, e.getValue());
+        Value value =
+            located(number, reading, element, e.getValue(), references.test(type, element));
         if (value != null) {
           if (wanted.test(type, element)) {
             value.keepGaps();
@@ -193,7 +198,11 @@ final class Reading implements AutoCloseable {
 
   /** A property of the model with its place; {@code null} if it has none or after an error. */
   private @Nullable Value located(
-      String number, @Nullable TypeReading owner, Element element, Location location)
+      String number,
+      @Nullable TypeReading owner,
+      Element element,
+      Location location,
+      boolean isReference)
       throws InterruptedException {
     String[] at = {"objectTypes", number, "properties", String.join("/", element.path())};
     int first = order;
@@ -223,7 +232,7 @@ final class Reading implements AutoCloseable {
                 owner == null ? holder : owner,
                 links(holder, link),
                 to,
-                element.kind() == Kind.CODE);
+                isReference || element.kind() == Kind.CODE);
       }
     }
     if (holder == null) {
@@ -252,6 +261,9 @@ final class Reading implements AutoCloseable {
             location.prefix(),
             location.codes(),
             linked);
+    if (isReference) {
+      value.readTargets();
+    }
     if (linked != null) {
       linked.links().add(value);
       for (Slot slot : link) {
@@ -510,6 +522,58 @@ final class Reading implements AutoCloseable {
                 Place.file(type.file()).type(type.source()).property(slot.path()).object(address);
             visitor.geometries(slot, place);
           }
+        });
+  }
+
+  /** The values of an object type that are needed for lines. */
+  private record Line(int type, @Nullable Slot geometry, List<Value> references) {}
+
+  /** Hands over every object that the model of a request describes. */
+  void lines(LineRequest request, LineVisitor visitor) throws InterruptedException {
+    Map<TypeReading, Line> lines = new LinkedHashMap<>();
+    for (int i = 0; i < described.size(); i++) {
+      Described d = described.get(i);
+      if (d.reading() == null
+          || d.description().model().filter(m -> m.id().equals(request.model())).isEmpty()) {
+        continue;
+      }
+      // additions follow the properties of the model; one may have the name of a property
+      Slot geometry = null;
+      List<Value> references = new ArrayList<>();
+      for (Value value : d.values()) {
+        if (value.isAddition()) {
+          continue;
+        }
+        if (value.element().path().equals(request.geometry())) {
+          geometry = value.slot();
+        } else if (request.references().contains(value.element().path())) {
+          references.add(value);
+        }
+      }
+      lines.putIfAbsent(d.reading(), new Line(i, geometry, references));
+    }
+    if (lines.values().stream()
+        .flatMap(line -> line.references().stream())
+        .anyMatch(value -> value.linked() != null)) {
+      link();
+    }
+    scan(
+        List.of(),
+        lines.keySet(),
+        (type, address, key) -> {
+          Line line = Objects.requireNonNull(lines.get(type));
+          List<String> names = new ArrayList<>();
+          for (Value value : line.references()) {
+            LinkedValues linked = value.linked();
+            Value.Outcome outcome =
+                linked == null ? value.read() : linked.outcome(linked.match(key));
+            names.addAll(outcome.texts());
+          }
+          visitor.line(
+              line.type(),
+              address,
+              line.geometry() == null ? List.of() : List.copyOf(line.geometry().located()),
+              names);
         });
   }
 

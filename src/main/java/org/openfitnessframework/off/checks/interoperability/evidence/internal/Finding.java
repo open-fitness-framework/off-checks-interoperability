@@ -8,8 +8,8 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One gap or hint: its kind, its place, the parts of its message, its measured numbers and, for a
- * code in use, the code. Immutable.
+ * One gap or hint: its kind, its place, the parts of its message, its measured numbers, for a code
+ * in use the code, and for a gap between datasets its sides. Immutable.
  */
 public final class Finding {
 
@@ -21,18 +21,21 @@ public final class Finding {
   private final List<Part> parts;
   private final List<Part.Amount> measured;
   private final @Nullable ShownCode codeInUse;
+  private final List<Side> sides;
 
   private Finding(
       FindingKind kind,
       Place place,
       List<Part> parts,
       List<Part.Amount> measured,
-      @Nullable ShownCode codeInUse) {
+      @Nullable ShownCode codeInUse,
+      List<Side> sides) {
     this.kind = kind;
     this.place = place;
     this.parts = parts;
     this.measured = measured;
     this.codeInUse = codeInUse;
+    this.sides = sides;
   }
 
   /**
@@ -45,7 +48,7 @@ public final class Finding {
    * @return the finding
    */
   public static <K extends Enum<K> & FindingKind> Finding of(K kind, Place place, Part... parts) {
-    return new Finding(kind, place, List.of(parts), List.of(), null);
+    return new Finding(kind, place, List.of(parts), List.of(), null, List.of());
   }
 
   /**
@@ -56,7 +59,12 @@ public final class Finding {
    */
   public Finding measured(BigDecimal... numbers) {
     return new Finding(
-        kind, place, parts, java.util.Arrays.stream(numbers).map(Part::number).toList(), codeInUse);
+        kind,
+        place,
+        parts,
+        java.util.Arrays.stream(numbers).map(Part::number).toList(),
+        codeInUse,
+        sides);
   }
 
   /**
@@ -66,7 +74,17 @@ public final class Finding {
    * @return the new finding
    */
   public Finding codeInUse(ShownCode code) {
-    return new Finding(kind, place, parts, measured, code);
+    return new Finding(kind, place, parts, measured, code, sides);
+  }
+
+  /**
+   * The same finding with the datasets that it lies between.
+   *
+   * @param between the sides, in the order of their folders
+   * @return the new finding
+   */
+  public Finding sides(List<Side> between) {
+    return new Finding(kind, place, parts, measured, codeInUse, List.copyOf(between));
   }
 
   /**
@@ -122,7 +140,7 @@ public final class Finding {
       throw new IllegalArgumentException(
           kind.name() + ": needs " + kind.quantities().size() + " measured numbers");
     }
-    return new Occurrence(place, codeInUse, kind.quantities(), measured);
+    return new Occurrence(place, codeInUse, sides, kind.quantities(), measured);
   }
 
   /**
@@ -130,12 +148,14 @@ public final class Finding {
    *
    * @param place where it is
    * @param codeInUse the code of the data that it is about
+   * @param sides the datasets that it lies between
    * @param quantities what was measured
    * @param measured the numbers, one per quantity
    */
   record Occurrence(
       Place place,
       @Nullable ShownCode codeInUse,
+      List<Side> sides,
       List<FindingKind.Quantity> quantities,
       List<Part.Amount> measured) {
 
@@ -145,6 +165,13 @@ public final class Finding {
       place.write(out);
       if (codeInUse != null) {
         out.member("codeInUse", codeInUse.text());
+      }
+      if (!sides.isEmpty()) {
+        out.name("sides").beginArray();
+        for (Side side : sides) {
+          side.write(out);
+        }
+        out.endArray();
       }
       if (!quantities.isEmpty()) {
         out.name("measured").beginArray();
