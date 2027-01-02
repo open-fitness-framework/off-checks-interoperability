@@ -37,6 +37,12 @@ record CountryData(Path folder) {
     return new CountryData(RoadExamples.ROADS.resolve(name));
   }
 
+  /**
+   * The folder with the pinned files that the engine gets: that of the repository, or the unpacked
+   * archive of a release (PROJ-10 AC-9).
+   */
+  static final Path PINNED = Path.of(Ofe.property("artifact.dir")).toAbsolutePath();
+
   /** The reference of the profile as published. */
   static ArtifactRef profile() {
     return new ArtifactRef(RoadExamples.PROFILE_ID, Digests.sha256(profileBytes()));
@@ -44,7 +50,8 @@ record CountryData(Path folder) {
 
   private static byte[] profileBytes() {
     try {
-      return Files.readAllBytes(RoadExamples.PROFILE);
+      return Files.readAllBytes(
+          PINNED.resolve(RoadExamples.ARTIFACTS.relativize(RoadExamples.PROFILE)));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
@@ -102,9 +109,7 @@ record CountryData(Path folder) {
   CommandLine.Assessed assess(CommandLine ofe, @Nullable Path evidence) throws IOException {
     String path = folder.toAbsolutePath().toString().replace("\\", "\\\\");
     return ofe.assess(
-        CommandLine.order(profile(), "{\"path\":\"" + path + "\"}"),
-        evidence,
-        RoadExamples.ARTIFACTS.toAbsolutePath());
+        CommandLine.order(profile(), "{\"path\":\"" + path + "\"}"), evidence, PINNED);
   }
 
   /**
