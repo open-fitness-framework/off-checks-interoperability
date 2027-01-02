@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thorsten-reitz/factory-pipelines/v0.5.0/schema/release.schema.json",
+  "name": "off-checks-interoperability",
+  "java": ["21", "25"],
+  "central": {
+    "namespace": "org.open-fitness-framework",
+    "modules": [{ "artifactId": "off-checks-interoperability", "path": "." }]
+  },
+  "assets": ["scripts/release/pack.py assets \"$VERSION\" \"$ASSETS\""],
+  "snapshot": { "message": "chore(PROJ-10): prepare the next development version {next}" }
+}

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# The check "release-config" (PROJ-10 AC-14): release.yml calls both stages of the release component at
+# the version of factory-pipelines that ci.yml uses, and .factory/release.json is valid for that version.
+# The component's own code checks it, the same that reads the file in a release. It is downloaded once
+# for each version, into ${XDG_CACHE_HOME:-~/.cache}/off-release-component.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+CONFIG=.factory/release.json
+
+fail() {
+  echo "release-config: $1" >&2
+  exit 1
+}
+version_of() { # FILE WORKFLOW
+  sed -nE "s#^[[:space:]]*uses:[[:space:]]*thorsten-reitz/factory-pipelines/\.github/workflows/$2\.yml@([^[:space:]]+).*#\1#p" "$1"
+}
+
+ref=$(version_of .github/workflows/ci.yml checks)
+[ -n "$ref" ] || fail "ci.yml does not call checks.yml of factory-pipelines"
+for stage in build publish; do
+  found=$(version_of .github/workflows/release.yml "java-release-$stage")
+  [ "$found" = "$ref" ] || fail "release.yml calls java-release-$stage at '$found', ci.yml uses factory-pipelines $ref"
+done
+schema="https://raw.githubusercontent.com/thorsten-reitz/factory-pipelines/$ref/schema/release.schema.json"
+[ "$(jq -r '."$schema"' "$CONFIG")" = "$schema" ] || fail "\$schema in $CONFIG must be $schema"
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/off-release-component/$ref"
+if [ ! -f "$cache/java-release/release.py" ]; then
+  mkdir -p "$(dirname "$cache")"
+  download=$(mktemp -d "$cache.XXXXXX")
+  trap 'rm -rf "$download"' EXIT
+  curl -fsSL --retry 3 "https://github.com/thorsten-reitz/factory-pipelines/archive/$ref.tar.gz" | tar -xz -C "$download" --strip-components=1
+  rm -rf "$cache"
+  mv "$download" "$cache"
+fi
+python3 "$cache/java-release/release.py" --project . --config "$CONFIG" config >/dev/null
+echo "release-config: $CONFIG is valid for factory-pipelines $ref"

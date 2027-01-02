@@ -2,10 +2,16 @@
   "language": "en",
   "install": "./mvnw -B -q validate",
   "preview": false,
+  "docs": {
+    "paths": ["docs/**", "features/**", "*.md"],
+    "except": ["README.md", "CHANGELOG.md"]
+  },
   "checks": {
     "format": "./mvnw -B -q spotless:check",
     "verify": "./mvnw -B verify",
     "workflows": "actionlint",
-    "reproducible": ".github/scripts/check-reproducible"
+    "reproducible": ".github/scripts/check-reproducible",
+    "release-config": ".github/scripts/release-config",
+    "release-scripts": "python3 -m unittest discover -s scripts/release/tests -t scripts/release/tests"
   }
 }
