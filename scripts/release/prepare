@@ -5,7 +5,7 @@
 # 2. Runs the preparation of the release component, in the version that .github/workflows/release.yml
 #    calls: date in CHANGELOG.md, version and time stamp in pom.xml.
 # 3. Sets the versions in README.md, the row in the table "Supported OFE versions" of CHANGELOG.md, and
-#    records every definition, profile, core model and schema that is new. They never change again.
+#    records every definition, profile, core model, list of crossings and schema that is new. They never change again.
 #
 # Then commit, open a pull request, have it merged, and tag (docs/operations.md, section 10).
 # RELEASE_COMPONENT_DIR names an unpacked factory-pipelines to use instead of the download (tests).

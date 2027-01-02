@@ -166,7 +166,7 @@ class NotesTest(Case):
         rows = re.findall(r"^\| ([A-Z][a-z ]+) \| `(\S+)` \| (\S+) \| `([0-9a-f]{64})` \|$", section, re.M)
         frozen = [d for d in pack.freezable(self.root) if "/formats/" not in d["id"]]
         self.assertEqual(sorted(r[1:] for r in rows), sorted((d["id"], d["version"], d["sha256"]) for d in frozen))
-        self.assertEqual({r[0] for r in rows}, {"Definition", "Profile", "Core model"})
+        self.assertEqual({r[0] for r in rows}, {"Definition", "Profile", "Core model", "List of crossings"})
         addresses = re.findall(r"^- (https://\S+)$", section, re.M)
         prefix = f"https://raw.githubusercontent.com/open-fitness-framework/{NAME}/v{VERSION}/"
         self.assertEqual(len(addresses), 16)
