@@ -101,11 +101,43 @@ public abstract class ShareCheck implements Check {
    */
   protected static CheckResult result(CheckContext context, Share share, EvidenceWriter evidence)
       throws IOException {
-    CheckResult.Measurement result =
-        share.all() == 0
-            ? CheckResult.measurement(ExecutionStatus.INCONCLUSIVE)
-                .withLimitations(List.of(NOTHING_TO_ASSESS))
-            : CheckResult.completed(new TypedValue(ValueType.DECIMAL, share.value(), UNIT));
+    return share.all() == 0
+        ? withoutValue(context, ExecutionStatus.INCONCLUSIVE, NOTHING_TO_ASSESS, share, evidence)
+        : complete(
+            context,
+            CheckResult.completed(new TypedValue(ValueType.DECIMAL, share.value(), UNIT)),
+            share,
+            evidence);
+  }
+
+  /**
+   * The result when there is no share to give.
+   *
+   * @param context the input of the check
+   * @param status the status that the definition states for this case
+   * @param limitation the code that says why
+   * @param share the numbers for the details
+   * @param evidence the evidence
+   * @return the result without a value
+   * @throws IOException if the evidence cannot be written; the check lets it pass
+   */
+  protected static CheckResult withoutValue(
+      CheckContext context,
+      ExecutionStatus status,
+      String limitation,
+      Share share,
+      EvidenceWriter evidence)
+      throws IOException {
+    return complete(
+        context,
+        CheckResult.measurement(status).withLimitations(List.of(limitation)),
+        share,
+        evidence);
+  }
+
+  private static CheckResult complete(
+      CheckContext context, CheckResult.Measurement result, Share share, EvidenceWriter evidence)
+      throws IOException {
     return result.withDetails(share.json()).withEvidence(List.of(evidence.write(context)));
   }
 }
