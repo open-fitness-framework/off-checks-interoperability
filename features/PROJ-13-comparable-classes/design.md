@@ -84,3 +84,11 @@ At the load from the spec (two networks with 100,000 links each, 1,000 crossings
 - **Decision:** the view hands over the code and its mapping, `crossing` decides on the meaning | **Simpler alternative:** use the meaning that the view already has for codes | **Why not enough:** that one follows the copy of the model next to the data (AC-5, record of PROJ-23) (2027-01-02)
 - **Decision:** the shared code is a member of a side | **Simpler alternative:** both codes in the sentence of the hint | **Why not enough:** each pair of codes would be a group of its own, and no code may be in a sentence (AC-9, record of PROJ-8) (2027-01-02)
 - **Decision:** a pinned model whose property lists no codes gives `MODEL_UNUSABLE` | **Simpler alternative:** let every class count as not explained | **Why not enough:** the evidence would blame the data for a model that cannot decide (AC-2, AC-5) (2027-01-02)
+
+## Implementation
+Built as designed. In detail:
+- Numbers in the details: `comparableCrossings`, `crossings`, `equalClassCrossings`.
+- A code that the pinned model lists as standing for nothing (`x-ogc-nullValues`) is no class and gives `CLASS_MISSING`, also if the copy next to the data leaves that out.
+- The hints of `connected-crossings` about separate parts and links without ends appear here too, because they explain which link is compared and why one is missing.
+- The large test networks of PROJ-12 now have a class on each link, and both checks are measured with them.
+- The release scripts count one more definition.
